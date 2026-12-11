@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infrastructure: EF Core, Identity, seeding, numbering, files, exports. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GarmentsPOS.Application\GarmentsPOS.Application.csproj" />
+  </ItemGroup>
+</Project>

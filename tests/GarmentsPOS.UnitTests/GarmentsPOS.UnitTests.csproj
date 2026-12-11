@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GarmentsPOS.Domain\GarmentsPOS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\GarmentsPOS.Application\GarmentsPOS.Application.csproj" />
+    <ProjectReference Include="..\..\src\GarmentsPOS.Infrastructure\GarmentsPOS.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
