@@ -7,14 +7,14 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## Planning
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| PLN-01 | Architecture, database, workflows, permissions, roadmap documents | M | — | Approved — PR #1 awaiting merge |
+| PLN-01 | Architecture, database, workflows, permissions, roadmap documents | M | — | Done (PR #1) |
 
 ## Foundation
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| FND-01 | Solution: Domain, Application, Infrastructure, Web, UnitTests, IntegrationTests; `Directory.Build.props` (nullable, warnings) ; `.gitignore`, `.editorconfig` | M | PLN-01 | InReview (PR #2) |
-| FND-02 | GitHub Actions CI: restore, build, unit + integration tests (SQL Server service) on PRs to `develop` | M | FND-01 | InReview (PR #2) |
-| FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | Todo |
+| FND-01 | Solution: Domain, Application, Infrastructure, Web, UnitTests, IntegrationTests; `Directory.Build.props` (nullable, warnings) ; `.gitignore`, `.editorconfig` | M | PLN-01 | Done (PR #2) |
+| FND-02 | GitHub Actions CI: restore, build, unit + integration tests (SQL Server service) on PRs to `develop` | M | FND-01 | Done (PR #2) |
+| FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | InReview (PR #3) |
 | FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | Todo |
 | FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | Todo |
 | FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | Todo |

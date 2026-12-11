@@ -25,7 +25,44 @@ dotnet run --project src/GarmentsPOS.Web
 
 Then open the URL printed in the console. `GET /health` returns `Healthy` when the host is up.
 
-Database setup, migrations and development login accounts will be documented here as they are added (FND-03 to FND-08).
+## Database setup (development)
+
+1. **Start SQL Server 2022 in Docker.** On Apple-silicon Macs, enable *Docker Desktop → Settings → General → Use Rosetta for x86_64/amd64 emulation* first.
+
+   ```bash
+   docker run --name garmentspos-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='<choose a strong password>' \
+     -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
+   ```
+
+2. **Store the connection string in User Secrets** (never in `appsettings*.json`):
+
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:Default" \
+     "Server=localhost,1433;Database=GarmentsPOS;User Id=sa;Password=<your password>;TrustServerCertificate=True;Encrypt=True" \
+     --project src/GarmentsPOS.Web
+   ```
+
+3. **Create or upgrade the database:**
+
+   ```bash
+   dotnet tool restore     # installs the pinned dotnet-ef tool
+   dotnet ef database update --project src/GarmentsPOS.Infrastructure --startup-project src/GarmentsPOS.Web
+   ```
+
+Adding a migration after changing the model:
+
+```bash
+dotnet ef migrations add <Name> --project src/GarmentsPOS.Infrastructure --startup-project src/GarmentsPOS.Web --output-dir Persistence/Migrations
+```
+
+A unit test fails if the model has changes that are not in a migration.
+
+### Tests and the database
+
+- Unit tests use in-memory SQLite and need nothing installed.
+- Integration tests under `tests/GarmentsPOS.IntegrationTests/Database` start their own SQL Server container with Testcontainers, so Docker must be running. Without Docker they are **skipped** locally; on CI (`CI=true`) they **fail** instead, so the pipeline always tests against real SQL Server.
+
+Development login accounts will be documented here once Identity and seeding are added (FND-04 to FND-08).
 
 ## Repository layout
 

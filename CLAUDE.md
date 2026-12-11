@@ -21,6 +21,13 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - No hard-coded dashboard figures, no placeholder buttons, no colours outside `tokens.css`.
 - New packages only if listed in PROJECT_ARCHITECTURE §7 or justified in the PR.
 
+## Persistence building blocks (FND-03)
+- Base types in `Domain/Common`: `Entity`, `AuditableEntity` (`IAuditable`), `ISoftDeletable`, `IFinancialRecord`.
+- `AuditSaveChangesInterceptor` stamps `IAuditable`, turns deletes of `ISoftDeletable` into soft deletes, throws on deleting `IFinancialRecord`, and writes `AuditLogs` in the same transaction (it opens one if the caller has none). Do not enable `EnableRetryOnFailure`: services own their transactions.
+- Soft-deleted rows are hidden by the named query filter `AppDbContext.SoftDeleteFilter`.
+- Conventions: decimals (18,2) by default, DateTime as `datetime2(3)` UTC, enums as strings (max 30). `SqlServerModelTests` fails on unmapped precision, unbounded strings or missing migrations.
+- Time: inject `IClock` / `IBusinessCalendar`; tests use fakes.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 
@@ -31,6 +38,7 @@ Branch `claude/<feature>` from latest `develop` → commit (conventional commits
 ```bash
 docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='<dev password>' -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
 dotnet user-secrets set "ConnectionStrings:Default" "<connection string>" --project src/GarmentsPOS.Web
+dotnet tool restore   # pinned dotnet-ef
 dotnet ef database update --project src/GarmentsPOS.Infrastructure --startup-project src/GarmentsPOS.Web
 dotnet build GarmentsPOS.slnx
 dotnet test --solution GarmentsPOS.slnx   # xUnit v3 on Microsoft Testing Platform (see global.json)

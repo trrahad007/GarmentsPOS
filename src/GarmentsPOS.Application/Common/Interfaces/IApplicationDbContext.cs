@@ -1,0 +1,21 @@
+using GarmentsPOS.Domain.Administration;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+
+namespace GarmentsPOS.Application.Common.Interfaces;
+
+/// <summary>
+/// The database as seen by Application services. EF Core already provides the unit of work and
+/// repository behaviour, so services query these sets directly (see docs/PROJECT_ARCHITECTURE.md, D3).
+/// </summary>
+public interface IApplicationDbContext
+{
+    DbSet<AuditLog> AuditLogs { get; }
+
+    DbSet<Setting> Settings { get; }
+
+    /// <summary>Used by services to open a transaction around multi-table stock and money writes.</summary>
+    DatabaseFacade Database { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

@@ -4,6 +4,12 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GarmentsPOS.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\GarmentsPOS.Application\GarmentsPOS.Application.csproj" />
   </ItemGroup>
 </Project>
