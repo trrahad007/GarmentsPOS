@@ -81,6 +81,25 @@ public sealed class AuditInterceptorTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_that_marks_every_property_modified_logs_only_real_changes()
+    {
+        await SeedProductAsync("Polo", 900m);
+
+        await using (var context = _db.CreateContext())
+        {
+            var product = await context.Products.SingleAsync(_ct);
+            product.Name = "Polo Shirt";
+            context.Products.Update(product); // marks every property as modified, like Identity's user store
+            await context.SaveChangesAsync(_ct);
+        }
+
+        await using var verify = _db.CreateContext();
+        var log = await verify.AuditLogs.SingleAsync(l => l.Action == AuditAction.Update, _ct);
+        Assert.Equal("""{"Name":"Polo"}""", log.OldValues);
+        Assert.Equal("""{"Name":"Polo Shirt"}""", log.NewValues);
+    }
+
+    [Fact]
     public async Task Saving_without_real_changes_writes_no_update_log()
     {
         await SeedProductAsync("Polo", 900m);
