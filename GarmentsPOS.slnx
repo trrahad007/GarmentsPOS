@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GarmentsPOS.Application/GarmentsPOS.Application.csproj" />
+    <Project Path="src/GarmentsPOS.Domain/GarmentsPOS.Domain.csproj" />
+    <Project Path="src/GarmentsPOS.Infrastructure/GarmentsPOS.Infrastructure.csproj" />
+    <Project Path="src/GarmentsPOS.Web/GarmentsPOS.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GarmentsPOS.IntegrationTests/GarmentsPOS.IntegrationTests.csproj" />
+    <Project Path="tests/GarmentsPOS.UnitTests/GarmentsPOS.UnitTests.csproj" />
+  </Folder>
+</Solution>

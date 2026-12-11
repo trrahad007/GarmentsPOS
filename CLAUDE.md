@@ -6,7 +6,7 @@ Read before any change. Full design: `docs/PROJECT_ARCHITECTURE.md`, `docs/DATAB
 .NET 10 LTS · ASP.NET Core MVC + Razor · EF Core 10 · ASP.NET Core Identity · SQL Server 2022 · Bootstrap 5 + custom tokens · Chart.js · Lucide · xUnit.
 
 ## Layout
-`src/GarmentsPOS.{Domain,Application,Infrastructure,Web}`, `tests/GarmentsPOS.{UnitTests,IntegrationTests}`. Dependencies point inward: Web → Infrastructure → Application → Domain.
+Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure,Web}`, `tests/GarmentsPOS.{UnitTests,IntegrationTests}`. Package versions live only in `Directory.Packages.props` (no `Version=` in .csproj). Architecture tests in `tests/GarmentsPOS.UnitTests/Architecture` fail if a project reference breaks the layering. Dependencies point inward: Web → Infrastructure → Application → Domain.
 
 ## Rules
 - Controllers are thin: bind ViewModel → call Application service → map `Result<T>` to view/JSON. No `AppDbContext` in controllers.
@@ -32,5 +32,7 @@ Branch `claude/<feature>` from latest `develop` → commit (conventional commits
 docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='<dev password>' -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
 dotnet user-secrets set "ConnectionStrings:Default" "<connection string>" --project src/GarmentsPOS.Web
 dotnet ef database update --project src/GarmentsPOS.Infrastructure --startup-project src/GarmentsPOS.Web
-dotnet test
+dotnet build GarmentsPOS.slnx
+dotnet test --solution GarmentsPOS.slnx   # xUnit v3 on Microsoft Testing Platform (see global.json)
+dotnet run --project src/GarmentsPOS.Web
 ```

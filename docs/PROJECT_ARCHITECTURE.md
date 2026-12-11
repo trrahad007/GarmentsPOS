@@ -35,7 +35,10 @@ This is a greenfield build. Nothing is being replaced.
 ## 3. Solution structure
 
 ```
-GarmentsPOS.sln
+GarmentsPOS.slnx                       # .NET 10 XML solution format
+├── global.json                        # SDK 10.0.1xx, Microsoft Testing Platform runner
+├── Directory.Build.props              # net10.0, nullable, warnings as errors
+├── Directory.Packages.props           # central package versions (pinned to the 10.x line)
 ├── src/
 │   ├── GarmentsPOS.Domain/            # no external dependencies
 │   │   ├── Common/                    # BaseEntity, AuditableEntity, ISoftDeletable, Money helpers
@@ -136,9 +139,12 @@ Browser ──► Controller (thin: bind ViewModel, check ModelState, call servi
 | Infrastructure | `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | Identity stores |
 | Web | `Microsoft.EntityFrameworkCore.Design` | Migrations tooling |
 | Infrastructure | `ClosedXML` | Excel export (added in the Reports phase, not before) |
-| Tests | `xunit`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `coverlet.collector` | Test framework |
+| Application | `Microsoft.Extensions.DependencyInjection.Abstractions` | `AddApplication()` registration without an ASP.NET Core dependency |
+| Tests | `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `coverlet.collector` | Test framework (xUnit v3 on Microsoft Testing Platform, opted in via `global.json`) |
 | IntegrationTests | `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql` | In-process host + real SQL Server for concurrency tests |
 | UnitTests | `Microsoft.EntityFrameworkCore.Sqlite` | Fast relational tests for query logic only (never for concurrency) |
+
+Versions are pinned centrally in `Directory.Packages.props`. Microsoft packages stay on **10.x**: the 11.x releases target .NET 11 (STS) and are incompatible with `net10.0`.
 
 Deliberately **not** used: AutoMapper (explicit projections are clearer), MediatR (services are enough), FluentValidation, FluentAssertions (v8 licence change), a generic repository, a SPA framework.
 
