@@ -1,0 +1,154 @@
+# GarmentsPOS — Roles and Permissions
+
+> Status: **Proposed — awaiting owner approval** · Prepared 2026-12-11 (Asia/Dhaka)
+
+## 1. Model
+
+- **Roles** (ASP.NET Core Identity): `Admin`, `Manager`, `SalesEmployee`, `InventoryOfficer`, `Supplier`. A user normally has exactly one role.
+- **Permissions** are string constants (`Permissions.Sales.Cancel = "sales.cancel"`). Each controller action is protected by a policy of the same name: `[Authorize(Policy = Permissions.Sales.Cancel)]`.
+- **Role → permission map** lives in code (`RolePermissionMap`) for v1 and is added to the auth cookie as `permission` claims at sign-in. Moving it to `AspNetRoleClaims` for runtime editing is a later, contained change.
+- **Resource-level checks** run in services, not only in attributes: supplier ownership, "own records only" for sales employees, "cannot approve own request".
+- **Area guard**: each MVC Area also carries a role-level `[Authorize]` as a second layer.
+- Deactivated users (`IsActive = false`) are rejected at sign-in **and** on the next request (security stamp revalidated every 5 minutes).
+
+## 2. Role summaries
+
+| Role | Purpose | Landing page |
+|---|---|---|
+| **Admin** | System administration: users, employees, catalog configuration, suppliers, settings, audit. Read access to all business data | `/Admin/Dashboard` |
+| **Manager** | Runs the business: approvals, purchasing, finance, reports, overrides | `/Manager/Dashboard` |
+| **SalesEmployee** | Counter sales: register, POS, own invoices, returns within limits, customers | `/Sales/Pos` (dashboard one click away) |
+| **InventoryOfficer** | Receiving, inspection, stock, rejections, purchase requests | `/Inventory/Dashboard` |
+| **Supplier** | External portal: own POs, shipments, receipts, payments | `/Supplier/Dashboard` |
+
+## 3. Permission matrix
+
+✅ allowed · 🔸 allowed with a restriction (see note) · — not allowed
+
+### Administration
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| users.view / users.manage (create, edit, roles, activate, reset password) | ✅ | — | — | — | — |
+| employees.view | ✅ | ✅ | — | — | — |
+| employees.manage | ✅ | — | — | — | — |
+| settings.manage (VAT, limits, return window, payment methods) | ✅ | 🔸¹ | — | — | — |
+| audit.view | ✅ | 🔸² | — | — | — |
+| system.health (ledger reconciliation, backups status) | ✅ | — | — | — | — |
+
+¹ Manager may edit business settings (discount limits, return window, payment methods) but not security settings (lockout, password policy).
+² Manager sees audit entries for business records only (sales, purchasing, stock, finance), not user-administration entries.
+
+### Catalog and parties
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| catalog.view | ✅ | ✅ | ✅ | ✅ | — |
+| catalog.manage (groups, categories, brands, sizes, colours, products, variants, barcodes) | ✅ | ✅ | — | 🔸³ | — |
+| catalog.prices.edit (selling price) | ✅ | ✅ | — | — | — |
+| suppliers.view | ✅ | ✅ | — | ✅ | — |
+| suppliers.manage | ✅ | ✅ | — | — | — |
+| customers.view | ✅ | ✅ | ✅ | — | — |
+| customers.manage (create/edit) | ✅ | ✅ | ✅ | — | — |
+| customers.creditlimit.edit | ✅ | ✅ | — | — | — |
+
+³ Inventory Officer may add variants and barcodes to existing products and set reorder levels; not selling prices.
+
+### Purchasing
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| purchasing.po.view | ✅ | ✅ | — | ✅ | 🔸⁴ |
+| purchasing.po.create (draft + submit) | ✅ | ✅ | — | ✅ | — |
+| purchasing.po.approve | ✅ | ✅ | — | — | — |
+| purchasing.po.cancel / short-close | ✅ | ✅ | — | — | — |
+| purchasing.po.respond (confirm/reject) | — | — | — | — | 🔸⁴ |
+| purchasing.shipment.manage | — | — | — | — | 🔸⁴ |
+| purchasing.receive (create + post GRN) | — | ✅ | — | ✅ | — |
+| purchasing.returns.create | — | ✅ | — | ✅ | — |
+| purchasing.returns.approve | ✅ | ✅ | — | — | — |
+
+⁴ Own supplier's records only, and only POs at `Approved` or later.
+
+### Inventory
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| inventory.view (stock, movements) | ✅ | ✅ | 🔸⁵ | ✅ | — |
+| inventory.adjust.request | — | ✅ | — | ✅ | — |
+| inventory.adjust.approve | ✅ | ✅ | — | — | — |
+| inventory.transfer | — | ✅ | — | ✅ | — |
+| inventory.rejections.manage | — | ✅ | — | ✅ | — |
+| inventory.rejections.restock | ✅ | ✅ | — | — | — |
+| inventory.valuation.view (costs) | ✅ | ✅ | — | ✅ | — |
+
+⁵ Sales employees see available quantities on the POS only; no cost data, no movement history.
+
+### Sales and POS
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| register.operate (open/close own session) | — | ✅ | ✅ | — | — |
+| register.view.all (all sessions, variances) | ✅ | ✅ | — | — | — |
+| sales.pos (checkout) | — | ✅ | ✅ | — | — |
+| sales.view.own | — | ✅ | ✅ | — | — |
+| sales.view.all | ✅ | ✅ | — | — | — |
+| sales.discount.override (above employee limit) | — | ✅ | — | — | — |
+| sales.cancel | — | ✅ | — | — | — |
+| sales.returns.create | — | ✅ | ✅ | — | — |
+| sales.returns.approve | — | ✅ | 🔸⁶ | — | — |
+| customers.dues.collect | — | ✅ | ✅ | — | — |
+
+⁶ Sales employees' returns auto-approve only inside the return window and refund limit; anything else waits for a Manager. Nobody approves their own pending return.
+
+### Finance
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| finance.payments.view | ✅ | ✅ | — | — | 🔸⁴ |
+| finance.supplierpayments.create | — | ✅ | — | — | — |
+| finance.payments.void | — | ✅ | — | — | — |
+| finance.expenses.manage (create, void) | — | ✅ | — | — | — |
+| finance.balances.view (customer dues, supplier payables) | ✅ | ✅ | — | — | 🔸⁴ |
+
+### Reports, dashboards and assistant
+
+| Permission | Admin | Manager | Sales | Inventory | Supplier |
+|---|:-:|:-:|:-:|:-:|:-:|
+| reports.sales | ✅ | ✅ | 🔸⁷ | — | — |
+| reports.profit (P&L, gross profit) | ✅ | ✅ | — | — | — |
+| reports.purchasing | ✅ | ✅ | — | ✅ | — |
+| reports.inventory | ✅ | ✅ | — | ✅ | — |
+| reports.employees | ✅ | ✅ | — | — | — |
+| reports.export (Excel / print) | ✅ | ✅ | — | ✅ | — |
+| assistant.use | ✅ | ✅ | — | — | — |
+
+⁷ Personal sales summary only.
+
+**Why Admin has no POS / approval permissions:** separation of duties. Admin manages the system and can see everything, but operational actions that move stock or money are done by the people accountable for them. If the shop owner is both, give that person both the Admin and Manager roles.
+
+## 4. Resource-level rules
+
+| Rule | Implementation |
+|---|---|
+| Supplier isolation | `ICurrentUser.SupplierId` from claim; every `SupplierPortal` query starts with `Where(x => x.SupplierId == currentSupplierId)`; mismatches return 404 |
+| Sales employee sees own invoices | `SaleQueryService` adds `SalespersonId == currentEmployeeId` unless the user has `sales.view.all`. Invoice lookup **for a return** is allowed by exact invoice number for any sale |
+| No self-approval of returns / adjustments | Approver ID ≠ requester ID checked in the service |
+| Register session ownership | Only the employee who opened a session can sell through or close it (a Manager may force-close with a reason) |
+| Discount override | Manager credentials re-verified server-side via `SignInManager.CheckPasswordSignInAsync`; never a client flag |
+| Mass assignment | ViewModels expose only editable fields; IDs of related records are re-validated against the current user's scope |
+
+## 5. Account security
+
+- Identity password policy: min 8 characters, upper, lower, digit; lockout after 5 failures for 15 minutes.
+- Admin-initiated reset generates a one-time reset link (shown to the Admin in development; emailed when an email sender is configured). Users can change their own password; forced change on first login for seeded/admin-created accounts.
+- Every login, failed login, lockout and logout is written to `UserActivityLogs`.
+- Antiforgery tokens on all POST forms and AJAX calls (header `RequestVerificationToken`).
+- Access denied → `/Account/AccessDenied`; unauthenticated → `/Account/Login?returnUrl=…` (local URLs only).
+
+## 6. Tests that must exist
+
+- Every Area returns 403/redirect for each non-permitted role (parameterised integration test over the matrix).
+- Supplier A cannot read, confirm, or add a shipment to Supplier B's PO by changing the ID in the URL or form.
+- Sales employee cannot cancel a sale, approve a return, or call the discount override endpoint.
+- Deactivated user's existing cookie stops working.
