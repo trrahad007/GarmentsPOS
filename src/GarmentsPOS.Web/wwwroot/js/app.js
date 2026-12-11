@@ -1,0 +1,97 @@
+// GarmentsPOS application shell: sidebar collapse, mobile navigation and toasts.
+// Loaded on every back-office page. No inline scripts (the CSP forbids them).
+(() => {
+    "use strict";
+
+    const COLLAPSED_KEY = "gp.sidebar.collapsed";
+    const shell = document.querySelector("[data-gp-shell]");
+
+    const storage = {
+        get(key) {
+            try { return window.localStorage.getItem(key); } catch { return null; }
+        },
+        set(key, value) {
+            try { window.localStorage.setItem(key, value); } catch { /* storage unavailable: keep the default */ }
+        },
+    };
+
+    // ---- Sidebar (desktop collapse, remembered per browser) ----
+    if (shell) {
+        const collapseButton = shell.querySelector("[data-gp-collapse]");
+        const applyCollapsed = (collapsed) => {
+            shell.classList.toggle("is-collapsed", collapsed);
+            if (collapseButton) {
+                collapseButton.setAttribute("aria-expanded", String(!collapsed));
+                collapseButton.setAttribute("aria-label", collapsed ? "Expand menu" : "Collapse menu");
+                const use = collapseButton.querySelector("use");
+                const href = use?.getAttribute("href");
+                if (use && href) {
+                    use.setAttribute("href", href.replace(/#.*$/, collapsed ? "#panel-left-open" : "#panel-left-close"));
+                }
+            }
+        };
+        applyCollapsed(storage.get(COLLAPSED_KEY) === "1");
+        collapseButton?.addEventListener("click", () => {
+            const collapsed = !shell.classList.contains("is-collapsed");
+            applyCollapsed(collapsed);
+            storage.set(COLLAPSED_KEY, collapsed ? "1" : "0");
+        });
+
+        // ---- Mobile navigation ----
+        const openButton = shell.querySelector("[data-gp-menu-open]");
+        const setOpen = (open) => {
+            shell.classList.toggle("is-nav-open", open);
+            openButton?.setAttribute("aria-expanded", String(open));
+            if (open) {
+                shell.querySelector(".gp-nav-link")?.focus();
+            }
+        };
+        openButton?.addEventListener("click", () => setOpen(true));
+        shell.querySelector("[data-gp-scrim]")?.addEventListener("click", () => setOpen(false));
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && shell.classList.contains("is-nav-open")) {
+                setOpen(false);
+                openButton?.focus();
+            }
+        });
+    }
+
+    // ---- Toasts ----
+    const region = document.querySelector("[data-gp-toasts]");
+    const AUTO_HIDE_MS = 6000;
+
+    const dismiss = (toast) => toast.remove();
+
+    const arm = (toast) => {
+        toast.querySelector("[data-gp-dismiss]")?.addEventListener("click", () => dismiss(toast));
+        // Errors stay until dismissed; other messages fade away on their own.
+        if (toast.dataset.kind !== "error") {
+            window.setTimeout(() => dismiss(toast), AUTO_HIDE_MS);
+        }
+    };
+
+    region?.querySelectorAll(".gp-toast").forEach(arm);
+
+    const iconFor = { success: "circle-check", error: "triangle-alert", info: "info" };
+    const spriteUrl = region?.dataset.sprite ?? "/icons/sprite.svg";
+
+    /** Shows a toast from script code: gp.toast("success", "Saved."). */
+    const toast = (kind, message) => {
+        if (!region) { return; }
+        const safeKind = iconFor[kind] ? kind : "info";
+        const element = document.createElement("div");
+        element.className = `gp-toast gp-toast--${safeKind}`;
+        element.dataset.kind = safeKind;
+        element.setAttribute("role", safeKind === "error" ? "alert" : "status");
+        element.innerHTML =
+            `<svg class="gp-icon" aria-hidden="true"><use href="${spriteUrl}#${iconFor[safeKind]}"></use></svg>` +
+            `<div class="gp-toast__message"></div>` +
+            `<button type="button" class="gp-icon-button" data-gp-dismiss aria-label="Dismiss">` +
+            `<svg class="gp-icon" aria-hidden="true"><use href="${spriteUrl}#x"></use></svg></button>`;
+        element.querySelector(".gp-toast__message").textContent = message;
+        region.append(element);
+        arm(element);
+    };
+
+    window.gp = Object.assign(window.gp ?? {}, { toast });
+})();

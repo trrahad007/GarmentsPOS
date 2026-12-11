@@ -94,6 +94,16 @@ Seeding is idempotent: records are matched by code or user name, so restarting n
 |---|---|
 | ![Sign-in page, desktop](docs/screenshots/sign-in-desktop.png) | ![Sign-in page, phone](docs/screenshots/sign-in-mobile.png) |
 
+## Application shell
+
+After signing in, each user lands on their role's dashboard. The sidebar shows only the pages their permissions allow (and only pages that exist); dashboards show only real data, with empty states until a module has data.
+
+| Admin dashboard | Supplier dashboard | Phone navigation |
+|---|---|---|
+| ![Admin dashboard](docs/screenshots/admin-dashboard.png) | ![Supplier dashboard](docs/screenshots/supplier-dashboard.png) | ![Phone navigation](docs/screenshots/mobile-navigation.png) |
+
+Front-end assets are self-hosted (Bootstrap 5.3.9, Inter, a Lucide icon sprite built by `tools/build-icon-sprite.py`); there are no CDN dependencies.
+
 ## Repository layout
 
 | Path | Contents |

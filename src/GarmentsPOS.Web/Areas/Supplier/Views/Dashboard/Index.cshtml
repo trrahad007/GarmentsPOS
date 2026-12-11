@@ -1,0 +1,41 @@
+@model GarmentsPOS.Application.Features.Dashboards.SupplierProfile?
+@{
+    ViewData["Title"] = "Supplier dashboard";
+    ViewData["Subtitle"] = Model is null ? null : $"Orders, deliveries and payments for {Model.SupplierName.TrimEnd('.')}.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+}
+
+<div class="gp-grid">
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Your company</h2></div>
+        @if (Model is null)
+        {
+            <partial name="_EmptyState" model='new EmptyState("building-2", "No supplier linked", "Your login isn’t linked to a supplier account. Ask the shop’s administrator to link it.")' />
+        }
+        else
+        {
+            <div class="gp-panel__body">
+                <dl class="gp-details">
+                    <dt>Supplier code</dt>
+                    <dd>@Model.SupplierCode</dd>
+                    <dt>Company</dt>
+                    <dd>@(Model.CompanyName ?? Model.SupplierName)</dd>
+                    <dt>Contact person</dt>
+                    <dd>@(Model.ContactPerson ?? "Not set")</dd>
+                    <dt>Phone</dt>
+                    <dd>@(Model.Phone ?? "Not set")</dd>
+                    <dt>Email</dt>
+                    <dd>@(Model.Email ?? "Not set")</dd>
+                    <dt>Address</dt>
+                    <dd>@(Model.Address ?? "Not set")</dd>
+                    <dt>Payment terms</dt>
+                    <dd>@(Model.PaymentTermsDays == 0 ? "On delivery" : $"{Model.PaymentTermsDays} days after delivery")</dd>
+                </dl>
+            </div>
+        }
+    </section>
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Purchase orders</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("clipboard-list", "No purchase orders yet", "Orders the shop sends you appear here for you to confirm, with delivery and payment details.")' />
+    </section>
+</div>

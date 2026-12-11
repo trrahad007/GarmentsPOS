@@ -18,5 +18,6 @@
     <ProjectReference Include="..\..\src\GarmentsPOS.Domain\GarmentsPOS.Domain.csproj" />
     <ProjectReference Include="..\..\src\GarmentsPOS.Application\GarmentsPOS.Application.csproj" />
     <ProjectReference Include="..\..\src\GarmentsPOS.Infrastructure\GarmentsPOS.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\GarmentsPOS.Web\GarmentsPOS.Web.csproj" />
   </ItemGroup>
 </Project>

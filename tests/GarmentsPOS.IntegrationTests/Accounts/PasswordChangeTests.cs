@@ -35,8 +35,10 @@ public sealed class PasswordChangeTests(SqliteWebApplicationFactory factory) : I
 
         // The flag is gone from the session straight away.
         var after = await client.GetAsync(new Uri("/", UriKind.Relative), _ct);
-        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
-        Assert.Contains("Your password has been changed.", await after.Content.ReadAsStringAsync(_ct), StringComparison.Ordinal);
+        Assert.Equal("/Manager", after.Headers.Location?.OriginalString);
+        var dashboard = await client.GetAsync(new Uri("/Manager", UriKind.Relative), _ct);
+        Assert.Equal(HttpStatusCode.OK, dashboard.StatusCode);
+        Assert.Contains("Your password has been changed.", await dashboard.Content.ReadAsStringAsync(_ct), StringComparison.Ordinal);
 
         var user = await factory.QueryAsync(db => db.Users.SingleAsync(u => u.UserName == "newstaff", _ct));
         Assert.False(user.MustChangePassword);

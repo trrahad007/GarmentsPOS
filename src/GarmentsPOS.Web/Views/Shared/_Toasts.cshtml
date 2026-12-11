@@ -1,0 +1,17 @@
+@using GarmentsPOS.Web.Extensions
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
+@{
+    var sprite = FileVersions.AddFileVersionToPath(Context.Request.PathBase, "/icons/sprite.svg");
+}
+<div class="gp-toasts" data-gp-toasts data-sprite="@sprite" aria-live="polite">
+    @foreach (var (kind, message) in TempData.TakeToasts())
+    {
+        <div class="gp-toast gp-toast--@kind" data-kind="@kind" role="@(kind == "error" ? "alert" : "status")">
+            <icon name="@(kind switch { "success" => "circle-check", "error" => "triangle-alert", _ => "info" })" />
+            <div class="gp-toast__message">@message</div>
+            <button type="button" class="gp-icon-button" data-gp-dismiss aria-label="Dismiss">
+                <icon name="x" />
+            </button>
+        </div>
+    }
+</div>

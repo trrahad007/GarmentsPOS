@@ -57,6 +57,13 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Document numbers: inject `IDocumentNumberGenerator` and call `NextAsync(DocumentType.X)` **inside** the transaction that saves the document. Never build numbers yourself.
 - New demo data goes into `DevelopmentDataSeeder` (Development only, idempotent by natural key). Reference/lookup data needed in every environment gets its own seeder called from `DatabaseInitializer`.
 
+## Application shell (UI-01/02/05/06)
+- Back-office views use `_AppLayout` (set by `Areas/_ViewStart.cshtml`); set `ViewData["Title"]`, optional `ViewData["Subtitle"]`, `ViewData["Breadcrumbs"] = new List<Breadcrumb>{…}`, and `@section PageActions`.
+- New page → add a `NavItem` to `Web/Navigation/NavigationMenu` with its permission. Never link to a page that doesn't exist yet.
+- Icons: `<icon name="store" />` (sprite; add names in `tools/build-icon-sprite.py` and rebuild).
+- Toasts: `this.ToastSuccess("Saved.")` in controllers; `gp.toast("success", "…")` in JS.
+- Components: `.gp-panel`, `.gp-figures`/`.gp-figure`, `.gp-table`, `.gp-badge--*`, `.gp-details`, `_EmptyState` partial. Dashboards show only real data.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

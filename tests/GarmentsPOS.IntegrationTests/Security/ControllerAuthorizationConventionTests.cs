@@ -80,5 +80,5 @@ public sealed class ControllerAuthorizationConventionTests
             .ToList();
 
     private static string Describe(MethodInfo method) =>
-        $"{method.DeclaringType!.Name}.{method.Name}({string.Join(",", method.GetParameters().Select(p => p.ParameterType.Name))})";
+        $"{method.DeclaringType!.FullName!.Replace("GarmentsPOS.Web.", string.Empty, StringComparison.Ordinal)}.{method.Name}({string.Join(",", method.GetParameters().Select(p => p.ParameterType.Name))})";
 }

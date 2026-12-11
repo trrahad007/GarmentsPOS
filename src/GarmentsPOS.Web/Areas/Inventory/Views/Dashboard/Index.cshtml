@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Inventory dashboard";
+    ViewData["Subtitle"] = "Stock, deliveries and rejections.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+}
+
+<div class="gp-grid">
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Stock</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("boxes", "No stock recorded yet", "Stock quantities by size and colour, low-stock items and recent stock movements appear here once products are added and goods are received.")' />
+    </section>
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Deliveries</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("truck", "No deliveries expected", "Approved purchase orders waiting for delivery and goods receipts to inspect appear here.")' />
+    </section>
+</div>

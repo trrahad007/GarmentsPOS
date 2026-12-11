@@ -56,7 +56,7 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>Creates a user with <see cref="Password"/> in the given role.</summary>
-    public async Task<ApplicationUser> CreateUserAsync(string userName, string role = Roles.Manager, Action<ApplicationUser>? configure = null)
+    public async Task<ApplicationUser> CreateUserAsync(string userName, string? role = Roles.Manager, Action<ApplicationUser>? configure = null)
     {
         await using var scope = Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
@@ -65,7 +65,10 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
 
         var created = await users.CreateAsync(user, Password);
         Assert.True(created.Succeeded, string.Join("; ", created.Errors.Select(e => e.Description)));
-        Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+        if (role is not null)
+        {
+            Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+        }
         return user;
     }
 

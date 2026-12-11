@@ -1,0 +1,53 @@
+using System.Security.Claims;
+using GarmentsPOS.Application.Security;
+
+namespace GarmentsPOS.Web.Navigation;
+
+/// <summary>One sidebar link. Shown only to users holding <see cref="Permission"/>.</summary>
+public sealed record NavItem(string Title, string Icon, string Area, string Controller, string Action, string Permission, string Section)
+{
+    /// <summary>Used instead of <see cref="Title"/> when a user sees several links with the same title (e.g. two dashboards).</summary>
+    public string? DistinctTitle { get; init; }
+}
+
+/// <summary>
+/// The application menu. Each module adds its pages here when they exist, so the sidebar never links to a page
+/// that is missing. Visibility follows permissions, but every page is still protected by its own policy.
+/// </summary>
+public static class NavigationMenu
+{
+    public const string Overview = "Overview";
+
+    public static IReadOnlyList<NavItem> Items { get; } =
+    [
+        new("Dashboard", "layout-dashboard", "Admin", "Dashboard", "Index", Permissions.Dashboards.Admin, Overview) { DistinctTitle = "Admin dashboard" },
+        new("Dashboard", "layout-dashboard", "Manager", "Dashboard", "Index", Permissions.Dashboards.Manager, Overview) { DistinctTitle = "Manager dashboard" },
+        new("Dashboard", "layout-dashboard", "Inventory", "Dashboard", "Index", Permissions.Dashboards.Inventory, Overview) { DistinctTitle = "Inventory dashboard" },
+        new("Dashboard", "layout-dashboard", "Sales", "Dashboard", "Index", Permissions.Dashboards.Sales, Overview) { DistinctTitle = "Sales dashboard" },
+        new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
+    ];
+
+    /// <summary>The links a user may see, grouped by section in menu order, with clashing titles made distinct.</summary>
+    public static IReadOnlyList<IGrouping<string, (NavItem Item, string Title)>> For(ClaimsPrincipal user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+
+        var visible = Items.Where(i => user.HasClaim(AppClaimTypes.Permission, i.Permission)).ToList();
+        var duplicateTitles = visible.GroupBy(i => i.Title, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+
+        return visible
+            .Select(i => (Item: i, Title: duplicateTitles.Contains(i.Title) ? i.DistinctTitle ?? i.Title : i.Title))
+            .GroupBy(x => x.Item.Section, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>Where a user lands after signing in: the first dashboard they may open, or null.</summary>
+    public static NavItem? HomeFor(ClaimsPrincipal user) =>
+        Items.FirstOrDefault(i => i.Section == Overview && user.HasClaim(AppClaimTypes.Permission, i.Permission));
+}
+
+/// <summary>A breadcrumb step. The last step has no URL.</summary>
+public sealed record Breadcrumb(string Title, string? Url = null);
+
+/// <summary>Content for the shared empty-state partial.</summary>
+public sealed record EmptyState(string Icon, string Title, string Text);

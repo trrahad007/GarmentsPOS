@@ -1,5 +1,6 @@
 using GarmentsPOS.Application.Features.Accounts;
 using GarmentsPOS.Application.Security;
+using GarmentsPOS.Web.Extensions;
 using GarmentsPOS.Web.Security;
 using GarmentsPOS.Web.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
@@ -94,7 +95,7 @@ public sealed class AccountController(IAccountService accounts) : Controller
             return View(model);
         }
 
-        TempData["Toast.Success"] = "Your password has been changed.";
+        this.ToastSuccess("Your password has been changed.");
         return LocalRedirect(SafeReturnUrl(model.ReturnUrl));
     }
 

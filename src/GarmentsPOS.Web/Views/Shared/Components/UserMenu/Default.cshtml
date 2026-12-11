@@ -1,0 +1,25 @@
+@model GarmentsPOS.Web.ViewComponents.UserMenuViewModel
+<span class="gp-topbar__date">
+    <icon name="calendar" />
+    <time datetime="@Model.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Model.Today.ToString("ddd, d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</time>
+</span>
+<span class="gp-role">@Model.RoleName</span>
+<div class="dropdown">
+    <button type="button" class="gp-profile-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for @Model.FullName">
+        <span class="gp-avatar" aria-hidden="true">@Model.Initials</span>
+        <icon name="chevron-down" />
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        <div class="gp-profile-menu__header">
+            <strong>@Model.FullName</strong>
+            <span>@Model.UserName</span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword">
+            <icon name="key-round" /> Change password
+        </a>
+        <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="dropdown-item"><icon name="log-out" /> Sign out</button>
+        </form>
+    </div>
+</div>

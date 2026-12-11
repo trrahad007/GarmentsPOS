@@ -1,4 +1,5 @@
 using GarmentsPOS.Web.Middleware;
+using GarmentsPOS.Web.Navigation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -7,14 +8,19 @@ using Microsoft.EntityFrameworkCore;
 namespace GarmentsPOS.Web.Controllers;
 
 /// <summary>
-/// Entry point after sign-in, plus the error and status pages. Once the role dashboards exist (UI-06)
-/// <see cref="Index"/> redirects each user to their own dashboard.
+/// Entry point after sign-in (redirects each user to their own dashboard), plus the error and status pages.
 /// </summary>
 public sealed class HomeController : Controller
 {
     [HttpGet]
     [Authorize]
-    public IActionResult Index() => View();
+    public IActionResult Index()
+    {
+        var home = NavigationMenu.HomeFor(User);
+        return home is null
+            ? View() // signed in, but no role yet
+            : RedirectToAction(home.Action, home.Controller, new { area = home.Area });
+    }
 
     /// <summary>Re-executed by the exception handler for browser requests.</summary>
     [AllowAnonymous]
