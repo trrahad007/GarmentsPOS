@@ -1,5 +1,6 @@
-@* One-off success message passed through TempData["Toast.Success"] (replaced by the toast system in UI-05). *@
-@if (TempData["Toast.Success"] is string message)
+@using GarmentsPOS.Web.Extensions
+@* Inline messages for the sign-in screens (the application shell shows them as toasts instead). *@
+@foreach (var (kind, message) in TempData.TakeToasts())
 {
-    <div class="gp-alert gp-alert--success gp-status" role="status">@message</div>
+    <div class="gp-alert @(kind == "error" ? "gp-alert--danger" : "gp-alert--success") gp-status" role="@(kind == "error" ? "alert" : "status")">@message</div>
 }

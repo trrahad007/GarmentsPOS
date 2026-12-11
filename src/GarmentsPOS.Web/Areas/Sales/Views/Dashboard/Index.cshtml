@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Sales dashboard";
+    ViewData["Subtitle"] = "Your sales and cash register for today.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+}
+
+<div class="gp-grid">
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Today&apos;s sales</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("receipt", "No sales yet today", "Your invoices, total sales and recent receipts appear here after your first sale at the point of sale.")' />
+    </section>
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Cash register</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("wallet", "No register open", "Open a cash register with your starting float before you begin selling. Registers become available with the point of sale.")' />
+    </section>
+</div>

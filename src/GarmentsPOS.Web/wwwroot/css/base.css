@@ -199,3 +199,23 @@ a:hover {
 .gp-status {
     margin-bottom: var(--gp-space-6);
 }
+
+.gp-visually-hidden-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.gp-visually-hidden-focusable:focus {
+    position: fixed;
+    top: var(--gp-space-3);
+    left: var(--gp-space-3);
+    z-index: 2000;
+    padding: var(--gp-space-2) var(--gp-space-4);
+    color: #FFFFFF;
+    background: var(--gp-blue);
+    border-radius: var(--gp-radius-sm);
+}

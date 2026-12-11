@@ -1,0 +1,53 @@
+/* Maps Bootstrap 5 variables onto GarmentsPOS tokens so Bootstrap components match the design system. */
+
+:root {
+    --bs-body-font-family: var(--gp-font);
+    --bs-body-font-size: var(--gp-text-base);
+    --bs-body-color: var(--gp-text);
+    --bs-body-bg: var(--gp-bg);
+    --bs-secondary-color: var(--gp-text-muted);
+    --bs-border-color: var(--gp-border);
+    --bs-border-radius: var(--gp-radius-sm);
+    --bs-border-radius-lg: var(--gp-radius-lg);
+    --bs-primary: var(--gp-blue);
+    --bs-primary-rgb: 37, 99, 235;
+    --bs-link-color: var(--gp-blue);
+    --bs-link-color-rgb: 37, 99, 235;
+    --bs-link-hover-color: var(--gp-blue-hover);
+    --bs-success: var(--gp-success);
+    --bs-warning: var(--gp-warning);
+    --bs-danger: var(--gp-danger);
+    --bs-focus-ring-color: rgba(37, 99, 235, 0.35);
+}
+
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: var(--gp-radius-sm);
+    --bs-btn-padding-x: var(--gp-space-4);
+    --bs-btn-padding-y: var(--gp-space-2);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--gp-blue);
+    --bs-btn-border-color: var(--gp-blue);
+    --bs-btn-hover-bg: var(--gp-blue-hover);
+    --bs-btn-hover-border-color: var(--gp-blue-hover);
+    --bs-btn-active-bg: var(--gp-blue-hover);
+    --bs-btn-active-border-color: var(--gp-blue-hover);
+}
+
+.dropdown-menu {
+    --bs-dropdown-border-color: var(--gp-border);
+    --bs-dropdown-border-radius: var(--gp-radius);
+    --bs-dropdown-font-size: var(--gp-text-base);
+    --bs-dropdown-link-active-bg: var(--gp-blue);
+    --bs-dropdown-padding-y: var(--gp-space-2);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--gp-text);
+    --bs-table-border-color: var(--gp-border);
+    margin-bottom: 0;
+}

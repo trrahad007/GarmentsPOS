@@ -1,20 +1,10 @@
-@using GarmentsPOS.Application.Security
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "No role assigned";
     Layout = "_AuthLayout";
-    var fullName = User.FindFirst(AppClaimTypes.FullName)?.Value ?? User.Identity?.Name;
-    var roles = Roles.All.Where(User.IsInRole).Select(Roles.DisplayName).ToList();
 }
 
-<h1>Welcome, @fullName</h1>
-<p class="auth-intro">You're signed in. Your dashboard and menu open here once they're set up for your role.</p>
-
-<dl class="auth-facts">
-    <dt>Signed in as</dt>
-    <dd>@User.Identity?.Name</dd>
-    <dt>Role</dt>
-    <dd>@(roles.Count == 0 ? "No role assigned" : string.Join(", ", roles))</dd>
-</dl>
+<h1>Your account has no role yet</h1>
+<p class="auth-intro">You're signed in as @User.Identity?.Name, but no role has been assigned, so there is nothing to show. Ask an administrator to give your account a role.</p>
 
 <div class="auth-actions">
     <a class="gp-button gp-button--secondary" asp-controller="Account" asp-action="ChangePassword">Change password</a>

@@ -1,0 +1,71 @@
+@using GarmentsPOS.Web.Navigation
+@{
+    var breadcrumbs = ViewData["Breadcrumbs"] as IReadOnlyList<Breadcrumb> ?? [new Breadcrumb((string?)ViewData["Title"] ?? "")];
+    var home = NavigationMenu.HomeFor(User);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · GarmentsPOS</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="~/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bootstrap-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <a class="gp-visually-hidden-focusable" href="#main">Skip to content</a>
+    <div class="gp-shell" data-gp-shell>
+        <aside class="gp-sidebar" id="gp-sidebar" aria-label="Main menu">
+            <a class="gp-sidebar__brand" href="@(home is null ? "/" : Url.Action(home.Action, home.Controller, new { area = home.Area }))">
+                <partial name="_BrandMark" />
+                <span class="gp-sidebar__label">GarmentsPOS</span>
+            </a>
+            @await Component.InvokeAsync("Sidebar")
+            @await Component.InvokeAsync("UserMenu", new { variant = "sidebar" })
+        </aside>
+        <div class="gp-scrim" data-gp-scrim></div>
+
+        <div class="gp-main">
+            <header class="gp-topbar">
+                <div class="gp-topbar__start">
+                    <button type="button" class="gp-icon-button gp-menu-toggle" data-gp-menu-open aria-controls="gp-sidebar" aria-expanded="false" aria-label="Open menu">
+                        <icon name="menu" />
+                    </button>
+                    <button type="button" class="gp-icon-button gp-sidebar-collapse" data-gp-collapse aria-controls="gp-sidebar" aria-expanded="true" aria-label="Collapse menu">
+                        <icon name="panel-left-close" />
+                    </button>
+                    <partial name="_Breadcrumbs" model="breadcrumbs" />
+                </div>
+                <div class="gp-topbar__end">
+                    @await Component.InvokeAsync("UserMenu")
+                </div>
+            </header>
+
+            <main class="gp-content" id="main">
+                <div class="gp-page-header">
+                    <div>
+                        <h1>@ViewData["Title"]</h1>
+                        @if (ViewData["Subtitle"] is string subtitle)
+                        {
+                            <p>@subtitle</p>
+                        }
+                    </div>
+                    @await RenderSectionAsync("PageActions", required: false)
+                </div>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <partial name="_Toasts" />
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

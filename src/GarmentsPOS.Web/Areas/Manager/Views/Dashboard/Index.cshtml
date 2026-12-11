@@ -1,0 +1,30 @@
+@model GarmentsPOS.Application.Features.Dashboards.ManagerDashboard
+@{
+    ViewData["Title"] = "Manager dashboard";
+    ViewData["Subtitle"] = "Business performance at a glance.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+}
+
+<section class="gp-panel" aria-label="Key figures">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Active employees</div>
+            <div class="gp-figure__value">@Model.ActiveEmployees</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Active suppliers</div>
+            <div class="gp-figure__value">@Model.ActiveSuppliers</div>
+        </div>
+    </div>
+</section>
+
+<div class="gp-grid">
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Sales</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("receipt", "No sales recorded yet", "Today’s and this month’s sales, gross profit and top-selling products appear here once the point of sale records sales.")' />
+    </section>
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Purchasing and stock</h2></div>
+        <partial name="_EmptyState" model='new EmptyState("boxes", "No purchasing or stock data yet", "Pending purchase orders, approvals, low-stock items and inventory value appear here once products and purchase orders are set up.")' />
+    </section>
+</div>

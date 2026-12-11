@@ -38,9 +38,11 @@ public sealed class SignInFlowTests(SqliteWebApplicationFactory factory) : IClas
         Assert.Equal("/", response.Headers.Location?.OriginalString);
         Assert.Contains(response.Headers.GetValues("Set-Cookie"), c => c.StartsWith("GarmentsPOS.Auth=", StringComparison.Ordinal) && c.Contains("httponly", StringComparison.OrdinalIgnoreCase));
 
-        var home = await client.GetStringAsync(new Uri("/", UriKind.Relative), _ct);
-        Assert.Contains("Welcome, rahim Test", home, StringComparison.Ordinal);
-        Assert.Contains("Sales Employee", home, StringComparison.Ordinal);
+        var home = await client.GetAsync(new Uri("/", UriKind.Relative), _ct);
+        Assert.Equal("/Sales", home.Headers.Location?.OriginalString);
+        var dashboard = await client.GetStringAsync(new Uri("/Sales", UriKind.Relative), _ct);
+        Assert.Contains("rahim Test", dashboard, StringComparison.Ordinal);
+        Assert.Contains("Sales Employee", dashboard, StringComparison.Ordinal);
 
         var activity = await factory.QueryAsync(db => db.UserActivityLogs.Where(a => a.UserName == "rahim").Select(a => a.Activity).ToListAsync(_ct));
         Assert.Contains(UserActivity.LoginSucceeded, activity);
@@ -126,7 +128,7 @@ public sealed class SignInFlowTests(SqliteWebApplicationFactory factory) : IClas
         using var client = NewClient();
         await client.SignInAsync("leaver", SqliteWebApplicationFactory.Password);
 
-        var logout = await client.SubmitAsync("/", "/Account/Logout", new Dictionary<string, string>());
+        var logout = await client.SubmitAsync("/Manager", "/Account/Logout", new Dictionary<string, string>());
 
         Assert.Equal("/Account/Login", logout.Headers.Location?.OriginalString);
         var home = await client.GetAsync(new Uri("/", UriKind.Relative), _ct);

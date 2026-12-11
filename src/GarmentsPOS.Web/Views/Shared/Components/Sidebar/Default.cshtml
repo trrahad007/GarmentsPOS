@@ -1,0 +1,23 @@
+@model GarmentsPOS.Web.ViewComponents.SidebarViewModel
+<nav class="gp-sidebar__nav">
+    @foreach (var group in Model.Groups)
+    {
+        <div class="gp-nav-section">
+            <p class="gp-nav-section__title">@group.Key</p>
+            <ul class="gp-nav-list">
+                @foreach (var (item, title) in group)
+                {
+                    var active = Model.IsActive(item);
+                    <li>
+                        <a class="gp-nav-link @(active ? "is-active" : null)"
+                           asp-area="@item.Area" asp-controller="@item.Controller" asp-action="@item.Action"
+                           aria-current="@(active ? "page" : null)" title="@title">
+                            <icon name="@item.Icon" />
+                            <span class="gp-sidebar__label">@title</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</nav>

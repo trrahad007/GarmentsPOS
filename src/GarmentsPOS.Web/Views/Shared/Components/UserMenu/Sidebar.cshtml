@@ -1,0 +1,13 @@
+@model GarmentsPOS.Web.ViewComponents.UserMenuViewModel
+<div class="gp-sidebar__footer">
+    <span class="gp-avatar" aria-hidden="true">@Model.Initials</span>
+    <div class="gp-sidebar__who">
+        <strong>@Model.FullName</strong>
+        <span>@Model.RoleName</span>
+    </div>
+    <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+        <button type="submit" class="gp-icon-button" title="Sign out" aria-label="Sign out">
+            <icon name="log-out" />
+        </button>
+    </form>
+</div>

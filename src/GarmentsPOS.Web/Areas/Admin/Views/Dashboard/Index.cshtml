@@ -1,0 +1,67 @@
+@model GarmentsPOS.Application.Features.Dashboards.AdminDashboard
+@inject GarmentsPOS.Application.Common.Time.IBusinessCalendar Calendar
+@{
+    ViewData["Title"] = "Admin dashboard";
+    ViewData["Subtitle"] = "Accounts, staff and system activity.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+}
+
+<section class="gp-panel" aria-label="Key figures">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Active employees</div>
+            <div class="gp-figure__value">@Model.ActiveEmployees</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Active user accounts</div>
+            <div class="gp-figure__value">@Model.ActiveUsers</div>
+            <div class="gp-figure__note">@Model.InactiveUsers deactivated</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Locked accounts</div>
+            <div class="gp-figure__value">@Model.LockedOutUsers</div>
+            <div class="gp-figure__note">After 5 failed sign-ins, for 15 minutes</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Active suppliers</div>
+            <div class="gp-figure__value">@Model.ActiveSuppliers</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel">
+    <div class="gp-panel__header">
+        <h2>Recent sign-in activity</h2>
+        <span class="gp-muted">Latest 10 events</span>
+    </div>
+    @if (Model.RecentActivity.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("activity", "No sign-in activity yet", "Sign-ins, failed attempts, lockouts and password changes appear here as they happen.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Event</th>
+                        <th scope="col">IP address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.RecentActivity)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@Calendar.ToLocalTime(row.AtUtc).ToString("d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
+                            <td>@(row.UserName ?? "Unknown")</td>
+                            <td><span class="gp-badge @(row.IsWarning ? "gp-badge--warning" : "gp-badge--neutral")">@row.Activity</span></td>
+                            <td class="gp-muted">@(row.IpAddress ?? "Not recorded")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
