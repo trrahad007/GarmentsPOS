@@ -1,6 +1,6 @@
 # GarmentsPOS — Project Architecture
 
-> Status: **Proposed — awaiting owner approval** · Prepared 2026-12-11 (Asia/Dhaka)
+> Status: **Approved by owner 2026-12-11** · Prepared 2026-12-11 (Asia/Dhaka)
 > Related: [DATABASE_DESIGN.md](DATABASE_DESIGN.md) · [BUSINESS_WORKFLOWS.md](BUSINESS_WORKFLOWS.md) · [ROLE_PERMISSIONS.md](ROLE_PERMISSIONS.md) · [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md)
 
 ## 1. Starting point (inspection findings)
@@ -10,7 +10,7 @@
 | Repository | `trrahad007/GarmentsPOS`, branches `main` and `develop`, both at the single commit `2589cd9 first commit` |
 | Contents | `README.md` only (`# GarmentsPOS`). No solution, projects, config, migrations or CI |
 | Open PRs / Actions | None |
-| Local .NET SDK | **Not verified.** The local workspace shell could not start (low disk space), so `dotnet --list-sdks` must be run on the development Mac before Phase 2 |
+| Local .NET SDK | Owner confirmed .NET 10 SDK and Docker Desktop are installed on the development Mac (2026-12-11). Cloud workspace uses .NET SDK 10.0.116 |
 | Database | No configuration exists. The development machine is a Mac, so SQL Server must run in Docker (see §9 risks) |
 
 This is a greenfield build. Nothing is being replaced.
@@ -162,12 +162,12 @@ Deliberately **not** used: AutoMapper (explicit projections are clearer), Mediat
 | Supplier data leakage (IDOR) | High | Supplier ID taken from the authenticated user's claim, never from the URL; every supplier query filtered in the service layer; dedicated integration tests |
 | AI assistant exposing data / inventing numbers | Medium | Tool-based design, per-role tool list, answers must cite tool output, logged in `AIQueryLogs`; module off by default |
 
-## 10. Open questions for the owner (with recommended defaults)
+## 10. Owner decisions (2026-12-11: all recommended defaults accepted)
 
-1. **VAT**: Are prices VAT-inclusive, and what rate? *Default: configurable, prices tax-inclusive, rate 0% until set.*
-2. **Discount limits**: Maximum discount a Sales Employee may give without manager override? *Default: 10% per line / per invoice, configurable.*
-3. **Credit sales**: May named customers leave a due balance? *Default: yes for registered customers up to a configurable credit limit; never for walk-in.*
-4. **Return window**: *Default: 7 days from sale; beyond that requires Manager approval.*
-5. **Self-approval**: May a Manager approve a PO they created? *Default: allowed but audited; setting `RequireIndependentPoApproval` (off).*
-6. **Warehouses**: One shop or several locations? *Default: multi-warehouse schema, seeded with "Main Store" (sellable) and "Back Store" (non-sellable); transfers are a stretch feature.*
-7. **Costing method**: *Default: moving weighted-average cost per variant, snapshot onto each sale line for profit reports.*
+1. **VAT**: Are prices VAT-inclusive, and what rate? *Decided: configurable, prices tax-inclusive, rate 0% until set.*
+2. **Discount limits**: Maximum discount a Sales Employee may give without manager override? *Decided: 10% per line / per invoice, configurable.*
+3. **Credit sales**: May named customers leave a due balance? *Decided: yes for registered customers up to a configurable credit limit; never for walk-in.*
+4. **Return window**: *Decided: 7 days from sale; beyond that requires Manager approval.*
+5. **Self-approval**: May a Manager approve a PO they created? *Decided: allowed but audited; setting `RequireIndependentPoApproval` (off).*
+6. **Warehouses**: One shop or several locations? *Decided: multi-warehouse schema, seeded with "Main Store" (sellable) and "Back Store" (non-sellable); transfers are a stretch feature.*
+7. **Costing method**: *Decided: moving weighted-average cost per variant, snapshot onto each sale line for profit reports.*

@@ -1,6 +1,6 @@
 # GarmentsPOS — Business Workflows
 
-> Status: **Proposed — awaiting owner approval** · Prepared 2026-12-11 (Asia/Dhaka)
+> Status: **Approved by owner 2026-12-11** · Prepared 2026-12-11 (Asia/Dhaka)
 > Every workflow below names the service that owns it, the transaction boundary, the stock and money effects, and the rules that must be enforced on the server.
 
 ## 0. Non-negotiable rules

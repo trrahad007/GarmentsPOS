@@ -1,6 +1,6 @@
 # GarmentsPOS — Roles and Permissions
 
-> Status: **Proposed — awaiting owner approval** · Prepared 2026-12-11 (Asia/Dhaka)
+> Status: **Approved by owner 2026-12-11** · Prepared 2026-12-11 (Asia/Dhaka)
 
 ## 1. Model
 

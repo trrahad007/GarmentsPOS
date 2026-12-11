@@ -7,7 +7,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## Planning
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| PLN-01 | Architecture, database, workflows, permissions, roadmap documents | M | — | InReview (awaiting approval) |
+| PLN-01 | Architecture, database, workflows, permissions, roadmap documents | M | — | Approved — PR #1 awaiting merge |
 
 ## Foundation
 | ID | Task | Pri | Depends on | Status |

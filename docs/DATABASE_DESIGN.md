@@ -1,6 +1,6 @@
 # GarmentsPOS — Database Design
 
-> Status: **Proposed — awaiting owner approval** · Prepared 2026-12-11 (Asia/Dhaka)
+> Status: **Approved by owner 2026-12-11** · Prepared 2026-12-11 (Asia/Dhaka)
 > Engine: SQL Server 2022 · ORM: EF Core 10 (code-first migrations)
 
 ## 1. Review of the preliminary proposal

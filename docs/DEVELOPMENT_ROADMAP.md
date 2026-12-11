@@ -1,6 +1,6 @@
 # GarmentsPOS — Development Roadmap
 
-> Status: **Proposed — awaiting owner approval** · Prepared 2026-12-11 (Asia/Dhaka)
+> Status: **Approved by owner 2026-12-11** · Prepared 2026-12-11 (Asia/Dhaka)
 > Deadline: **2027-01-04** · Working window: 09:00–17:00 Asia/Dhaka · Task-level status lives in [`TASK_BACKLOG.md`](../TASK_BACKLOG.md)
 
 ## 1. Honest scope assessment
