@@ -28,6 +28,7 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
         Converters = { new JsonStringEnumConverter() },
     };
 
+    /// <summary>Never written to the audit log, and changes to them alone do not count as an update.</summary>
     private static readonly HashSet<string> NonAuditedProperties =
     [
         nameof(IAuditable.CreatedAt),
@@ -35,7 +36,18 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
         nameof(IAuditable.UpdatedAt),
         nameof(IAuditable.UpdatedById),
         "RowVersion",
+
+        // Identity bookkeeping that changes on every sign-in or password operation.
+        "SecurityStamp",
+        "ConcurrencyStamp",
+        "AccessFailedCount",
+        "LastLoginAt",
     ];
+
+    /// <summary>Audited (so the change is visible) but the value is never written to the log.</summary>
+    private static readonly HashSet<string> RedactedProperties = ["PasswordHash"];
+
+    private const string Redacted = "[redacted]";
 
     private readonly ConditionalWeakTable<DbContext, PendingAudit> _pending = new();
 
@@ -222,7 +234,17 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
         && entry.Property(nameof(ISoftDeletable.IsDeleted)) is { IsModified: true, OriginalValue: false, CurrentValue: true };
 
     private static bool HasAuditedChanges(EntityEntry entry) =>
-        entry.Properties.Any(p => p.IsModified && !NonAuditedProperties.Contains(p.Metadata.Name));
+        entry.Properties.Any(p => IsChanged(p) && !NonAuditedProperties.Contains(p.Metadata.Name));
+
+    /// <summary>
+    /// A property counts as changed only when its value differs. Some callers (e.g. Identity's user store)
+    /// mark every property as modified on update; those unchanged values must not appear in the audit log.
+    /// </summary>
+    private static bool IsChanged(PropertyEntry property) =>
+        property.IsModified && !ValuesEqual(property.OriginalValue, property.CurrentValue);
+
+    private static bool ValuesEqual(object? a, object? b) =>
+        a is byte[] left && b is byte[] right ? left.AsSpan().SequenceEqual(right) : Equals(a, b);
 
     private static PendingEntry Capture(EntityEntry entry, AuditAction action)
     {
@@ -240,16 +262,16 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
             switch (action)
             {
                 case AuditAction.Create:
-                    (newValues ??= [])[name] = property.CurrentValue;
+                    (newValues ??= [])[name] = Value(name, property.CurrentValue);
                     break;
                 case AuditAction.Delete:
-                    (oldValues ??= [])[name] = property.OriginalValue;
+                    (oldValues ??= [])[name] = Value(name, property.OriginalValue);
                     break;
                 default:
-                    if (property.IsModified)
+                    if (IsChanged(property))
                     {
-                        (oldValues ??= [])[name] = property.OriginalValue;
-                        (newValues ??= [])[name] = property.CurrentValue;
+                        (oldValues ??= [])[name] = Value(name, property.OriginalValue);
+                        (newValues ??= [])[name] = Value(name, property.CurrentValue);
                     }
 
                     break;
@@ -288,9 +310,12 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
         // Re-capture so the generated key appears in the "created" snapshot.
         var values = e.Entry.Properties
             .Where(p => !NonAuditedProperties.Contains(p.Metadata.Name))
-            .ToDictionary(p => p.Metadata.Name, p => p.CurrentValue);
+            .ToDictionary(p => p.Metadata.Name, p => Value(p.Metadata.Name, p.CurrentValue));
         return JsonSerializer.Serialize(values, JsonOptions);
     }
+
+    private static object? Value(string propertyName, object? value) =>
+        value is not null && RedactedProperties.Contains(propertyName) ? Redacted : value;
 
     private static bool HasTemporaryKey(EntityEntry entry) =>
         entry.Metadata.FindPrimaryKey()?.Properties.Any(p => entry.Property(p.Name).IsTemporary) ?? false;

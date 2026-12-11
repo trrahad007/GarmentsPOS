@@ -1,15 +1,18 @@
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Infrastructure.Persistence.Interceptors;
+using GarmentsPOS.Infrastructure.Seeding;
 using GarmentsPOS.Infrastructure.Time;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GarmentsPOS.Infrastructure;
 
-/// <summary>Registers Infrastructure services (persistence, time; Identity and seeding follow in FND-04/FND-08).</summary>
+/// <summary>Registers Infrastructure services: time, persistence, ASP.NET Core Identity and seeders.</summary>
 public static class DependencyInjection
 {
     /// <summary>Name of the connection string in configuration (User Secrets in development).</summary>
@@ -43,6 +46,14 @@ public static class DependencyInjection
             options.AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>());
         });
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+        services.AddIdentity<ApplicationUser, ApplicationRole>(IdentitySetup.Configure)
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddSignInManager<ApplicationSignInManager>()
+            .AddDefaultTokenProviders();
+        services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = IdentitySetup.SecurityStampValidationInterval);
+
+        services.AddScoped<RoleSeeder>();
 
         return services;
     }

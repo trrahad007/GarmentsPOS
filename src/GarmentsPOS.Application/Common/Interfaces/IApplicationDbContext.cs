@@ -1,4 +1,5 @@
 using GarmentsPOS.Domain.Administration;
+using GarmentsPOS.Domain.People;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
@@ -13,6 +14,10 @@ public interface IApplicationDbContext
     DbSet<AuditLog> AuditLogs { get; }
 
     DbSet<Setting> Settings { get; }
+
+    DbSet<Employee> Employees { get; }
+
+    DbSet<Supplier> Suppliers { get; }
 
     /// <summary>Used by services to open a transaction around multi-table stock and money writes.</summary>
     DatabaseFacade Database { get; }

@@ -1,6 +1,8 @@
 using GarmentsPOS.Application;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Infrastructure;
+using GarmentsPOS.Infrastructure.Persistence;
+using GarmentsPOS.Web.Security;
 using GarmentsPOS.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,17 +13,25 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
+builder.Services.AddGarmentsAuthentication(builder.Environment);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString(GarmentsPOS.Infrastructure.DependencyInjection.ConnectionStringName)))
+var hasConnectionString = !string.IsNullOrWhiteSpace(
+    app.Configuration.GetConnectionString(GarmentsPOS.Infrastructure.DependencyInjection.ConnectionStringName));
+if (!hasConnectionString)
 {
     app.Logger.LogWarning(
         "No 'ConnectionStrings:{Name}' is configured. Pages that use the database will fail. See README → Database setup.",
         GarmentsPOS.Infrastructure.DependencyInjection.ConnectionStringName);
+}
+else if (app.Configuration.GetValue<bool>("Database:InitializeOnStartup"))
+{
+    // Development convenience: apply migrations and run the idempotent seeders.
+    await app.Services.InitializeDatabaseAsync();
 }
 
 if (!app.Environment.IsDevelopment())
@@ -32,6 +42,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapHealthChecks("/health");

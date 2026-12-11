@@ -1,0 +1,70 @@
+using GarmentsPOS.Application.Common.Interfaces;
+using GarmentsPOS.Infrastructure.Identity;
+using GarmentsPOS.Infrastructure.Persistence;
+using GarmentsPOS.Infrastructure.Persistence.Interceptors;
+using GarmentsPOS.Infrastructure.Seeding;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace GarmentsPOS.UnitTests.Support;
+
+/// <summary>
+/// The production Identity configuration (<see cref="IdentitySetup"/>, <see cref="ApplicationSignInManager"/>,
+/// EF stores, audit interceptor) wired to an in-memory SQLite <see cref="AppDbContext"/>.
+/// </summary>
+internal sealed class IdentityTestHost : IAsyncDisposable
+{
+    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    private readonly ServiceProvider _root;
+
+    public IdentityTestHost()
+    {
+        _connection.Open();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHttpContextAccessor();
+        services.AddSingleton<IClock>(Clock);
+        services.AddSingleton<ICurrentUser>(User);
+        services.AddSingleton<IRequestContext>(new FakeRequestContext());
+        services.AddScoped<AuditSaveChangesInterceptor>();
+        services.AddDbContext<AppDbContext>((sp, o) => o
+            .UseSqlite(_connection)
+            .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
+        services.AddIdentity<ApplicationUser, ApplicationRole>(IdentitySetup.Configure)
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddSignInManager<ApplicationSignInManager>()
+            .AddDefaultTokenProviders();
+        services.AddScoped<RoleSeeder>();
+
+        _root = services.BuildServiceProvider(validateScopes: true);
+        Scope = _root.CreateAsyncScope();
+        Db.Database.EnsureCreated();
+    }
+
+    public FakeClock Clock { get; } = new(new DateTime(2026, 12, 11, 6, 0, 0, DateTimeKind.Utc));
+
+    public FakeCurrentUser User { get; } = new("admin-1", "admin");
+
+    public AsyncServiceScope Scope { get; }
+
+    public AppDbContext Db => Scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    public UserManager<ApplicationUser> Users => Scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+    public SignInManager<ApplicationUser> SignIn => Scope.ServiceProvider.GetRequiredService<SignInManager<ApplicationUser>>();
+
+    public RoleSeeder RoleSeeder => Scope.ServiceProvider.GetRequiredService<RoleSeeder>();
+
+    /// <summary>A fresh scope (new DbContext), e.g. to read back what was saved.</summary>
+    public AsyncServiceScope NewScope() => _root.CreateAsyncScope();
+
+    public async ValueTask DisposeAsync()
+    {
+        await Scope.DisposeAsync();
+        await _root.DisposeAsync();
+        await _connection.DisposeAsync();
+    }
+}

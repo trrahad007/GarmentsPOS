@@ -2,16 +2,19 @@ using System.Linq.Expressions;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Domain.Common;
 using GarmentsPOS.Domain.Administration;
+using GarmentsPOS.Domain.People;
+using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence.Conventions;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarmentsPOS.Infrastructure.Persistence;
 
 /// <summary>
 /// The EF Core context for GarmentsPOS. Model-wide conventions (docs/DATABASE_DESIGN.md §2) are applied here;
-/// per-entity mapping lives in <c>Persistence/Configurations</c>.
+/// per-entity mapping lives in <c>Persistence/Configurations</c>. Includes the ASP.NET Core Identity tables.
 /// </summary>
-public class AppDbContext : DbContext, IApplicationDbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>, IApplicationDbContext
 {
     /// <summary>Name of the query filter that hides soft-deleted rows. Bypass with <c>IgnoreQueryFilters([SoftDeleteFilter])</c>.</summary>
     public const string SoftDeleteFilter = "SoftDelete";
@@ -30,6 +33,10 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public DbSet<Setting> Settings => Set<Setting>();
+
+    public DbSet<Employee> Employees => Set<Employee>();
+
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -56,6 +63,8 @@ public class AppDbContext : DbContext, IApplicationDbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        base.OnModelCreating(modelBuilder); // Identity tables
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 

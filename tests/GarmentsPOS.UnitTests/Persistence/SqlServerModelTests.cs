@@ -43,7 +43,7 @@ public sealed class SqlServerModelTests
     public void Every_string_has_a_maximum_length_unless_explicitly_allowed()
     {
         var offenders = Properties(p => p.ClrType == typeof(string))
-            .Where(p => p.GetMaxLength() is null && !UnboundedStrings.Contains(Name(p)))
+            .Where(p => p.GetMaxLength() is null && !UnboundedStrings.Contains(Name(p)) && !IsIdentityFrameworkProperty(p))
             .Select(Name);
 
         Assert.Empty(offenders);
@@ -78,6 +78,10 @@ public sealed class SqlServerModelTests
         var model = context.GetService<IDesignTimeModel>().Model;
         return model.GetEntityTypes().SelectMany(t => t.GetProperties()).Where(predicate).ToList();
     }
+
+    /// <summary>Columns defined by ASP.NET Core Identity itself (password hash, stamps, claims …) keep Identity's mapping.</summary>
+    private static bool IsIdentityFrameworkProperty(IProperty property) =>
+        property.PropertyInfo?.DeclaringType?.Namespace?.StartsWith("Microsoft.AspNetCore.Identity", StringComparison.Ordinal) == true;
 
     private static string Name(IProperty property) => $"{property.DeclaringType.ClrType.Name}.{property.Name}";
 }

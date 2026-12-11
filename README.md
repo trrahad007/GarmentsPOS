@@ -49,6 +49,8 @@ Then open the URL printed in the console. `GET /health` returns `Healthy` when t
    dotnet ef database update --project src/GarmentsPOS.Infrastructure --startup-project src/GarmentsPOS.Web
    ```
 
+In the **Development** environment the app also applies pending migrations and seeds the five roles on start-up (`Database:InitializeOnStartup` in `appsettings.Development.json`). Other environments never migrate automatically.
+
 Adding a migration after changing the model:
 
 ```bash
@@ -60,6 +62,7 @@ A unit test fails if the model has changes that are not in a migration.
 ### Tests and the database
 
 - Unit tests use in-memory SQLite and need nothing installed.
+- Integration tests host the app in a `Testing` environment, so they never read your User Secrets or touch your development database.
 - Integration tests under `tests/GarmentsPOS.IntegrationTests/Database` start their own SQL Server container with Testcontainers, so Docker must be running. Without Docker they are **skipped** locally; on CI (`CI=true`) they **fail** instead, so the pipeline always tests against real SQL Server.
 
 Development login accounts will be documented here once Identity and seeding are added (FND-04 to FND-08).

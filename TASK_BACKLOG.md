@@ -14,8 +14,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | FND-01 | Solution: Domain, Application, Infrastructure, Web, UnitTests, IntegrationTests; `Directory.Build.props` (nullable, warnings) ; `.gitignore`, `.editorconfig` | M | PLN-01 | Done (PR #2) |
 | FND-02 | GitHub Actions CI: restore, build, unit + integration tests (SQL Server service) on PRs to `develop` | M | FND-01 | Done (PR #2) |
-| FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | InReview (PR #3) |
-| FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | Todo |
+| FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | InReview (PR #3, CI green) |
+| FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | InReview (PR #4) |
 | FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | Todo |
 | FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | Todo |
 | FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | Todo |

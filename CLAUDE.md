@@ -28,6 +28,13 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Conventions: decimals (18,2) by default, DateTime as `datetime2(3)` UTC, enums as strings (max 30). `SqlServerModelTests` fails on unmapped precision, unbounded strings or missing migrations.
 - Time: inject `IClock` / `IBusinessCalendar`; tests use fakes.
 
+## Identity (FND-04)
+- `ApplicationUser` (Infrastructure/Identity) links to an `Employee` **or** a `Supplier` (check constraint), has `IsActive` and `MustChangePassword`. Role names: `Application/Security/Roles`.
+- `ApplicationSignInManager` refuses inactive users and invalidates their sessions at the next security-stamp check (5 min).
+- Password/lockout policy lives only in `IdentitySetup`; cookie settings only in `Web/Security/AuthenticationSetup`.
+- Audit log: `PasswordHash` is redacted; stamps, `AccessFailedCount`, `LastLoginAt` are never logged. Values are compared, so "mark everything modified" updates log only real changes.
+- Integration tests use `GarmentsWebApplicationFactory` (environment `Testing`).
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 
