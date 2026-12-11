@@ -47,6 +47,12 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Styles: `wwwroot/css/tokens.css` (all colours/sizes), `base.css` (elements, `.gp-input`, `.gp-button`, `.gp-alert`), `auth.css` (sign-in screens). Inter is self-hosted in `wwwroot/fonts/inter` (OFL). No external CDNs.
 - End-to-end tests: `SqliteWebApplicationFactory` (real app, in-memory SQLite) + `HtmlForms` helpers.
 
+## Errors, headers and paging (FND-07)
+- Don't catch exceptions to hide them: `GlobalExceptionHandler` logs once with the correlation ID and returns the friendly error page (browsers) or problem JSON (scripts). `DbUpdateConcurrencyException` becomes 409.
+- Every response carries `X-Correlation-ID`; logs, audit rows and error pages show the same ID.
+- CSP allows only same-origin scripts, styles, fonts and images: **no inline `style=""`, no inline `<script>`, no CDNs** (a test checks pages). Development uses report-only CSP.
+- Lists: `query.OrderBy(...).Select(dto).ToPagedResultAsync(new PageRequest(page, size))`; unordered queries throw.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

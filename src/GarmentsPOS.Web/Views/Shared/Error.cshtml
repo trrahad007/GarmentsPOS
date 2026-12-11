@@ -1,7 +1,25 @@
-@model string
+@model GarmentsPOS.Web.Controllers.ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = Model.IsConflict ? "Changed by someone else" : "Something went wrong";
+    Layout = "_AuthLayout";
 }
-<h1>Something went wrong</h1>
-<p>The error has been logged. Please try again, or contact an administrator with this reference:</p>
-<p><code>@Model</code></p>
+
+@if (Model.IsConflict)
+{
+    <h1>This record was changed by someone else</h1>
+    <p class="auth-intro">Your change wasn't saved, so nothing was overwritten. Go back, reload the page and make your change again.</p>
+}
+else
+{
+    <h1>Something went wrong</h1>
+    <p class="auth-intro">The problem has been logged. Try again, and if it keeps happening, give an administrator this reference.</p>
+}
+
+<dl class="auth-facts">
+    <dt>Reference</dt>
+    <dd><code>@Model.CorrelationId</code></dd>
+</dl>
+
+<div class="auth-actions">
+    <a class="gp-button gp-button--primary" href="/">Go to my home page</a>
+</div>
