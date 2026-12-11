@@ -11,3 +11,4 @@
 | 2026-12-11 | FND-06 | `claude/sign-in` | `d89af13` | [#6](https://github.com/trrahad007/GarmentsPOS/pull/6) | Pass (0 warnings) | CI 202/202 passed | Stacked on #5 |
 | 2026-12-11 | FND-07 | `claude/error-handling` | `fb7bc9e` | [#7](https://github.com/trrahad007/GarmentsPOS/pull/7) | Pass (0 warnings) | CI 228/228 passed | Stacked on #6 |
 | 2026-12-11 | FND-08 | `claude/seeding-numbering` | `b36bc93` | [#8](https://github.com/trrahad007/GarmentsPOS/pull/8) | Pass (0 warnings) | CI 248/248 passed | Stacked on #7 |
+| 2026-12-11 | UI-01, UI-02, UI-05, UI-06 | `claude/app-shell` | `b5bb0fd` | [#9](https://github.com/trrahad007/GarmentsPOS/pull/9) | Pass (0 warnings) | CI 281/281 passed | Stacked on #8 |

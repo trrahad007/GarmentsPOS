@@ -24,7 +24,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## UI foundation
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | InReview (PR #6, PR #9) |
+| UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | InReview (PR #6, PR #9, CI green) |
 | UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | InReview (PR #9; global search with CAT, notification bell with SYS-02) |
 | UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` in PR #6) |
 | UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | InProgress (page header, figures, badges, table style, empty state in PR #9; filter bar, pagination, confirm modal with first list page) |
