@@ -1,0 +1,181 @@
+# GarmentsPOS — Business Workflows
+
+> Status: **Approved by owner 2026-12-11** · Prepared 2026-12-11 (Asia/Dhaka)
+> Every workflow below names the service that owns it, the transaction boundary, the stock and money effects, and the rules that must be enforced on the server.
+
+## 0. Non-negotiable rules
+
+| # | Rule | Enforced by |
+|---|---|---|
+| R1 | A product variant = one product × one size × one colour | UQ `(ProductId, SizeId, ColorId)` |
+| R2 | SKU and barcode are unique | Unique indexes + service pre-check with friendly message |
+| R3 | Purchase orders never change stock | `PurchaseOrderService` has no dependency on `StockService` |
+| R4 | Only **accepted** received goods increase stock | `GoodsReceiptService.PostAsync` |
+| R5 | Rejected goods are recorded separately and never enter sellable stock | `Rejections` table |
+| R6 | Every stock change writes a `StockTransaction` | `StockService` is the only writer of `StockBalances` |
+| R7 | Sales validate available stock atomically | Conditional `UPDATE … WHERE QuantityOnHand >= qty` |
+| R8 | Payments support partial settlement | `Payments` + `PaymentAllocations` |
+| R9 | Returns reference the original transaction **line** | `SaleLineId` / `GoodsReceiptLineId` FKs |
+| R10 | Supplier users see only their own supplier's data | Supplier ID from claims, applied in every portal query |
+| R11 | Sensitive actions are authorised on the server | Permission policies on every action; service re-checks ownership |
+| R12 | Financial records are never deleted | Interceptor blocks deletes; cancel/void/reverse instead |
+
+## 1. Purchase workflow (PO → receipt → payable)
+
+**Owner:** `PurchaseOrderService`, `SupplierPortalService`, `GoodsReceiptService`
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: Manager / Inventory Officer creates
+    Draft --> PendingApproval: Submit
+    PendingApproval --> Approved: Manager approves
+    PendingApproval --> Rejected: Manager rejects (reason)
+    Rejected --> Draft: Edit & resubmit
+    Approved --> SupplierConfirmed: Supplier confirms
+    Approved --> SupplierRejected: Supplier rejects (reason)
+    SupplierConfirmed --> PartiallyReceived: GRN posted, lines outstanding
+    SupplierConfirmed --> Received: GRN posted, all lines complete
+    PartiallyReceived --> Received
+    PartiallyReceived --> Closed: Manager short-closes remainder
+    Received --> Closed
+    Draft --> Cancelled
+    PendingApproval --> Cancelled
+    Approved --> Cancelled
+    SupplierConfirmed --> Cancelled: only if nothing received
+```
+
+| Step | Actor | What happens | Rules |
+|---|---|---|---|
+| 1. Create | Manager, Inventory Officer | Pick active supplier, deliver-to warehouse, expected date, lines (variant, qty, unit cost). Totals computed server-side | Supplier and variants must be active; qty > 0; cost ≥ 0; no duplicate variant lines |
+| 2. Submit | Creator | `Draft → PendingApproval`; managers notified | Must have ≥ 1 line |
+| 3. Approve / reject | Manager | Approve: `Approved`, supplier users notified. Reject: reason required, back to creator | Optional setting blocks self-approval; RowVersion prevents double approval |
+| 4. Supplier response | Supplier | Confirm, or reject with reason | Only for own supplier's POs in `Approved` |
+| 5. Shipment | Supplier | Adds `SupplierShipment` (reference, carrier, expected arrival); status updates Dispatched → InTransit | Only on `SupplierConfirmed` / `PartiallyReceived` POs |
+| 6. Receive | Inventory Officer | Creates GRN draft against the PO; per line enters **received**, **accepted**, **rejected** + reason + notes; optional evidence photo | `accepted + rejected = received`; cumulative received ≤ ordered (over-delivery refused; surplus must be handled as a new PO) |
+| 7. Post GRN | Inventory Officer | **One transaction**: number GRN; for each line `StockService.Increase(accepted, GoodsReceipt)`; recompute average cost; create `Rejections` rows for rejected qty; update PO line received/accepted totals and PO status; set `AcceptedTotal` (payable) | Posted GRNs are immutable; corrections go through purchase return or adjustment |
+| 8. Pay supplier | Manager | `Payment` (Outbound) allocated across one or more posted GRNs | Allocation ≤ outstanding on each GRN; total allocations = payment amount |
+
+Stock effect: **only step 7**, and only the accepted quantity.
+
+## 2. Sales / POS workflow
+
+**Owner:** `CashRegisterService`, `CheckoutService`, `PricingCalculator`, `StockService`, `PaymentService`
+
+| Step | What happens | Rules |
+|---|---|---|
+| 1. Open register | Employee picks a register, enters opening float → `CashRegisterSession` (Open) | One open session per register and per employee. POS screen is blocked without an open session |
+| 2. Find products | Search by name/SKU, scan barcode (exact match adds 1 unit), filter by category; product cards show variant chips (size × colour) with stock in the register's warehouse | Inactive variants hidden; out-of-stock shown disabled |
+| 3. Build cart (client) | Qty +/−, line discount (amount or %), invoice discount, customer (search / quick-add / walk-in) | Client totals are a **preview only** |
+| 4. Price preview | Optional `POST /Sales/Pos/Preview` returns server-calculated totals for display | Same `PricingCalculator` as checkout |
+| 5. Payment | One or more tenders (e.g. 2,000 cash + 1,500 bKash with TrxID). Change is computed for cash | Card/MFS require reference. Paid > total only with cash (change returned) |
+| 6. Checkout | `POST /Sales/Pos/Checkout` (antiforgery + idempotency key) | See transaction below |
+| 7. Invoice | Redirect/open printable invoice (80 mm thermal and A4 print styles) | Re-print available from invoice history |
+
+**Checkout transaction (single DB transaction):**
+
+1. Re-load variants, current `SellingPrice` and `AverageCost`; reject inactive items.
+2. Validate discounts against the employee's limit (setting); above limit requires a manager override (manager credentials entered in a modal, verified server-side, stored as `DiscountApprovedById`).
+3. Compute lines → `LineTotal`, prorate invoice discount into `InvoiceDiscountShare` by line value, compute VAT, `NetUnitPrice`, `GrandTotal` (rounded to 2 dp; final rounding difference absorbed by the largest line).
+4. Validate due: if paid < total → customer must be a registered customer, and (existing due + new due) ≤ `CreditLimit`.
+5. Generate `InvoiceNumber`.
+6. Insert `Sale` + `SaleLines` (with `UnitCost` snapshot).
+7. For each line ordered by `VariantId`: `StockService.Decrease(qty, Sale)` — any failure rolls back everything and returns which item is short.
+8. Insert `Payments` (Inbound, linked to session and customer) + `PaymentAllocations` to the sale; set `PaidAmount`, `DueAmount`.
+9. Commit. Write audit entry. Duplicate submits with the same idempotency key return the original sale.
+
+**Collecting a due later:** Inbound payment allocated to one or more of the customer's sales with due > 0 (oldest first by default).
+
+**Sale cancellation** (Manager, permission `Sales.Cancel`; same business day by default):
+1. Sale must be `Completed` with no returns.
+2. One transaction: stock `Increase(SaleCancellation)` for every line; for each payment allocation create an Outbound refund payment (cash refunds hit the current open session); sale → `Cancelled` with reason. Nothing is deleted.
+
+**Close register:** System shows expected cash (float + cash in − cash out − cash expenses); employee enters counted cash; variance recorded; session `Closed`; managers notified when |variance| > threshold.
+
+## 3. Sales return workflow
+
+**Owner:** `SalesReturnService`
+
+| Step | What happens | Rules |
+|---|---|---|
+| 1. Find invoice | By invoice number or customer phone | Sale must be `Completed` |
+| 2. Select lines | Shows each line with sold, already returned and returnable qty | Returnable = `Quantity − QuantityReturned` |
+| 3. Condition | Per line: **Resellable** or **Damaged** (+ reason) | |
+| 4. Refund amount | Server computes `qty × NetUnitPrice` (includes the line's share of invoice discount and VAT) | Never a client-entered amount |
+| 5. Approval | Auto-approved within the return window and under the refund limit; otherwise `PendingApproval` for a Manager | Sales employees cannot approve their own pending returns |
+| 6. Complete | One transaction: Resellable → `StockService.Increase(SalesReturn)`; Damaged → `Rejections` row (no stock change); increment `SaleLine.QuantityReturned`; refund either **ReduceDue** (first reduces outstanding due on the sale) or **CashOrOriginal** (Outbound payment allocated to the return, through the open register session for cash) | Refund cannot exceed amount actually paid + due reduced |
+| 7. Document | Printable return slip `SR-2026-000001` | |
+
+Exchanges are handled as a return + a new sale in the same counter visit (v1); a combined exchange screen is a later enhancement.
+
+## 4. Purchase return workflow
+
+**Owner:** `PurchaseReturnService`
+
+Two cases share one document:
+
+| Case | Source | Stock effect |
+|---|---|---|
+| A. Return of goods already in stock (found defective later) | Lines from a posted GRN | Stock **decreases** on approval |
+| B. Return of goods rejected at receiving | Lines linked to a `Rejection` (Disposition Pending) | **No** stock change (never entered stock); rejection disposition → `ReturnToSupplier` |
+
+| Step | What happens | Rules |
+|---|---|---|
+| 1. Create | Inventory Officer selects a posted GRN, lines and quantities, reason | Returnable = accepted − previously returned (case A) or rejection qty − resolved (case B) |
+| 2. Submit / approve | Manager approves or rejects | |
+| 3. Post on approval | One transaction: case A `StockService.Decrease(PurchaseReturn)` (fails cleanly if stock was sold meanwhile); case B update rejection; `TotalAmount` reduces supplier payable | |
+| 4. Settlement | Supplier credit reduces future payables automatically; a cash refund from the supplier is an **Inbound** payment allocated to the purchase return | |
+| 5. Dispatch | Mark `Dispatched` with reference | |
+
+## 5. Inventory operations
+
+| Operation | Owner | Rules |
+|---|---|---|
+| **Stock adjustment** | Inventory Officer requests, Manager approves | Reason mandatory. Negative adjustment cannot exceed on-hand. Posted as `AdjustmentIn/Out`. Damaged items found in stock can be moved to `Rejections` via an adjustment |
+| **Stock transfer** *(stretch)* | Inventory Officer | One transaction: `TransferOut` from source + `TransferIn` to destination; both must succeed |
+| **Rejection disposition** | Inventory Officer | Pending → ReturnToSupplier (via purchase return), Scrapped (write-off, recorded for reports), RepairedAndRestocked (`StockService.Increase(RejectionRestock)`, requires Manager) |
+| **Reorder alerts** | System | When a decrease drops on-hand (all sellable warehouses) to ≤ `ReorderLevel`, notify Inventory Officers and Managers once per crossing |
+| **Opening balance** | Admin/Manager, setup only | Posted as `OpeningBalance` transactions; disabled once any sale exists unless re-enabled in settings |
+
+## 6. Expenses
+
+Manager records expense (category, amount, date, method, description). If paid in cash from a drawer, it is linked to the open register session and reduces expected cash. Mistakes are **voided** with a reason, never deleted or edited after posting.
+
+## 7. Supplier portal
+
+| Supplier can | Cannot |
+|---|---|
+| See POs for their supplier in `Approved` and later states | See drafts, other suppliers' POs, internal notes, sales, customers, employees, stock levels |
+| Confirm/reject approved POs | Edit quantities or prices (reject with reason and ask for a revised PO instead) |
+| Add and update shipments | Create GRNs or change received quantities |
+| See their GRNs (accepted/rejected qty + reasons), purchase returns, payments and outstanding balance | See other suppliers' balances or internal cost averages |
+
+The supplier ID always comes from the signed-in user (`SupplierId` claim). Any record whose `SupplierId` does not match returns **404** (not 403), so record existence is not revealed.
+
+## 8. Notifications triggered by workflows
+
+| Event | Recipients |
+|---|---|
+| PO submitted | Managers |
+| PO approved / rejected | Creator; supplier users (approved only) |
+| Supplier confirmed / rejected / shipment added | Creator, Inventory Officers, Managers |
+| GRN posted with rejections | Managers |
+| Low stock crossing | Inventory Officers, Managers |
+| Sales return pending approval | Managers |
+| Register closed with variance over threshold | Managers |
+| User locked out | Admins |
+
+## 9. Dashboards and reports: definitions
+
+So every number means the same thing everywhere:
+
+| Metric | Definition |
+|---|---|
+| Sales (revenue) | Σ `GrandTotal − TaxTotal` of `Completed` sales in the Dhaka business-date range, minus completed sales returns (net of tax) in the same range |
+| Gross profit | Net revenue − Σ (`UnitCost × (Quantity − QuantityReturned)`) |
+| Net profit | Gross profit − posted expenses in the range (shown only when expenses exist for the period) |
+| Purchases | Σ `AcceptedTotal` of posted GRNs in range − approved purchase returns |
+| Inventory value | Σ `QuantityOnHand × AverageCost` |
+| Customer dues | Σ `DueAmount` of completed sales |
+| Supplier payables | As defined in DATABASE_DESIGN §3.6 |
+
+Date filters: Today, Yesterday, Last 7 days, Last 30 days, This month, Previous month, Custom — all resolved in Asia/Dhaka.
