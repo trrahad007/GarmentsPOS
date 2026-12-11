@@ -12,3 +12,8 @@
   - **Branch:** `claude/foundation` (stacked on `claude/planning-docs`) · commit `e34eea7` · PR [#2](https://github.com/trrahad007/GarmentsPOS/pull/2)
   - **Build:** Release, 0 warnings, 0 errors (clean copy). **Tests:** 10 passed, 0 failed.
   - **Remaining:** FND-03 (DbContext, conventions, interceptors, clock) next.
+- **12:10 update:** Owner asked to merge PR #1 and PR #2; both merged into `develop` (`f02550e`, `3a6d816`) and the owner's local repo fast-forwarded to `develop`.
+- **12:23 update:** Completed **FND-03** database foundation (base entities, `AppDbContext` conventions, soft-delete filter, audit interceptor with same-transaction audit rows and financial-delete guard, `IClock`, `IBusinessCalendar`, initial migration).
+  - **Branch:** `claude/database-foundation` · commit `c9df60b` · PR [#3](https://github.com/trrahad007/GarmentsPOS/pull/3)
+  - **Build:** 0 warnings, 0 errors. **Tests:** cloud workspace 38 passed / 1 skipped (SQL Server, Docker images blocked); **GitHub CI 39/39 passed including SQL Server 2022**.
+  - **Remaining:** FND-04 Identity next.
