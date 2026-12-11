@@ -4,6 +4,7 @@
     <ProjectReference Include="..\GarmentsPOS.Domain\GarmentsPOS.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 </Project>

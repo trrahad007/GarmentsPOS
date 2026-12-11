@@ -49,6 +49,7 @@ Kept as proposed (with audit fields added): `Employees`, `Customers`, `Suppliers
 | Delete behaviour | `Restrict` (no cascade) for everything that carries business history; `Cascade` only from a document header to its own lines and from a product to its images |
 | Status columns | Stored as `nvarchar(30)` via EF enum-to-string conversion (readable in SQL, safe to reorder enums) |
 | Concurrency | `RowVersion rowversion` on `StockBalances`, `PurchaseOrders`, `Sales`, `CashRegisterSessions`, `ProductVariants` |
+| Audit atomicity | `AuditLogs` rows are written by `AuditSaveChangesInterceptor` inside the same transaction as the change (the interceptor opens one when the caller has none). Connection-resiliency retries (`EnableRetryOnFailure`) are therefore not enabled |
 
 ## 3. Schema by module
 

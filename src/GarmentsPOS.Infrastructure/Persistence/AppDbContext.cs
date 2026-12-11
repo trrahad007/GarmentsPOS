@@ -1,0 +1,98 @@
+using System.Linq.Expressions;
+using GarmentsPOS.Application.Common.Interfaces;
+using GarmentsPOS.Domain.Common;
+using GarmentsPOS.Domain.Administration;
+using GarmentsPOS.Infrastructure.Persistence.Conventions;
+using Microsoft.EntityFrameworkCore;
+
+namespace GarmentsPOS.Infrastructure.Persistence;
+
+/// <summary>
+/// The EF Core context for GarmentsPOS. Model-wide conventions (docs/DATABASE_DESIGN.md §2) are applied here;
+/// per-entity mapping lives in <c>Persistence/Configurations</c>.
+/// </summary>
+public class AppDbContext : DbContext, IApplicationDbContext
+{
+    /// <summary>Name of the query filter that hides soft-deleted rows. Bypass with <c>IgnoreQueryFilters([SoftDeleteFilter])</c>.</summary>
+    public const string SoftDeleteFilter = "SoftDelete";
+
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    /// <summary>For derived contexts (e.g. tests that add extra entity types).</summary>
+    protected AppDbContext(DbContextOptions options)
+        : base(options)
+    {
+    }
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<Setting> Settings => Set<Setting>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+
+        // Money defaults to decimal(18,2); costs override to (18,4) per property.
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
+        configurationBuilder.Properties<decimal?>().HavePrecision(18, 2);
+
+        // All timestamps are stored as UTC with millisecond precision and read back as DateTimeKind.Utc.
+        configurationBuilder.Properties<DateTime>()
+            .HaveConversion<UtcDateTimeConverter>()
+            .HaveColumnType("datetime2(3)");
+        configurationBuilder.Properties<DateTime?>()
+            .HaveConversion<NullableUtcDateTimeConverter>()
+            .HaveColumnType("datetime2(3)");
+
+        // Status and type enums are stored as readable strings so enum members can be reordered safely.
+        configurationBuilder.Properties<Enum>()
+            .HaveConversion<string>()
+            .HaveMaxLength(30);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        ApplyAuditColumnConventions(modelBuilder);
+        ApplySoftDeleteFilters(modelBuilder);
+    }
+
+    private static void ApplyAuditColumnConventions(ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => typeof(IAuditable).IsAssignableFrom(t.ClrType)))
+        {
+            var entity = modelBuilder.Entity(entityType.ClrType);
+            entity.Property(nameof(IAuditable.CreatedById)).HasMaxLength(450);
+            entity.Property(nameof(IAuditable.UpdatedById)).HasMaxLength(450);
+        }
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => typeof(ISoftDeletable).IsAssignableFrom(t.ClrType)))
+        {
+            modelBuilder.Entity(entityType.ClrType).Property(nameof(ISoftDeletable.DeletedById)).HasMaxLength(450);
+        }
+    }
+
+    private static void ApplySoftDeleteFilters(ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => t.BaseType is null && typeof(ISoftDeletable).IsAssignableFrom(t.ClrType)))
+        {
+            // e => !((ISoftDeletable)e).IsDeleted
+            var parameter = Expression.Parameter(entityType.ClrType, "e");
+            var isDeleted = Expression.Property(
+                Expression.Convert(parameter, typeof(ISoftDeletable)),
+                nameof(ISoftDeletable.IsDeleted));
+            var filter = Expression.Lambda(Expression.Not(isDeleted), parameter);
+
+            modelBuilder.Entity(entityType.ClrType).HasQueryFilter(SoftDeleteFilter, filter);
+        }
+    }
+}

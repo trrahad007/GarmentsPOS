@@ -48,7 +48,7 @@ GarmentsPOS.slnx                       # .NET 10 XML solution format
 │   │   ├── Sales/                     # Sale, SaleLine, SalesReturn ...
 │   │   ├── Finance/                   # Payment, PaymentAllocation, Expense, CashRegisterSession ...
 │   │   ├── People/                    # Employee, Customer, Supplier
-│   │   ├── System/                    # AuditLog, Notification, Setting, DocumentSequence
+│   │   ├── Administration/            # AuditLog, Notification, Setting, DocumentSequence
 │   │   └── Enums/                     # statuses, transaction types
 │   │
 │   ├── GarmentsPOS.Application/       # depends on Domain (+ EF Core abstractions)
@@ -141,6 +141,8 @@ Browser ──► Controller (thin: bind ViewModel, check ModelState, call servi
 | Infrastructure | `ClosedXML` | Excel export (added in the Reports phase, not before) |
 | Application | `Microsoft.Extensions.DependencyInjection.Abstractions` | `AddApplication()` registration without an ASP.NET Core dependency |
 | Tests | `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `coverlet.collector` | Test framework (xUnit v3 on Microsoft Testing Platform, opted in via `global.json`) |
+| Application | `Microsoft.EntityFrameworkCore` | `DbSet` / `DatabaseFacade` on `IApplicationDbContext` (no provider dependency) |
+| Web | `Microsoft.EntityFrameworkCore.Design` (private) | `dotnet ef` design-time support; tool pinned in `dotnet-tools.json` |
 | IntegrationTests | `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql` | In-process host + real SQL Server for concurrency tests |
 | UnitTests | `Microsoft.EntityFrameworkCore.Sqlite` | Fast relational tests for query logic only (never for concurrency) |
 
