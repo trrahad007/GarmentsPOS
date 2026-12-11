@@ -38,8 +38,6 @@ internal static class AuthenticationSetup
             };
         });
 
-        services.AddAuthorization();
-
         return services;
     }
 

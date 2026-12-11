@@ -35,6 +35,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Audit log: `PasswordHash` is redacted; stamps, `AccessFailedCount`, `LastLoginAt` are never logged. Values are compared, so "mark everything modified" updates log only real changes.
 - Integration tests use `GarmentsWebApplicationFactory` (environment `Testing`).
 
+## Authorization (FND-05)
+- Deny-by-default: endpoints need a signed-in user unless `[AllowAnonymous]`. Protect actions with `[Authorize(Policy = Permissions.X.Y)]`; never `Roles = "…"`.
+- New permission → add a constant in `Permissions`, grant it in `RolePermissionMap`, update docs/ROLE_PERMISSIONS.md. New area → add it to `AreaAuthorizationConvention.AreaRoles`.
+- In services use `ICurrentUser` (`HasPermission`, `EmployeeId`, `SupplierId`) for resource-level checks; supplier queries always filter by `ICurrentUser.SupplierId`.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -36,11 +36,24 @@ public sealed class HostSmokeTests(GarmentsWebApplicationFactory factory)
     }
 
     [Fact]
-    public async Task Unknown_route_returns_not_found()
+    public async Task Anonymous_request_to_an_unknown_route_is_sent_to_sign_in()
     {
+        // Deny-by-default: anonymous users cannot probe which URLs exist.
         var response = await _client.GetAsync(new Uri("/does-not-exist/at-all", UriKind.Relative), TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.StartsWith("http://localhost/Account/Login", response.Headers.Location?.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Anonymous_json_request_gets_401_instead_of_a_redirect()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/does-not-exist");
+        request.Headers.Accept.ParseAdd("application/json");
+
+        var response = await _client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]

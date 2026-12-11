@@ -36,6 +36,7 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddIdentity<ApplicationUser, ApplicationRole>(IdentitySetup.Configure)
             .AddEntityFrameworkStores<AppDbContext>()
             .AddSignInManager<ApplicationSignInManager>()
+            .AddClaimsPrincipalFactory<ApplicationClaimsPrincipalFactory>()
             .AddDefaultTokenProviders();
         services.AddScoped<RoleSeeder>();
 
@@ -55,6 +56,8 @@ internal sealed class IdentityTestHost : IAsyncDisposable
     public UserManager<ApplicationUser> Users => Scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
     public SignInManager<ApplicationUser> SignIn => Scope.ServiceProvider.GetRequiredService<SignInManager<ApplicationUser>>();
+
+    public RoleManager<ApplicationRole> RoleManager => Scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
     public RoleSeeder RoleSeeder => Scope.ServiceProvider.GetRequiredService<RoleSeeder>();
 

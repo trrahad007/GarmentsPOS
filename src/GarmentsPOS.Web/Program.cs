@@ -2,6 +2,7 @@ using GarmentsPOS.Application;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Infrastructure;
 using GarmentsPOS.Infrastructure.Persistence;
+using GarmentsPOS.Web.Authorization;
 using GarmentsPOS.Web.Security;
 using GarmentsPOS.Web.Services;
 
@@ -14,8 +15,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
 builder.Services.AddGarmentsAuthentication(builder.Environment);
+builder.Services.AddGarmentsAuthorization();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.AddAreaGuards());
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
@@ -45,8 +47,8 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
-app.MapHealthChecks("/health");
+app.MapStaticAssets().AllowAnonymous();
+app.MapHealthChecks("/health").AllowAnonymous();
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")

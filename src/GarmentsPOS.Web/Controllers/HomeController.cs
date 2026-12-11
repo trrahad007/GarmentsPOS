@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GarmentsPOS.Web.Controllers;
@@ -7,6 +8,7 @@ namespace GarmentsPOS.Web.Controllers;
 /// Temporary entry point for the foundation build. Once sign-in exists (FND-06) this
 /// controller redirects each user to their role's dashboard.
 /// </summary>
+[AllowAnonymous]
 public sealed class HomeController : Controller
 {
     [HttpGet]
