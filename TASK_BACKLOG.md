@@ -14,22 +14,22 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | FND-01 | Solution: Domain, Application, Infrastructure, Web, UnitTests, IntegrationTests; `Directory.Build.props` (nullable, warnings) ; `.gitignore`, `.editorconfig` | M | PLN-01 | Done (PR #2) |
 | FND-02 | GitHub Actions CI: restore, build, unit + integration tests (SQL Server service) on PRs to `develop` | M | FND-01 | Done (PR #2) |
-| FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | InReview (PR #3, CI green) |
-| FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | InReview (PR #4, CI green) |
-| FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | InReview (PR #5, CI green) |
-| FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | InReview (PR #6, CI green) |
-| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | InReview (PR #7, CI green; `Result<T>` in PR #6) |
-| FND-08 | Idempotent seeders (roles, dev users, lookups), `DocumentSequences` + generator, Docker SQL Server instructions | M | FND-04 | InReview (PR #8, CI green; lookup seeders follow with their modules) |
+| FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | Done (PR #3) |
+| FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | Done (PR #4) |
+| FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | Done (PR #5) |
+| FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | Done (PR #6) |
+| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | Done (PR #7; `Result<T>` in PR #6) |
+| FND-08 | Idempotent seeders (roles, dev users, lookups), `DocumentSequences` + generator, Docker SQL Server instructions | M | FND-04 | Done (PR #8; lookup seeders follow with their modules) |
 
 ## UI foundation
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | InReview (PR #6, PR #9, CI green) |
-| UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | InReview (PR #9; global search with CAT, notification bell with SYS-02) |
-| UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` in PR #6) |
+| UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | Done (PR #6, PR #9) |
+| UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | Done (PR #9; global search with CAT, notification bell with SYS-02) |
+| UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` done in PR #6; `_PosLayout` with POS-03) |
 | UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | InProgress (page header, figures, badges, table style, empty state in PR #9; filter bar, pagination, confirm modal with first list page) |
-| UI-05 | Toast notification system (TempData + JS) | M | UI-01 | InReview (PR #9) |
-| UI-06 | Five role dashboards as shells with empty states | M | UI-02 | InReview (PR #9) |
+| UI-05 | Toast notification system (TempData + JS) | M | UI-01 | Done (PR #9) |
+| UI-06 | Five role dashboards as shells with empty states | M | UI-02 | Done (PR #9) |
 
 ## Catalog and parties
 | ID | Task | Pri | Depends on | Status |
@@ -115,6 +115,6 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | QA-03 | Ledger and payment reconciliation tests | M | RET-02 | Todo |
 | QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | Todo |
 | QA-05 | Responsive and print review | M | all UI | Todo |
-| DOC-01 | README: install, Docker SQL, migrations, dev credentials | M | FND-08 | InProgress (setup, database, sign-in and dev accounts documented) |
+| DOC-01 | README: install, Docker SQL, migrations, dev credentials | M | FND-08 | InProgress (setup, one-click Mac start script, database, sign-in and dev accounts documented) |
 | DOC-02 | Module documentation + known limitations | M | QA-* | Todo |
 | DOC-03 | Release notes and release-readiness checklist | M | DOC-02 | Todo |

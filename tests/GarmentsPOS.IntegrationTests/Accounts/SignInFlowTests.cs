@@ -146,6 +146,29 @@ public sealed class SignInFlowTests(SqliteWebApplicationFactory factory) : IClas
         var response = await client.PostAsync(new Uri("/Account/Login", UriKind.Relative), content, _ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("This form has expired", await response.Content.ReadAsStringAsync(_ct), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_form_token_from_before_sign_in_is_refused_with_a_clear_page()
+    {
+        // Regression: a sign-in form opened before signing in (e.g. in another tab) carries a token for the
+        // anonymous user; posting it afterwards fails antiforgery and must show the friendly page, not a blank 400.
+        await factory.CreateUserAsync("twotabs");
+        using var client = NewClient();
+        var staleForm = await client.GetStringAsync(new Uri("/Account/Login", UriKind.Relative), _ct);
+        await client.SignInAsync("twotabs", SqliteWebApplicationFactory.Password);
+
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Login"] = "twotabs",
+            ["Password"] = SqliteWebApplicationFactory.Password,
+            ["__RequestVerificationToken"] = HtmlForms.AntiforgeryToken(staleForm),
+        });
+        var response = await client.PostAsync(new Uri("/Account/Login", UriKind.Relative), content, _ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("This form has expired", await response.Content.ReadAsStringAsync(_ct), StringComparison.Ordinal);
     }
 
     [Fact]
