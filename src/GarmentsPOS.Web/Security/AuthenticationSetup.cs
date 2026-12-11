@@ -43,7 +43,7 @@ internal static class AuthenticationSetup
 
     private static Task RespondOrRedirect(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
     {
-        if (IsApiRequest(context.Request))
+        if (Middleware.RequestKinds.IsApiRequest(context.Request))
         {
             context.Response.StatusCode = statusCode;
         }
@@ -54,8 +54,4 @@ internal static class AuthenticationSetup
 
         return Task.CompletedTask;
     }
-
-    private static bool IsApiRequest(HttpRequest request) =>
-        string.Equals(request.Headers.XRequestedWith, "XMLHttpRequest", StringComparison.Ordinal)
-        || request.Headers.Accept.Any(a => a is not null && a.Contains("application/json", StringComparison.OrdinalIgnoreCase));
 }

@@ -20,6 +20,10 @@ builder.Services.AddGarmentsAuthentication(builder.Environment);
 builder.Services.AddGarmentsAuthorization();
 builder.Services.AddGarmentsRateLimiting(builder.Configuration);
 
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+    context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     options.AddAreaGuards();
@@ -43,12 +47,17 @@ else if (app.Configuration.GetValue<bool>("Database:InitializeOnStartup"))
     await app.Services.InitializeDatabaseAsync();
 }
 
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
 if (!app.Environment.IsDevelopment())
 {
+    // Development keeps the detailed developer exception page.
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseRateLimiter();

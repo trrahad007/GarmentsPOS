@@ -17,8 +17,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | InReview (PR #3, CI green) |
 | FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | InReview (PR #4, CI green) |
 | FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | InReview (PR #5, CI green) |
-| FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | InReview (PR #6) |
-| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | Todo (`Result<T>` delivered early in PR #6) |
+| FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | InReview (PR #6, CI green) |
+| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | InReview (PR #7; `Result<T>` in PR #6) |
 | FND-08 | Idempotent seeders (roles, dev users, lookups), `DocumentSequences` + generator, Docker SQL Server instructions | M | FND-04 | Todo |
 
 ## UI foundation
