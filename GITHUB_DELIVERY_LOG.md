@@ -7,3 +7,4 @@
 | 2026-12-11 | PLN-01, FND-01, FND-02 | — | `f02550e`, `3a6d816` | #1, #2 merged by owner request | — | — | Merged into `develop` |
 | 2026-12-11 | FND-03 | `claude/database-foundation` | `c9df60b` | [#3](https://github.com/trrahad007/GarmentsPOS/pull/3) | Pass (0 warnings) | CI 39/39 passed (incl. SQL Server) | |
 | 2026-12-11 | FND-04 | `claude/identity` | `f4ad7cf` | [#4](https://github.com/trrahad007/GarmentsPOS/pull/4) | Pass (0 warnings) | CI 60/60 passed | Stacked on #3 |
+| 2026-12-11 | FND-05 | `claude/permissions` | `14fe89c` | [#5](https://github.com/trrahad007/GarmentsPOS/pull/5) | Pass (0 warnings) | CI 170/170 passed | Stacked on #4 |

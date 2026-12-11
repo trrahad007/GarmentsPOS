@@ -5,6 +5,7 @@ using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Infrastructure.Persistence.Interceptors;
 using GarmentsPOS.Infrastructure.Seeding;
+using GarmentsPOS.IntegrationTests.Support;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -62,8 +63,8 @@ public sealed class IdentityDatabaseTests(SqlServerFixture sqlServer)
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddHttpContextAccessor();
-        services.AddSingleton<IClock>(new FixedClock());
-        services.AddSingleton<ICurrentUser>(new SeedUser());
+        services.AddSingleton<IClock>(new FixedClock(new DateTime(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc)));
+        services.AddSingleton<ICurrentUser>(new SystemUser(userName: "seeder"));
         services.AddSingleton<IRequestContext>(new NoRequest());
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddDbContext<AppDbContext>((sp, o) => o
@@ -72,27 +73,9 @@ public sealed class IdentityDatabaseTests(SqlServerFixture sqlServer)
         services.AddIdentity<ApplicationUser, ApplicationRole>(IdentitySetup.Configure)
             .AddEntityFrameworkStores<AppDbContext>()
             .AddSignInManager<ApplicationSignInManager>()
+            .AddClaimsPrincipalFactory<ApplicationClaimsPrincipalFactory>()
             .AddDefaultTokenProviders();
         services.AddScoped<RoleSeeder>();
         return services.BuildServiceProvider();
-    }
-
-    private sealed class FixedClock : IClock
-    {
-        public DateTime UtcNow { get; } = new(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc);
-    }
-
-    private sealed class SeedUser : ICurrentUser
-    {
-        public string? UserId => null;
-
-        public string? UserName => "seeder";
-    }
-
-    private sealed class NoRequest : IRequestContext
-    {
-        public string? IpAddress => null;
-
-        public string? CorrelationId => null;
     }
 }

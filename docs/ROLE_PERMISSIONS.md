@@ -152,3 +152,33 @@
 - Supplier A cannot read, confirm, or add a shipment to Supplier B's PO by changing the ID in the URL or form.
 - Sales employee cannot cancel a sale, approve a return, or call the discount override endpoint.
 - Deactivated user's existing cookie stops working.
+
+## 7. Implementation (FND-05)
+
+The matrix above is implemented in code; these files are the source of truth and tests lock them:
+
+| Concern | Where |
+|---|---|
+| Permission codes | `Application/Security/Permissions.cs` (one policy per code) |
+| Role → permission matrix | `Application/Security/RolePermissionMap.cs` (`RolePermissionMapTests`) |
+| Claims in the sign-in cookie | `Infrastructure/Identity/ApplicationClaimsPrincipalFactory.cs`: roles, `gp:permission`, `gp:full_name`, `gp:employee_id`, `gp:supplier_id`, `gp:must_change_password`. Rebuilt at every security-stamp check (5 min), so role changes apply without re-login |
+| Policies and deny-by-default | `Web/Authorization/AuthorizationSetup.cs`: fallback policy requires a signed-in user; only `[AllowAnonymous]` endpoints, static assets and `/health` are public |
+| Area guards | `Web/Authorization/AreaAuthorizationConvention.cs` (below); an area without a guard fails at start-up |
+| Convention test | `ControllerAuthorizationConventionTests`: every action declares `[AllowAnonymous]` or `[Authorize]`, policies are known permissions, `Roles = "…"` is not used |
+
+**Refinements of the matrix made during implementation**
+
+- Rows marked 🔸 became separate codes: `settings.business` / `settings.security`, `audit.view.business` / `audit.view.all`, `catalog.variants.manage` (footnote ³), `inventory.availability.view` (footnote ⁵, POS stock only), `reports.sales.own` (footnote ⁷).
+- Supplier rows (footnote ⁴) are the `supplierportal.*` codes; staff roles never hold them.
+- Each role has exactly one `dashboard.*` permission.
+- `sales.returns.approve` is Manager only; a sales employee's in-window return is auto-approved by the service, not by a permission.
+
+**Area guards** (second layer, role-based):
+
+| Area | Roles admitted |
+|---|---|
+| Admin | Admin |
+| Manager | Manager, Admin |
+| Sales | SalesEmployee, Manager |
+| Inventory | InventoryOfficer, Manager, Admin |
+| Supplier | Supplier |

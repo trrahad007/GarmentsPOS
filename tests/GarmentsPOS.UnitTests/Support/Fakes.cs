@@ -9,9 +9,19 @@ internal sealed class FakeClock(DateTime utcNow) : IClock
 
 internal sealed class FakeCurrentUser(string? userId = "user-1", string? userName = "tester") : ICurrentUser
 {
+    public bool IsAuthenticated => UserId is not null;
+
     public string? UserId { get; set; } = userId;
 
     public string? UserName { get; set; } = userName;
+
+    public int? EmployeeId { get; set; }
+
+    public int? SupplierId { get; set; }
+
+    public HashSet<string> Permissions { get; } = [];
+
+    public bool HasPermission(string permission) => Permissions.Contains(permission);
 }
 
 internal sealed class FakeRequestContext : IRequestContext

@@ -1,7 +1,7 @@
-using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Infrastructure.Persistence.Interceptors;
+using GarmentsPOS.IntegrationTests.Support;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,7 +30,7 @@ public sealed class DatabaseFoundationTests(SqlServerFixture sqlServer)
         await using var verify = CreateContext(connectionString);
         var setting = await verify.Settings.SingleAsync(_ct);
         Assert.Equal(DateTimeKind.Utc, setting.CreatedAt.Kind);
-        Assert.Equal(Clock.Instant, setting.CreatedAt);
+        Assert.Equal(Instant, setting.CreatedAt);
 
         var log = await verify.AuditLogs.SingleAsync(_ct);
         Assert.Equal(AuditAction.Create, log.Action);
@@ -54,27 +54,8 @@ public sealed class DatabaseFoundationTests(SqlServerFixture sqlServer)
     private static AppDbContext CreateContext(string connectionString) =>
         new(new DbContextOptionsBuilder<AppDbContext>()
             .UseSqlServer(connectionString)
-            .AddInterceptors(new AuditSaveChangesInterceptor(new Clock(), new SystemUser(), new NoRequest()))
+            .AddInterceptors(new AuditSaveChangesInterceptor(new FixedClock(Instant), new SystemUser("integration-test", "integration-test"), new NoRequest()))
             .Options);
 
-    private sealed class Clock : IClock
-    {
-        public static readonly DateTime Instant = new(2026, 12, 11, 6, 30, 0, 123, DateTimeKind.Utc);
-
-        public DateTime UtcNow => Instant;
-    }
-
-    private sealed class SystemUser : ICurrentUser
-    {
-        public string? UserId => "integration-test";
-
-        public string? UserName => "integration-test";
-    }
-
-    private sealed class NoRequest : IRequestContext
-    {
-        public string? IpAddress => null;
-
-        public string? CorrelationId => null;
-    }
+    private static readonly DateTime Instant = new(2026, 12, 11, 6, 30, 0, 123, DateTimeKind.Utc);
 }

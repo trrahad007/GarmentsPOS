@@ -21,3 +21,7 @@
   - **Branch:** `claude/identity` (stacked on #3) · commit `f4ad7cf` · PR [#4](https://github.com/trrahad007/GarmentsPOS/pull/4)
   - **Build:** 0 warnings. **Tests:** local 57 passed / 3 skipped (SQL Server); **CI 60/60 passed**.
   - **Remaining:** FND-05 permissions next.
+- **12:43 update:** Completed **FND-05** permissions (65 permission codes, role matrix, claims factory, one policy per permission, deny-by-default fallback, area guards, controller authorization convention test).
+  - **Branch:** `claude/permissions` (stacked on #4) · commit `14fe89c` · PR [#5](https://github.com/trrahad007/GarmentsPOS/pull/5)
+  - **Build:** 0 warnings. **Tests:** local 167 passed / 3 skipped; **CI 170/170 passed**.
+  - **Remaining:** FND-06 sign-in pages next.
