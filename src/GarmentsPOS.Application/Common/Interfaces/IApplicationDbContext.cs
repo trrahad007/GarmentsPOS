@@ -17,6 +17,8 @@ public interface IApplicationDbContext
 
     DbSet<UserActivityLog> UserActivityLogs { get; }
 
+    DbSet<DocumentSequence> DocumentSequences { get; }
+
     DbSet<Employee> Employees { get; }
 
     DbSet<Supplier> Suppliers { get; }

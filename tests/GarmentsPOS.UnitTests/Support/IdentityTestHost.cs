@@ -1,4 +1,8 @@
 using GarmentsPOS.Application.Common.Interfaces;
+using GarmentsPOS.Application.Common.Numbering;
+using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Infrastructure.Numbering;
+using GarmentsPOS.Infrastructure.Time;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Infrastructure.Persistence.Interceptors;
@@ -38,7 +42,10 @@ internal sealed class IdentityTestHost : IAsyncDisposable
             .AddSignInManager<ApplicationSignInManager>()
             .AddClaimsPrincipalFactory<ApplicationClaimsPrincipalFactory>()
             .AddDefaultTokenProviders();
+        services.AddSingleton<IBusinessCalendar>(_ => new BusinessCalendar(Clock, BusinessCalendar.FindTimeZone(null)));
+        services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddScoped<RoleSeeder>();
+        services.AddScoped<DevelopmentDataSeeder>();
 
         _root = services.BuildServiceProvider(validateScopes: true);
         Scope = _root.CreateAsyncScope();
@@ -58,6 +65,10 @@ internal sealed class IdentityTestHost : IAsyncDisposable
     public SignInManager<ApplicationUser> SignIn => Scope.ServiceProvider.GetRequiredService<SignInManager<ApplicationUser>>();
 
     public RoleManager<ApplicationRole> RoleManager => Scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+
+    public IDocumentNumberGenerator Numbers => Scope.ServiceProvider.GetRequiredService<IDocumentNumberGenerator>();
+
+    public DevelopmentDataSeeder DevelopmentSeeder => Scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>();
 
     public RoleSeeder RoleSeeder => Scope.ServiceProvider.GetRequiredService<RoleSeeder>();
 

@@ -2,6 +2,7 @@ using GarmentsPOS.Application;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Infrastructure;
 using GarmentsPOS.Infrastructure.Persistence;
+using GarmentsPOS.Infrastructure.Seeding;
 using GarmentsPOS.Web.Authorization;
 using GarmentsPOS.Web.Middleware;
 using Microsoft.AspNetCore.Mvc;
@@ -44,7 +45,9 @@ if (!hasConnectionString)
 else if (app.Configuration.GetValue<bool>("Database:InitializeOnStartup"))
 {
     // Development convenience: apply migrations and run the idempotent seeders.
-    await app.Services.InitializeDatabaseAsync();
+    var seed = app.Configuration.GetSection(DevelopmentSeedOptions.SectionName).Get<DevelopmentSeedOptions>();
+    var seedPassword = app.Environment.IsDevelopment() && seed is { Enabled: true } ? seed.Password : null;
+    await app.Services.InitializeDatabaseAsync(seedPassword);
 }
 
 app.UseMiddleware<CorrelationIdMiddleware>();

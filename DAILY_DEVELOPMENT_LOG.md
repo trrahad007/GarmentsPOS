@@ -29,3 +29,5 @@
   - **Branch:** `claude/sign-in` (stacked on #5) · commit `d89af13` · PR [#6](https://github.com/trrahad007/GarmentsPOS/pull/6)
   - **Build:** 0 warnings. **Tests:** local 199 passed / 3 skipped; **CI 202/202 passed**.
   - **Remaining:** FND-07 error handling next.
+- **13:05 update:** Completed **FND-07** (correlation IDs, central exception handling with problem JSON and friendly pages, 409 on conflicts, strict CSP and security headers, paging) — PR [#7](https://github.com/trrahad007/GarmentsPOS/pull/7), commit `fb7bc9e`, CI 228/228. Completed **FND-08** (concurrency-safe document numbering, Development-only demo accounts for every role) — PR [#8](https://github.com/trrahad007/GarmentsPOS/pull/8), commit `b36bc93`, CI 248/248 incl. 25 parallel numbers on SQL Server. Foundation phase complete pending owner merges.
+  - **Remaining:** UI foundation (application shell, dashboards) next.

@@ -65,7 +65,21 @@ A unit test fails if the model has changes that are not in a migration.
 - Integration tests host the app in a `Testing` environment, so they never read your User Secrets or touch your development database.
 - Integration tests under `tests/GarmentsPOS.IntegrationTests/Database` start their own SQL Server container with Testcontainers, so Docker must be running. Without Docker they are **skipped** locally; on CI (`CI=true`) they **fail** instead, so the pipeline always tests against real SQL Server.
 
-Development login accounts will be documented here once development seeding is added (FND-08).
+### Development accounts
+
+In the **Development** environment the start-up seeding also creates demo staff, two suppliers and one login per role (`DevelopmentSeed` in `appsettings.Development.json`). All share the development-only password **`GarmentsDev2026`**. These accounts never exist in other environments; change the password in User Secrets (`DevelopmentSeed:Password`) if you prefer.
+
+| Username | Name | Role | Linked to |
+|---|---|---|---|
+| `admin` | Tanvir Ahmed | Admin | Employee EMP-0001 |
+| `manager` | Nusrat Jahan | Manager | Employee EMP-0002 |
+| `sales1` | Rahim Uddin | Sales Employee | Employee EMP-0003 |
+| `sales2` | Farzana Akter | Sales Employee | Employee EMP-0004 |
+| `inventory` | Kamal Hossain | Inventory Officer | Employee EMP-0005 |
+| `supplier1` | Shahidul Islam | Supplier | Dhaka Fabrics Ltd. (SUP-0001) |
+| `supplier2` | Mahmuda Begum | Supplier | Chattogram Knitwear (SUP-0002) |
+
+Seeding is idempotent: records are matched by code or user name, so restarting never duplicates them or resets a password you changed.
 
 ## Signing in
 
