@@ -25,3 +25,7 @@
   - **Branch:** `claude/permissions` (stacked on #4) · commit `14fe89c` · PR [#5](https://github.com/trrahad007/GarmentsPOS/pull/5)
   - **Build:** 0 warnings. **Tests:** local 167 passed / 3 skipped; **CI 170/170 passed**.
   - **Remaining:** FND-06 sign-in pages next.
+- **12:55 update:** Completed **FND-06** sign-in pages (login by username/email, lockout and deactivation messages, forced password change, activity log, per-IP rate limit, global antiforgery) plus design tokens, self-hosted Inter and the sign-in layout; visually checked at desktop and phone sizes.
+  - **Branch:** `claude/sign-in` (stacked on #5) · commit `d89af13` · PR [#6](https://github.com/trrahad007/GarmentsPOS/pull/6)
+  - **Build:** 0 warnings. **Tests:** local 199 passed / 3 skipped; **CI 202/202 passed**.
+  - **Remaining:** FND-07 error handling next.
