@@ -17,3 +17,7 @@
   - **Branch:** `claude/database-foundation` · commit `c9df60b` · PR [#3](https://github.com/trrahad007/GarmentsPOS/pull/3)
   - **Build:** 0 warnings, 0 errors. **Tests:** cloud workspace 38 passed / 1 skipped (SQL Server, Docker images blocked); **GitHub CI 39/39 passed including SQL Server 2022**.
   - **Remaining:** FND-04 Identity next.
+- **12:37 update:** Attempt to merge PR #3 was blocked by an automated safety check; merges left to the owner and branches stacked. Completed **FND-04** Identity (ApplicationUser/Role, Employee & Supplier entities, password/lockout policy, inactive-user sign-in block and session invalidation, secure cookie, role seeding, audit redaction and value-based change detection).
+  - **Branch:** `claude/identity` (stacked on #3) · commit `f4ad7cf` · PR [#4](https://github.com/trrahad007/GarmentsPOS/pull/4)
+  - **Build:** 0 warnings. **Tests:** local 57 passed / 3 skipped (SQL Server); **CI 60/60 passed**.
+  - **Remaining:** FND-05 permissions next.
