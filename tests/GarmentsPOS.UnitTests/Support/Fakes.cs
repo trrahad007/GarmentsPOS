@@ -29,4 +29,6 @@ internal sealed class FakeRequestContext : IRequestContext
     public string? IpAddress { get; set; } = "127.0.0.1";
 
     public string? CorrelationId { get; set; } = "corr-1";
+
+    public string? UserAgent { get; set; } = "unit-test";
 }

@@ -3,6 +3,8 @@ using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Infrastructure;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Web.Authorization;
+using GarmentsPOS.Web.Middleware;
+using Microsoft.AspNetCore.Mvc;
 using GarmentsPOS.Web.Security;
 using GarmentsPOS.Web.Services;
 
@@ -16,8 +18,13 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
 builder.Services.AddGarmentsAuthentication(builder.Environment);
 builder.Services.AddGarmentsAuthorization();
+builder.Services.AddGarmentsRateLimiting(builder.Configuration);
 
-builder.Services.AddControllersWithViews(options => options.AddAreaGuards());
+builder.Services.AddControllersWithViews(options =>
+{
+    options.AddAreaGuards();
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()); // every POST/PUT/DELETE needs a token
+});
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
@@ -44,7 +51,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<RequirePasswordChangeMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();

@@ -40,6 +40,13 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - New permission → add a constant in `Permissions`, grant it in `RolePermissionMap`, update docs/ROLE_PERMISSIONS.md. New area → add it to `AreaAuthorizationConvention.AreaRoles`.
 - In services use `ICurrentUser` (`HasPermission`, `EmployeeId`, `SupplierId`) for resource-level checks; supplier queries always filter by `ICurrentUser.SupplierId`.
 
+## Results, accounts and UI basics (FND-06)
+- `Application/Common/Results/Result` (`Result`, `Result<T>`, `Error`) for expected failures; controllers turn errors into `ModelState` messages.
+- `IAccountService` (Infrastructure `AccountService`) owns sign-in/out and password change; it never reveals whether a user exists, and reveals "deactivated" only for a correct password.
+- Antiforgery is validated globally (`AutoValidateAntiforgeryTokenAttribute`); forms need no per-action attribute.
+- Styles: `wwwroot/css/tokens.css` (all colours/sizes), `base.css` (elements, `.gp-input`, `.gp-button`, `.gp-alert`), `auth.css` (sign-in screens). Inter is self-hosted in `wwwroot/fonts/inter` (OFL). No external CDNs.
+- End-to-end tests: `SqliteWebApplicationFactory` (real app, in-memory SQLite) + `HtmlForms` helpers.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

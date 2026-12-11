@@ -16,17 +16,17 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | FND-02 | GitHub Actions CI: restore, build, unit + integration tests (SQL Server service) on PRs to `develop` | M | FND-01 | Done (PR #2) |
 | FND-03 | `AppDbContext`, base entities, conventions (decimal precision, UTC, enum strings), soft-delete filter, audit + delete-guard interceptor, `IClock`, `IBusinessCalendar` | M | FND-01 | InReview (PR #3, CI green) |
 | FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | InReview (PR #4, CI green) |
-| FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | InReview (PR #5) |
-| FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | Todo |
-| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | Todo |
+| FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | InReview (PR #5, CI green) |
+| FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | InReview (PR #6) |
+| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | Todo (`Result<T>` delivered early in PR #6) |
 | FND-08 | Idempotent seeders (roles, dev users, lookups), `DocumentSequences` + generator, Docker SQL Server instructions | M | FND-04 | Todo |
 
 ## UI foundation
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | Todo |
+| UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | InProgress (tokens, Inter, base controls in PR #6; Bootstrap overrides remain) |
 | UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | Todo |
-| UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | Todo |
+| UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` in PR #6) |
 | UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | Todo |
 | UI-05 | Toast notification system (TempData + JS) | M | UI-01 | Todo |
 | UI-06 | Five role dashboards as shells with empty states | M | UI-02 | Todo |

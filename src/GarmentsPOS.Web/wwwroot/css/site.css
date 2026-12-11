@@ -1,13 +1,11 @@
-/* Minimal foundation styles. Replaced by the design system (tokens.css / app.css) in UI-01. */
-body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #F8FAFC;
-    color: #0F172A;
-}
-
+/* Interim page frame until the application shell (UI-02). Uses tokens.css only. */
 .foundation {
     max-width: 720px;
     margin: 64px auto;
-    padding: 0 24px;
+    padding: 0 var(--gp-space-6);
+}
+
+.foundation h1 {
+    font-size: var(--gp-text-2xl);
+    margin-bottom: var(--gp-space-3);
 }

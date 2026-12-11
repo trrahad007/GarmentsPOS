@@ -26,13 +26,22 @@ public sealed class HostSmokeTests(GarmentsWebApplicationFactory factory)
     }
 
     [Fact]
-    public async Task Home_page_renders_with_layout()
+    public async Task Sign_in_page_renders_with_the_auth_layout()
     {
-        var response = await _client.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        var response = await _client.GetAsync(new Uri("/Account/Login", UriKind.Relative), TestContext.Current.CancellationToken);
         var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("<title>Welcome · GarmentsPOS</title>", html, StringComparison.Ordinal);
+        Assert.Contains("<title>Sign in · GarmentsPOS</title>", html, StringComparison.Ordinal);
+        Assert.Contains("GarmentsPOS swing tag", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Home_page_requires_sign_in()
+    {
+        var response = await _client.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
     [Fact]

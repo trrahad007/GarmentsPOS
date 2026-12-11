@@ -65,7 +65,20 @@ A unit test fails if the model has changes that are not in a migration.
 - Integration tests host the app in a `Testing` environment, so they never read your User Secrets or touch your development database.
 - Integration tests under `tests/GarmentsPOS.IntegrationTests/Database` start their own SQL Server container with Testcontainers, so Docker must be running. Without Docker they are **skipped** locally; on CI (`CI=true`) they **fail** instead, so the pipeline always tests against real SQL Server.
 
-Development login accounts will be documented here once Identity and seeding are added (FND-04 to FND-08).
+Development login accounts will be documented here once development seeding is added (FND-08).
+
+## Signing in
+
+`/Account/Login` accepts a username or email address. Security behaviour:
+
+- 5 wrong passwords lock the account for 15 minutes; one IP address may try 10 sign-ins per minute (`Security:LoginAttemptsPerMinute`).
+- Deactivated accounts cannot sign in, and their open sessions end within 5 minutes.
+- Accounts created with a temporary password (`MustChangePassword`) must choose a new password before they can open any other page.
+- Every sign-in, failure, lockout, sign-out and password change is recorded in `UserActivityLogs`.
+
+| Desktop | Phone |
+|---|---|
+| ![Sign-in page, desktop](docs/screenshots/sign-in-desktop.png) | ![Sign-in page, phone](docs/screenshots/sign-in-mobile.png) |
 
 ## Repository layout
 
