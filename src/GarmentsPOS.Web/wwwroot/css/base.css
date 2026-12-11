@@ -1,0 +1,201 @@
+/* Element defaults and shared form controls built on tokens.css. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--gp-font);
+    font-size: var(--gp-text-base);
+    line-height: var(--gp-leading);
+    color: var(--gp-text);
+    background: var(--gp-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    line-height: var(--gp-leading-tight);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--gp-blue);
+    text-underline-offset: 2px;
+}
+
+a:hover {
+    color: var(--gp-blue-hover);
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--gp-focus-ring);
+}
+
+.gp-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Fields */
+.gp-field {
+    display: grid;
+    gap: var(--gp-space-2);
+}
+
+.gp-label {
+    font-size: var(--gp-text-sm);
+    font-weight: 600;
+}
+
+.gp-hint {
+    font-size: var(--gp-text-sm);
+    color: var(--gp-text-muted);
+}
+
+.gp-input {
+    width: 100%;
+    height: var(--gp-control-height);
+    padding: 0 var(--gp-space-3);
+    font: inherit;
+    font-size: var(--gp-text-md);
+    color: var(--gp-text);
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius-sm);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.gp-input:hover {
+    border-color: #CBD5E1;
+}
+
+.gp-input:focus {
+    outline: none;
+    border-color: var(--gp-blue);
+    box-shadow: var(--gp-focus-ring);
+}
+
+.gp-input.input-validation-error {
+    border-color: var(--gp-danger);
+}
+
+.field-validation-error {
+    font-size: var(--gp-text-sm);
+    color: var(--gp-danger);
+}
+
+.field-validation-valid {
+    display: none;
+}
+
+/* Buttons */
+.gp-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gp-space-2);
+    height: var(--gp-control-height);
+    padding: 0 var(--gp-space-5);
+    font: inherit;
+    font-size: var(--gp-text-md);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: var(--gp-radius-sm);
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.gp-button--primary {
+    color: #FFFFFF;
+    background: var(--gp-blue);
+}
+
+.gp-button--primary:hover {
+    color: #FFFFFF;
+    background: var(--gp-blue-hover);
+}
+
+.gp-button--secondary {
+    color: var(--gp-text);
+    background: var(--gp-surface);
+    border-color: var(--gp-border);
+}
+
+.gp-button--secondary:hover {
+    color: var(--gp-text);
+    border-color: #CBD5E1;
+    background: var(--gp-bg);
+}
+
+.gp-button--block {
+    width: 100%;
+}
+
+/* Messages */
+.gp-alert {
+    padding: var(--gp-space-3) var(--gp-space-4);
+    font-size: var(--gp-text-base);
+    color: var(--gp-text);
+    border-left: 3px solid currentColor;
+    border-radius: var(--gp-radius-sm);
+}
+
+.gp-alert--danger {
+    background: var(--gp-danger-bg);
+    border-left-color: var(--gp-danger);
+}
+
+.gp-alert--success {
+    background: var(--gp-success-bg);
+    border-left-color: var(--gp-success);
+}
+
+/* ASP.NET validation summary renders an empty list when valid. */
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.validation-summary-errors li + li {
+    margin-top: var(--gp-space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+.gp-status {
+    margin-bottom: var(--gp-space-6);
+}

@@ -1,0 +1,72 @@
+/*
+ * GarmentsPOS design tokens. The only place colours, type sizes, radii and shadows are defined.
+ * Palette: docs (master brief, "Official colour palette"). Every other stylesheet uses these variables.
+ */
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/inter-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* Brand and surfaces */
+    --gp-navy: #172B4D;
+    --gp-blue: #2563EB;
+    --gp-blue-hover: #1D4ED8;
+    --gp-bg: #F8FAFC;
+    --gp-surface: #FFFFFF;
+    --gp-text: #0F172A;
+    --gp-text-muted: #64748B;
+    --gp-border: #E2E8F0;
+
+    /* Status */
+    --gp-success: #0F766E;
+    --gp-success-bg: #CCFBF1;
+    --gp-warning: #D97706;
+    --gp-warning-bg: #FEF3C7;
+    --gp-danger: #DC2626;
+    --gp-danger-bg: #FEE2E2;
+
+    /* Navigation */
+    --gp-sidebar-bg: #172B4D;
+    --gp-sidebar-text: #CBD5E1;
+    --gp-sidebar-active: #2563EB;
+
+    /* Typography */
+    --gp-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --gp-text-xs: 12px;
+    --gp-text-sm: 13px;
+    --gp-text-base: 14px;
+    --gp-text-md: 15px;
+    --gp-text-lg: 18px;
+    --gp-text-xl: 20px;
+    --gp-text-2xl: 24px;
+    --gp-text-3xl: 28px;
+    --gp-leading-tight: 1.25;
+    --gp-leading: 1.5;
+
+    /* Spacing (4px base) */
+    --gp-space-1: 4px;
+    --gp-space-2: 8px;
+    --gp-space-3: 12px;
+    --gp-space-4: 16px;
+    --gp-space-5: 20px;
+    --gp-space-6: 24px;
+    --gp-space-8: 32px;
+    --gp-space-10: 40px;
+    --gp-space-12: 48px;
+
+    /* Shape */
+    --gp-radius-sm: 8px;
+    --gp-radius: 10px;
+    --gp-radius-lg: 12px;
+    --gp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --gp-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --gp-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+
+    /* Controls */
+    --gp-control-height: 44px;
+}

@@ -1,5 +1,6 @@
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Application.Features.Accounts;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Infrastructure.Persistence.Interceptors;
@@ -54,6 +55,7 @@ public static class DependencyInjection
             .AddDefaultTokenProviders();
         services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = IdentitySetup.SecurityStampValidationInterval);
 
+        services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<RoleSeeder>();
 
         return services;

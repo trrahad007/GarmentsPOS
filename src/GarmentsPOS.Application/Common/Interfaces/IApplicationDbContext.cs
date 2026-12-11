@@ -15,6 +15,8 @@ public interface IApplicationDbContext
 
     DbSet<Setting> Settings { get; }
 
+    DbSet<UserActivityLog> UserActivityLogs { get; }
+
     DbSet<Employee> Employees { get; }
 
     DbSet<Supplier> Suppliers { get; }

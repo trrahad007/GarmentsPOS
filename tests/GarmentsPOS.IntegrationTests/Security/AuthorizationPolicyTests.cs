@@ -40,8 +40,10 @@ public sealed class AuthorizationPolicyTests(GarmentsWebApplicationFactory facto
 
     [Theory]
     [InlineData("/health")]
-    [InlineData("/css/site.css")]
-    [InlineData("/")]
+    [InlineData("/css/tokens.css")]
+    [InlineData("/fonts/inter/inter-latin-wght-normal.woff2")]
+    [InlineData("/Account/Login")]
+    [InlineData("/Account/AccessDenied")]
     public async Task Public_endpoints_stay_reachable_without_signing_in(string path)
     {
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

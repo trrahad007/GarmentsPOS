@@ -1,0 +1,5 @@
+@* One-off success message passed through TempData["Toast.Success"] (replaced by the toast system in UI-05). *@
+@if (TempData["Toast.Success"] is string message)
+{
+    <div class="gp-alert gp-alert--success gp-status" role="status">@message</div>
+}

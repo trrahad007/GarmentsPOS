@@ -28,4 +28,6 @@ internal sealed class NoRequest : IRequestContext
     public string? IpAddress => null;
 
     public string? CorrelationId => null;
+
+    public string? UserAgent => null;
 }

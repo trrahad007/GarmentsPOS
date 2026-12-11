@@ -1,5 +1,24 @@
+@using GarmentsPOS.Application.Security
 @{
-    ViewData["Title"] = "Welcome";
+    ViewData["Title"] = "Home";
+    Layout = "_AuthLayout";
+    var fullName = User.FindFirst(AppClaimTypes.FullName)?.Value ?? User.Identity?.Name;
+    var roles = Roles.All.Where(User.IsInRole).Select(Roles.DisplayName).ToList();
 }
-<h1>GarmentsPOS</h1>
-<p>The application host is running. Sign-in and the role dashboards are added in the next foundation tasks.</p>
+
+<h1>Welcome, @fullName</h1>
+<p class="auth-intro">You're signed in. Your dashboard and menu open here once they're set up for your role.</p>
+
+<dl class="auth-facts">
+    <dt>Signed in as</dt>
+    <dd>@User.Identity?.Name</dd>
+    <dt>Role</dt>
+    <dd>@(roles.Count == 0 ? "No role assigned" : string.Join(", ", roles))</dd>
+</dl>
+
+<div class="auth-actions">
+    <a class="gp-button gp-button--secondary" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+    <form method="post" asp-controller="Account" asp-action="Logout">
+        <button type="submit" class="gp-button gp-button--primary">Sign out</button>
+    </form>
+</div>

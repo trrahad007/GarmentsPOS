@@ -8,4 +8,13 @@ internal sealed class HttpRequestContext(IHttpContextAccessor accessor) : IReque
     public string? IpAddress => accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
 
     public string? CorrelationId => accessor.HttpContext?.TraceIdentifier;
+
+    public string? UserAgent
+    {
+        get
+        {
+            var value = accessor.HttpContext?.Request.Headers.UserAgent.ToString();
+            return string.IsNullOrEmpty(value) ? null : value[..Math.Min(value.Length, 512)];
+        }
+    }
 }

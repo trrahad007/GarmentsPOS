@@ -1,0 +1,29 @@
+@model GarmentsPOS.Web.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
+}
+
+<h1>Sign in</h1>
+<p class="auth-intro">Use the account your administrator created for you.</p>
+
+<form class="auth-form" method="post" asp-action="Login" novalidate>
+    <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="gp-field">
+        <label class="gp-label" asp-for="Login"></label>
+        <input class="gp-input" asp-for="Login" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus />
+        <span asp-validation-for="Login"></span>
+    </div>
+
+    <div class="gp-field">
+        <label class="gp-label" asp-for="Password"></label>
+        <input class="gp-input" asp-for="Password" autocomplete="current-password" required />
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <button type="submit" class="gp-button gp-button--primary gp-button--block">Sign in</button>
+</form>
+
+<p class="auth-footnote">Forgotten your password? Ask an administrator to reset it.</p>
