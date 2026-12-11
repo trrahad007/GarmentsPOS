@@ -219,7 +219,7 @@ This is a single atomic `UPDATE … WHERE QuantityOnHand >= @qty`. Two cashiers 
 
 **Average cost** — on posting a goods receipt: `newAvg = (onHandAllWarehouses × oldAvg + acceptedQty × unitCost) / (onHandAllWarehouses + acceptedQty)`, updated on `ProductVariants` with its `RowVersion`.
 
-**Document numbers** — `DocumentNumberGenerator` runs `UPDATE DocumentSequences WITH (UPDLOCK, ROWLOCK) SET NextNumber = NextNumber + 1 OUTPUT inserted.NextNumber - 1 …` inside the same transaction (one of the very few places raw SQL is justified, isolated in Infrastructure).
+**Document numbers** — `DocumentNumberGenerator` increments the year's `DocumentSequences` row with one atomic `ExecuteUpdate` (`NextNumber = NextNumber + 1`), which holds the row lock until the surrounding transaction ends, then reads the value back in the same transaction. A rolled-back document therefore releases its number, and parallel tills never share one (integration test: 25 parallel requests on SQL Server). The year's row is created on first use with a parameterised `INSERT … WHERE NOT EXISTS` that bypasses the change tracker, so the caller's pending changes are never saved early.
 
 **Ledger reconciliation** — a test and an admin health check assert `StockBalances.QuantityOnHand = Σ StockTransactions.QuantityChange` per variant/warehouse.
 

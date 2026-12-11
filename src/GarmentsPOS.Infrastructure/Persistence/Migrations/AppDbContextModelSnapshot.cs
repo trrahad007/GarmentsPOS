@@ -81,6 +81,36 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Administration.DocumentSequence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<long>("NextNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentType", "Year")
+                        .IsUnique();
+
+                    b.ToTable("DocumentSequences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentSequences_NextNumber", "[NextNumber] >= 1");
+                        });
+                });
+
             modelBuilder.Entity("GarmentsPOS.Domain.Administration.Setting", b =>
                 {
                     b.Property<string>("Key")

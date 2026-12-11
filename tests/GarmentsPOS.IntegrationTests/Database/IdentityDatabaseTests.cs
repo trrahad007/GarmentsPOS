@@ -1,13 +1,9 @@
-using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.People;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence;
-using GarmentsPOS.Infrastructure.Persistence.Interceptors;
-using GarmentsPOS.Infrastructure.Seeding;
 using GarmentsPOS.IntegrationTests.Support;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,10 +18,10 @@ public sealed class IdentityDatabaseTests(SqlServerFixture sqlServer)
     [Fact]
     public async Task Initializer_migrates_and_seeds_roles_idempotently()
     {
-        await using var provider = BuildServices();
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "identity");
 
-        await provider.InitializeDatabaseAsync(_ct);
-        await provider.InitializeDatabaseAsync(_ct);
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
 
         await using var scope = provider.CreateAsyncScope();
         var roles = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Roles
@@ -36,8 +32,8 @@ public sealed class IdentityDatabaseTests(SqlServerFixture sqlServer)
     [Fact]
     public async Task SQL_Server_enforces_the_login_link_constraints()
     {
-        await using var provider = BuildServices();
-        await provider.InitializeDatabaseAsync(_ct);
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "identity");
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
 
         await using var scope = provider.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -51,31 +47,5 @@ public sealed class IdentityDatabaseTests(SqlServerFixture sqlServer)
         var both = new ApplicationUser { UserName = "both", Email = "both@shop.test", FullName = "Both", EmployeeId = employee.Id, SupplierId = supplier.Id };
         var error = await Assert.ThrowsAsync<DbUpdateException>(() => users.CreateAsync(both, "Garments2026"));
         Assert.Contains("CK_AspNetUsers_EmployeeOrSupplier", error.InnerException?.Message, StringComparison.Ordinal);
-    }
-
-    private ServiceProvider BuildServices()
-    {
-        var connectionString = new SqlConnectionStringBuilder(sqlServer.RequireConnectionString())
-        {
-            InitialCatalog = $"GarmentsPOS_identity_{Guid.NewGuid():N}",
-        }.ConnectionString;
-
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddHttpContextAccessor();
-        services.AddSingleton<IClock>(new FixedClock(new DateTime(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc)));
-        services.AddSingleton<ICurrentUser>(new SystemUser(userName: "seeder"));
-        services.AddSingleton<IRequestContext>(new NoRequest());
-        services.AddScoped<AuditSaveChangesInterceptor>();
-        services.AddDbContext<AppDbContext>((sp, o) => o
-            .UseSqlServer(connectionString)
-            .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
-        services.AddIdentity<ApplicationUser, ApplicationRole>(IdentitySetup.Configure)
-            .AddEntityFrameworkStores<AppDbContext>()
-            .AddSignInManager<ApplicationSignInManager>()
-            .AddClaimsPrincipalFactory<ApplicationClaimsPrincipalFactory>()
-            .AddDefaultTokenProviders();
-        services.AddScoped<RoleSeeder>();
-        return services.BuildServiceProvider();
     }
 }

@@ -7,7 +7,11 @@ namespace GarmentsPOS.Infrastructure.Persistence;
 /// <summary>Applies pending migrations and runs the idempotent seeders. Used at start-up in Development.</summary>
 public static class DatabaseInitializer
 {
-    public static async Task InitializeDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    /// <param name="services">Root service provider.</param>
+    /// <param name="developmentSeedPassword">When set, demo staff, suppliers and accounts are seeded with this password.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    public static async Task InitializeDatabaseAsync(
+        this IServiceProvider services, string? developmentSeedPassword = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(services);
 
@@ -16,5 +20,11 @@ public static class DatabaseInitializer
         await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
 
         await scope.ServiceProvider.GetRequiredService<RoleSeeder>().SeedAsync().ConfigureAwait(false);
+
+        if (!string.IsNullOrWhiteSpace(developmentSeedPassword))
+        {
+            await scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>()
+                .SeedAsync(developmentSeedPassword, cancellationToken).ConfigureAwait(false);
+        }
     }
 }

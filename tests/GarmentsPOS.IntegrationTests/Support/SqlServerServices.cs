@@ -1,0 +1,51 @@
+using GarmentsPOS.Application.Common.Interfaces;
+using GarmentsPOS.Application.Common.Numbering;
+using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Infrastructure.Identity;
+using GarmentsPOS.Infrastructure.Numbering;
+using GarmentsPOS.Infrastructure.Persistence;
+using GarmentsPOS.Infrastructure.Persistence.Interceptors;
+using GarmentsPOS.Infrastructure.Seeding;
+using GarmentsPOS.Infrastructure.Time;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace GarmentsPOS.IntegrationTests.Support;
+
+/// <summary>The production Infrastructure services wired to a fresh, uniquely named SQL Server database.</summary>
+internal static class SqlServerServices
+{
+    public static readonly DateTime Now = new(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc);
+
+    public static ServiceProvider Build(string serverConnectionString, string databasePrefix)
+    {
+        var connectionString = new SqlConnectionStringBuilder(serverConnectionString)
+        {
+            InitialCatalog = $"GarmentsPOS_{databasePrefix}_{Guid.NewGuid():N}",
+        }.ConnectionString;
+
+        var clock = new FixedClock(Now);
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHttpContextAccessor();
+        services.AddSingleton<IClock>(clock);
+        services.AddSingleton<IBusinessCalendar>(new BusinessCalendar(clock, BusinessCalendar.FindTimeZone(null)));
+        services.AddSingleton<ICurrentUser>(new SystemUser(userName: "seeder"));
+        services.AddSingleton<IRequestContext>(new NoRequest());
+        services.AddScoped<AuditSaveChangesInterceptor>();
+        services.AddDbContext<AppDbContext>((sp, o) => o
+            .UseSqlServer(connectionString)
+            .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
+        services.AddIdentity<ApplicationUser, ApplicationRole>(IdentitySetup.Configure)
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddSignInManager<ApplicationSignInManager>()
+            .AddClaimsPrincipalFactory<ApplicationClaimsPrincipalFactory>()
+            .AddDefaultTokenProviders();
+        services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
+        services.AddScoped<RoleSeeder>();
+        services.AddScoped<DevelopmentDataSeeder>();
+        return services.BuildServiceProvider();
+    }
+}

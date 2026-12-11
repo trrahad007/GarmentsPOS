@@ -53,6 +53,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - CSP allows only same-origin scripts, styles, fonts and images: **no inline `style=""`, no inline `<script>`, no CDNs** (a test checks pages). Development uses report-only CSP.
 - Lists: `query.OrderBy(...).Select(dto).ToPagedResultAsync(new PageRequest(page, size))`; unordered queries throw.
 
+## Numbering and seeding (FND-08)
+- Document numbers: inject `IDocumentNumberGenerator` and call `NextAsync(DocumentType.X)` **inside** the transaction that saves the document. Never build numbers yourself.
+- New demo data goes into `DevelopmentDataSeeder` (Development only, idempotent by natural key). Reference/lookup data needed in every environment gets its own seeder called from `DatabaseInitializer`.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

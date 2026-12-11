@@ -1,7 +1,9 @@
 using GarmentsPOS.Application.Common.Interfaces;
+using GarmentsPOS.Application.Common.Numbering;
 using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Features.Accounts;
 using GarmentsPOS.Infrastructure.Identity;
+using GarmentsPOS.Infrastructure.Numbering;
 using GarmentsPOS.Infrastructure.Persistence;
 using GarmentsPOS.Infrastructure.Persistence.Interceptors;
 using GarmentsPOS.Infrastructure.Seeding;
@@ -56,7 +58,9 @@ public static class DependencyInjection
         services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = IdentitySetup.SecurityStampValidationInterval);
 
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddScoped<RoleSeeder>();
+        services.AddScoped<DevelopmentDataSeeder>();
 
         return services;
     }

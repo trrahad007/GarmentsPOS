@@ -36,6 +36,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<UserActivityLog> UserActivityLogs => Set<UserActivityLog>();
 
+    public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<Supplier> Suppliers => Set<Supplier>();

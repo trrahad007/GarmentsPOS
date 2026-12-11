@@ -18,8 +18,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | FND-04 | Identity: `ApplicationUser` (EmployeeId/SupplierId), roles, cookie config, lockout, security-stamp revalidation | M | FND-03 | InReview (PR #4, CI green) |
 | FND-05 | Permissions constants, role→permission map, policy provider, claims factory, area guards | M | FND-04 | InReview (PR #5, CI green) |
 | FND-06 | Login, logout, access denied, change password, forced first-login change, `UserActivityLogs` | M | FND-05 | InReview (PR #6, CI green) |
-| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | InReview (PR #7; `Result<T>` in PR #6) |
-| FND-08 | Idempotent seeders (roles, dev users, lookups), `DocumentSequences` + generator, Docker SQL Server instructions | M | FND-04 | Todo |
+| FND-07 | Exception middleware, correlation ID, ProblemDetails for AJAX, security headers, `Result<T>`, `PagedResult<T>` | M | FND-01 | InReview (PR #7, CI green; `Result<T>` in PR #6) |
+| FND-08 | Idempotent seeders (roles, dev users, lookups), `DocumentSequences` + generator, Docker SQL Server instructions | M | FND-04 | InReview (PR #8; lookup seeders follow with their modules) |
 
 ## UI foundation
 | ID | Task | Pri | Depends on | Status |
@@ -115,6 +115,6 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | QA-03 | Ledger and payment reconciliation tests | M | RET-02 | Todo |
 | QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | Todo |
 | QA-05 | Responsive and print review | M | all UI | Todo |
-| DOC-01 | README: install, Docker SQL, migrations, dev credentials | M | FND-08 | Todo |
+| DOC-01 | README: install, Docker SQL, migrations, dev credentials | M | FND-08 | InProgress (setup, database, sign-in and dev accounts documented) |
 | DOC-02 | Module documentation + known limitations | M | QA-* | Todo |
 | DOC-03 | Release notes and release-readiness checklist | M | DOC-02 | Todo |
