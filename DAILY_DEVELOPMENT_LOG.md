@@ -41,4 +41,5 @@
 - **13:40:** Owner approved; merged PR #10 (`698f694`) and updated the owner's local repo.
 - **13:49:** Completed **CAT-01** catalog setup (item groups, categories, brands, sizes, colours; starter reference data; list/search/paging/forms/confirm dialog, completing UI-04). Found and fixed while testing: URL slug bound into the form model (blocked saving colours and item groups), EF severing children of a soft-deleted group, a SQL-Server-only check constraint, narrow-screen table wrapping.
   - **Branch:** `claude/catalog-lookups` · PR [#11](https://github.com/trrahad007/GarmentsPOS/pull/11)
-  - **Build:** 0 warnings. **Tests:** local 326 passed / 6 skipped.
+  - **Build:** 0 warnings. **Tests:** local 326 passed / 6 skipped; **CI 332/332 passed** (run started manually: GitHub did not trigger the pull_request run).
+  - **Next task:** CAT-02/CAT-03 products and the size × colour variant generator (SKU, barcode, prices).
