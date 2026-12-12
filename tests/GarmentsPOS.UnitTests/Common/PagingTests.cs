@@ -51,7 +51,7 @@ public sealed class PagingTests : IDisposable
         await SeedAsync(23);
         await using var context = _db.CreateContext();
 
-        var page = await context.Products.OrderBy(p => p.Name).Select(p => p.Name).ToPagedResultAsync(new PageRequest(3, 10), _ct);
+        var page = await context.TestProducts.OrderBy(p => p.Name).Select(p => p.Name).ToPagedResultAsync(new PageRequest(3, 10), _ct);
 
         Assert.Equal(23, page.TotalCount);
         Assert.Equal(["Item 20", "Item 21", "Item 22"], page.Items);
@@ -64,7 +64,7 @@ public sealed class PagingTests : IDisposable
         await SeedAsync(5);
         await using var context = _db.CreateContext();
 
-        var page = await context.Products.OrderBy(p => p.Name).Select(p => p.Name).ToPagedResultAsync(new PageRequest(9, 2), _ct);
+        var page = await context.TestProducts.OrderBy(p => p.Name).Select(p => p.Name).ToPagedResultAsync(new PageRequest(9, 2), _ct);
 
         Assert.Equal(3, page.Page);
         Assert.Equal(["Item 04"], page.Items);
@@ -75,7 +75,7 @@ public sealed class PagingTests : IDisposable
         await using var context = _db.CreateContext();
         for (var i = 0; i < count; i++)
         {
-            context.Products.Add(new TestProduct { Name = $"Item {i:00}", Price = 100m });
+            context.TestProducts.Add(new TestProduct { Name = $"Item {i:00}", Price = 100m });
         }
 
         await context.SaveChangesAsync(_ct);
@@ -86,6 +86,6 @@ public sealed class PagingTests : IDisposable
     {
         await using var context = _db.CreateContext();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => context.Products.Select(p => p.Name).ToPagedResultAsync(new PageRequest(), _ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => context.TestProducts.Select(p => p.Name).ToPagedResultAsync(new PageRequest(), _ct));
     }
 }

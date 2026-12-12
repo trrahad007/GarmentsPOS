@@ -1,0 +1,59 @@
+@using GarmentsPOS.Web.Areas.Catalog.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model VariantFormViewModel
+@{
+    var v = Model.View!;
+    ViewData["Title"] = $"Edit {v.Sku}";
+    ViewData["Subtitle"] = $"{v.ProductName} · {v.ColorName}, {v.SizeName}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("Catalog"),
+        new("Products", Url.Action("Index")),
+        new(v.ProductName, Url.Action("Details", new { id = v.ProductId })),
+        new(v.Sku),
+    };
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="EditVariant" asp-route-id="@v.ProductId" asp-route-variantId="@v.VariantId" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+        <input type="hidden" asp-for="Version" />
+
+        <dl class="gp-details">
+            <dt>SKU</dt><dd><code>@v.Sku</code></dd>
+            <dt>Average cost</dt><dd>@Money.Format(v.AverageCost) <span class="gp-muted">· updated by goods receiving</span></dd>
+        </dl>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="SellingPrice"></label>
+            <input class="gp-input gp-num" asp-for="SellingPrice" type="number" min="0" max="9999999.99" step="0.01"
+                   value="@Money.Input(Model.SellingPrice)" readonly="@(!Model.CanEditPrice)" aria-describedby="price-hint" />
+            <span class="gp-hint" id="price-hint">@(Model.CanEditPrice ? "The price charged at the till." : "Only a manager or administrator can change prices.")</span>
+            <span asp-validation-for="SellingPrice"></span>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Barcode"></label>
+            <input class="gp-input gp-input--code" asp-for="Barcode" autocomplete="off" placeholder="Scan or type the supplier barcode" aria-describedby="barcode-hint" />
+            <span class="gp-hint" id="barcode-hint">Optional. Leave empty and use “Assign in-store barcodes” on the product page to print your own.</span>
+            <span asp-validation-for="Barcode"></span>
+        </div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="ReorderLevel"></label>
+            <input class="gp-input gp-num" asp-for="ReorderLevel" type="number" min="0" max="100000" />
+            <span asp-validation-for="ReorderLevel"></span>
+        </div>
+
+        <div class="gp-check">
+            <input type="checkbox" asp-for="IsActive" />
+            <label asp-for="IsActive">Active</label>
+            <span class="gp-hint">Inactive variants can't be sold or ordered.</span>
+        </div>
+
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">Save changes</button>
+            <a class="gp-button gp-button--secondary" asp-action="Details" asp-route-id="@v.ProductId">Cancel</a>
+        </div>
+    </form>
+</section>

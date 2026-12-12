@@ -48,6 +48,7 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<GarmentsPOS.Application.Features.Catalog.CatalogSetupService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Catalog.ProductService>();
         services.AddScoped<DevelopmentDataSeeder>();
 
         _root = services.BuildServiceProvider(validateScopes: true);
@@ -76,6 +77,8 @@ internal sealed class IdentityTestHost : IAsyncDisposable
     public ReferenceDataSeeder ReferenceSeeder => Scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>();
 
     public GarmentsPOS.Application.Features.Catalog.CatalogSetupService Catalog => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.CatalogSetupService>();
+
+    public GarmentsPOS.Application.Features.Catalog.ProductService Products => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.ProductService>();
 
     public RoleSeeder RoleSeeder => Scope.ServiceProvider.GetRequiredService<RoleSeeder>();
 

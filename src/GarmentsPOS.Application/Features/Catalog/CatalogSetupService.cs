@@ -160,7 +160,11 @@ public sealed partial class CatalogSetupService(IApplicationDbContext db)
             return Result.Fail("catalog.group_in_use", $"“{entity.Name}” still has categories. Move or remove its categories first, or deactivate the group instead.");
         }
 
-        // Product references are checked here once products exist (CAT-02); until then nothing else uses these entries.
+        if (await InUseByProductsAsync(entity, cancellationToken).ConfigureAwait(false) is { } usedBy)
+        {
+            return Result.Fail("catalog.in_use", $"\u201c{entity.Name}\u201d is used by {usedBy}. Deactivate it instead, so it stays on those products but isn't offered for new ones.");
+        }
+
         RemoveEntity(entity);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();
@@ -253,6 +257,22 @@ public sealed partial class CatalogSetupService(IApplicationDbContext db)
                 _ => $"A{(Singular(kind)[0] is 'i' ? "n" : string.Empty)} {Singular(kind)} called “{name}” already exists.",
             })
             : null;
+    }
+
+    /// <summary>A description of what still uses the entry ("3 products"), or null when nothing does.</summary>
+    private async Task<string?> InUseByProductsAsync(CatalogLookup entity, CancellationToken cancellationToken)
+    {
+        var count = entity switch
+        {
+            Category c => await db.Products.CountAsync(p => p.CategoryId == c.Id, cancellationToken).ConfigureAwait(false),
+            Brand b => await db.Products.CountAsync(p => p.BrandId == b.Id, cancellationToken).ConfigureAwait(false),
+            Size s => await db.ProductVariants.CountAsync(v => v.SizeId == s.Id, cancellationToken).ConfigureAwait(false),
+            Color c => await db.ProductVariants.CountAsync(v => v.ColorId == c.Id, cancellationToken).ConfigureAwait(false),
+            _ => 0,
+        };
+
+        var noun = entity is Size or Color ? "product variant" : "product";
+        return count == 0 ? null : $"{count} {noun}{(count == 1 ? string.Empty : "s")}";
     }
 
     private void AddNew(CatalogLookup entity)
