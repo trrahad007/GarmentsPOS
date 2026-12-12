@@ -47,6 +47,6 @@
 - **14:05:** Owner approved; merged PR #11 (`af7b800`).
 - **19:15:** Completed **CAT-02/CAT-03** products and the size × colour variant generator (SKU generation, in-store EAN-13 barcodes, per-variant price and reorder level, server-side price permission, optimistic concurrency on variants, lookup removal blocked while in use). Work ran past the 9–5 window at the owner's request.
   - **Branch:** `claude/products-variants` · commit `858b25a` · PR [#12](https://github.com/trrahad007/GarmentsPOS/pull/12)
-  - **Build:** 0 warnings. **Tests:** local 404 passed / 6 skipped (SQL Server tests run on CI).
+  - **Build:** 0 warnings. **Tests:** local 404 passed / 6 skipped; **CI 410/410 passed** including SQL Server.
   - **Limitations:** product/variant removal doesn't yet check stock or sales (added with INV-01/POS).
   - **Next task:** INV-01 stock ledger (`StockService`, `StockBalances`, `StockTransactions`), or CAT-05 demo catalog.
