@@ -45,6 +45,9 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddSingleton<IBusinessCalendar>(_ => new BusinessCalendar(Clock, BusinessCalendar.FindTimeZone(null)));
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddScoped<RoleSeeder>();
+        services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<GarmentsPOS.Application.Features.Catalog.CatalogSetupService>();
         services.AddScoped<DevelopmentDataSeeder>();
 
         _root = services.BuildServiceProvider(validateScopes: true);
@@ -69,6 +72,10 @@ internal sealed class IdentityTestHost : IAsyncDisposable
     public IDocumentNumberGenerator Numbers => Scope.ServiceProvider.GetRequiredService<IDocumentNumberGenerator>();
 
     public DevelopmentDataSeeder DevelopmentSeeder => Scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>();
+
+    public ReferenceDataSeeder ReferenceSeeder => Scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>();
+
+    public GarmentsPOS.Application.Features.Catalog.CatalogSetupService Catalog => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.CatalogSetupService>();
 
     public RoleSeeder RoleSeeder => Scope.ServiceProvider.GetRequiredService<RoleSeeder>();
 

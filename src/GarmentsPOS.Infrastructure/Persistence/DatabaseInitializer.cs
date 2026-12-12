@@ -20,6 +20,7 @@ public static class DatabaseInitializer
         await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
 
         await scope.ServiceProvider.GetRequiredService<RoleSeeder>().SeedAsync().ConfigureAwait(false);
+        await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().SeedAsync(cancellationToken).ConfigureAwait(false);
 
         if (!string.IsNullOrWhiteSpace(developmentSeedPassword))
         {

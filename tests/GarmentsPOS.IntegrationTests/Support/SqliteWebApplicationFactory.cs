@@ -52,6 +52,7 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
         using var scope = host.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<RoleSeeder>().SeedAsync().GetAwaiter().GetResult();
+        scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().SeedAsync().GetAwaiter().GetResult();
         return host;
     }
 

@@ -27,14 +27,14 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | Done (PR #6, PR #9) |
 | UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | Done (PR #9; global search with CAT, notification bell with SYS-02) |
 | UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` done in PR #6; `_PosLayout` with POS-03) |
-| UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | InProgress (page header, figures, badges, table style, empty state in PR #9; filter bar, pagination, confirm modal with first list page) |
+| UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | InReview (PR #9 + search bar, pager, tabs, forms, confirm dialog in PR #11) |
 | UI-05 | Toast notification system (TempData + JS) | M | UI-01 | Done (PR #9) |
 | UI-06 | Five role dashboards as shells with empty states | M | UI-02 | Done (PR #9) |
 
 ## Catalog and parties
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| CAT-01 | Lookups: item groups, categories, brands, sizes (groups, sort), colours | M | UI-04 | Todo |
+| CAT-01 | Lookups: item groups, categories, brands, sizes (groups, sort), colours | M | UI-04 | InReview (PR #11) |
 | CAT-02 | Products CRUD (soft delete, activate/deactivate) | M | CAT-01 | Todo |
 | CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | Todo |
 | CAT-04 | Product images upload | M | CAT-02 | Todo |

@@ -1,0 +1,93 @@
+@using GarmentsPOS.Application.Features.Catalog
+@using GarmentsPOS.Web.Areas.Catalog.ViewModels
+@model LookupFormViewModel
+@{
+    var singular = CatalogSetupService.Singular(Model.Kind);
+    var slug = LookupKinds.Slug(Model.Kind);
+    var listTitle = LookupKinds.Title(Model.Kind);
+    ViewData["Title"] = Model.IsNew ? $"Add {singular}" : $"Edit {singular}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("Catalog"),
+        new("Setup", Url.Action("Index", new { kind = (string?)null })),
+        new(listTitle, Url.Action("Index", new { kind = slug })),
+        new(Model.IsNew ? "Add" : Model.Name),
+    };
+    var action = Model.IsNew ? "Create" : "Edit";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-kind="@slug" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+
+        @if (Model.Kind == LookupKind.Categories)
+        {
+            <div class="gp-field">
+                <label class="gp-label" asp-for="ItemGroupId"></label>
+                <select class="gp-input" asp-for="ItemGroupId" asp-items="@(new SelectList(Model.ItemGroups, "Id", "Name"))" required>
+                    <option value="">Choose an item group</option>
+                </select>
+                <span asp-validation-for="ItemGroupId"></span>
+            </div>
+        }
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Name"></label>
+            <input class="gp-input" asp-for="Name" autocomplete="off" required autofocus />
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        @if (Model.Kind is LookupKind.Categories or LookupKind.Sizes)
+        {
+            <div class="gp-field">
+                <label class="gp-label" asp-for="SizeGroup"></label>
+                <select class="gp-input" asp-for="SizeGroup" asp-items="LookupKinds.SizeGroupOptions(Model.SizeGroup)" aria-describedby="size-group-hint"></select>
+                <span class="gp-hint" id="size-group-hint">
+                    @(Model.Kind == LookupKind.Categories
+                        ? "Products in this category are offered the sizes of this scale."
+                        : "Sizes are listed together with the other sizes of the same scale.")
+                </span>
+            </div>
+        }
+
+        @if (Model.Kind is LookupKind.ItemGroups or LookupKind.Sizes)
+        {
+            <div class="gp-field gp-field--narrow">
+                <label class="gp-label" asp-for="SortOrder"></label>
+                <input class="gp-input" asp-for="SortOrder" type="number" min="0" max="9999" aria-describedby="sort-hint" />
+                <span class="gp-hint" id="sort-hint">Lower numbers are listed first.</span>
+                <span asp-validation-for="SortOrder"></span>
+            </div>
+        }
+
+        @if (Model.Kind == LookupKind.Colors)
+        {
+            <div class="gp-field gp-field--narrow">
+                <label class="gp-label" asp-for="HexCode"></label>
+                <input class="gp-input" asp-for="HexCode" placeholder="#1E3A8A" autocomplete="off" aria-describedby="hex-hint" />
+                <span class="gp-hint" id="hex-hint">Optional. Shown as a colour dot next to the name.</span>
+                <span asp-validation-for="HexCode"></span>
+            </div>
+        }
+
+        @if (Model.Kind is LookupKind.ItemGroups or LookupKind.Categories)
+        {
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Description"></label>
+                <textarea class="gp-input gp-textarea" asp-for="Description" rows="3"></textarea>
+                <span asp-validation-for="Description"></span>
+            </div>
+        }
+
+        <div class="gp-check">
+            <input type="checkbox" asp-for="IsActive" />
+            <label asp-for="IsActive">Active</label>
+            <span class="gp-hint">Inactive entries stay on existing products but aren't offered for new ones.</span>
+        </div>
+
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? $"Add {singular}" : "Save changes")</button>
+            <a class="gp-button gp-button--secondary" asp-action="Index" asp-route-kind="@slug">Cancel</a>
+        </div>
+    </form>
+</section>

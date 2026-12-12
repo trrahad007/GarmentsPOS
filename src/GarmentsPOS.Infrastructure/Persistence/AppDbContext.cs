@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Domain.Common;
 using GarmentsPOS.Domain.Administration;
+using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.People;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence.Conventions;
@@ -37,6 +38,16 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<UserActivityLog> UserActivityLogs => Set<UserActivityLog>();
 
     public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
+
+    public DbSet<ItemGroup> ItemGroups => Set<ItemGroup>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<Brand> Brands => Set<Brand>();
+
+    public DbSet<Size> Sizes => Set<Size>();
+
+    public DbSet<Color> Colors => Set<Color>();
 
     public DbSet<Employee> Employees => Set<Employee>();
 

@@ -18,6 +18,7 @@ internal sealed class AreaAuthorizationConvention : IControllerModelConvention
         ["Sales"] = [Roles.SalesEmployee, Roles.Manager],
         ["Inventory"] = [Roles.InventoryOfficer, Roles.Manager, Roles.Admin],
         ["Supplier"] = [Roles.Supplier],
+        ["Catalog"] = [Roles.Admin, Roles.Manager, Roles.InventoryOfficer, Roles.SalesEmployee],
     };
 
     public void Apply(ControllerModel controller)

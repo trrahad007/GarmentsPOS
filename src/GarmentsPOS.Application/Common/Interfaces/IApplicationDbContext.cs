@@ -1,4 +1,5 @@
 using GarmentsPOS.Domain.Administration;
+using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.People;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -18,6 +19,16 @@ public interface IApplicationDbContext
     DbSet<UserActivityLog> UserActivityLogs { get; }
 
     DbSet<DocumentSequence> DocumentSequences { get; }
+
+    DbSet<ItemGroup> ItemGroups { get; }
+
+    DbSet<Category> Categories { get; }
+
+    DbSet<Brand> Brands { get; }
+
+    DbSet<Size> Sizes { get; }
+
+    DbSet<Color> Colors { get; }
 
     DbSet<Employee> Employees { get; }
 

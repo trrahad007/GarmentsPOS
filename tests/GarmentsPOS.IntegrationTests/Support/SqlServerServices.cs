@@ -45,6 +45,7 @@ internal static class SqlServerServices
             .AddDefaultTokenProviders();
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddScoped<RoleSeeder>();
+        services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
         return services.BuildServiceProvider();
     }

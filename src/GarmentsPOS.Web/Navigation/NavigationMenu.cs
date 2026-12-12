@@ -17,6 +17,7 @@ public sealed record NavItem(string Title, string Icon, string Area, string Cont
 public static class NavigationMenu
 {
     public const string Overview = "Overview";
+    public const string CatalogSection = "Catalog";
 
     public static IReadOnlyList<NavItem> Items { get; } =
     [
@@ -25,6 +26,7 @@ public static class NavigationMenu
         new("Dashboard", "layout-dashboard", "Inventory", "Dashboard", "Index", Permissions.Dashboards.Inventory, Overview) { DistinctTitle = "Inventory dashboard" },
         new("Dashboard", "layout-dashboard", "Sales", "Dashboard", "Index", Permissions.Dashboards.Sales, Overview) { DistinctTitle = "Sales dashboard" },
         new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
+        new("Catalog setup", "settings", "Catalog", "Setup", "Index", Permissions.Catalog.Manage, CatalogSection),
     ];
 
     /// <summary>The links a user may see, grouped by section in menu order, with clashing titles made distinct.</summary>

@@ -1,0 +1,16 @@
+@* One shared confirmation dialog. A form with data-gp-confirm="Question?" (and optional data-gp-confirm-action="Delete")
+   shows it before submitting; app.js wires it up. *@
+<div class="modal fade" id="gp-confirm" tabindex="-1" aria-labelledby="gp-confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content gp-confirm">
+            <div class="modal-body">
+                <h2 class="gp-confirm__title" id="gp-confirm-title">Are you sure?</h2>
+                <p class="gp-confirm__text" data-gp-confirm-text></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="gp-button gp-button--secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="gp-button gp-button--danger" data-gp-confirm-ok>Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>

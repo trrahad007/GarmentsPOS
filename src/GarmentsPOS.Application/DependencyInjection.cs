@@ -1,3 +1,4 @@
+using GarmentsPOS.Application.Features.Catalog;
 using GarmentsPOS.Application.Features.Dashboards;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +11,7 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<DashboardService>();
+        services.AddScoped<CatalogSetupService>();
         return services;
     }
 }

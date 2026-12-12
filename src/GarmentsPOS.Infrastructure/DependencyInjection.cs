@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminDashboardQueries, AdminDashboardQueries>();
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddScoped<RoleSeeder>();
+        services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
 
         return services;

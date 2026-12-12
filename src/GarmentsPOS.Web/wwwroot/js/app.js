@@ -94,4 +94,36 @@
     };
 
     window.gp = Object.assign(window.gp ?? {}, { toast });
+
+    // ---- Confirmation before destructive or important form submissions ----
+    const confirmElement = document.getElementById("gp-confirm");
+    if (confirmElement && window.bootstrap) {
+        const dialog = window.bootstrap.Modal.getOrCreateInstance(confirmElement);
+        const text = confirmElement.querySelector("[data-gp-confirm-text]");
+        const ok = confirmElement.querySelector("[data-gp-confirm-ok]");
+        let pending = null;
+
+        document.addEventListener("submit", (event) => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || !form.dataset.gpConfirm || form.dataset.gpConfirmed === "1") {
+                return;
+            }
+            event.preventDefault();
+            pending = form;
+            text.textContent = form.dataset.gpConfirm;
+            ok.textContent = form.dataset.gpConfirmAction || "Confirm";
+            dialog.show();
+        });
+
+        ok.addEventListener("click", () => {
+            if (!pending) { return; }
+            pending.dataset.gpConfirmed = "1";
+            dialog.hide();
+            pending.requestSubmit();
+        });
+
+        confirmElement.addEventListener("hidden.bs.modal", () => {
+            if (pending && pending.dataset.gpConfirmed !== "1") { pending = null; }
+        });
+    }
 })();
