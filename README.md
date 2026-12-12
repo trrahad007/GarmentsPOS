@@ -25,6 +25,16 @@ dotnet run --project src/GarmentsPOS.Web
 
 Then open the URL printed in the console. `GET /health` returns `Healthy` when the host is up.
 
+## Quick start on a Mac
+
+Double-click **`tools/Start GarmentsPOS.command`** in Finder (or run `tools/start-dev.sh`). It:
+
+1. starts Docker Desktop if needed and creates or starts a dedicated `garmentspos-sql` SQL Server 2022 container (on port 1433, or the next free port if another SQL Server already uses it), with a random password kept in User Secrets;
+2. stores the connection string in User Secrets, unless you already set `ConnectionStrings:Default` yourself, in which case it uses yours;
+3. runs the app on http://localhost:5126 (or the next free port), which migrates the database and seeds the demo accounts, and opens it in your browser.
+
+The manual steps it automates are below.
+
 ## Database setup (development)
 
 1. **Start SQL Server 2022 in Docker.** On Apple-silicon Macs, enable *Docker Desktop → Settings → General → Use Rosetta for x86_64/amd64 emulation* first.
