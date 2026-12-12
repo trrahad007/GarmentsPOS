@@ -61,7 +61,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection(); // the Development "http" profile has no HTTPS port to redirect to
+}
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();

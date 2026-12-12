@@ -2,6 +2,7 @@
 @{
     var (title, text) = Model switch
     {
+        400 => ("This form has expired", "The page was open too long, or you signed in or out in another tab. Go back, reload the page and try again."),
         404 => ("We couldn't find that page", "The address may be mistyped, or the page may have moved. Check it, or start again from your home page."),
         403 => ("You don't have access to this page", "Your account doesn't include permission for it. If you need it for your work, ask an administrator."),
         429 => ("Too many attempts", "Wait a minute, then try again."),
