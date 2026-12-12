@@ -346,6 +346,13 @@
     font-size: var(--gp-text-3xl);
 }
 
+.gp-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gp-space-2);
+}
+
 .gp-page-header p {
     margin-top: var(--gp-space-1);
     color: var(--gp-text-muted);
@@ -846,4 +853,125 @@
     .gp-tabs__link {
         white-space: nowrap;
     }
+}
+
+/* ---- Products (CAT-02/03) ---- */
+.gp-table code,
+.gp-details code {
+    color: var(--gp-text);
+    white-space: nowrap;
+    font-size: var(--gp-text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.gp-num,
+.gp-table .gp-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+input.gp-num {
+    text-align: left;
+}
+
+.gp-link {
+    color: var(--gp-blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gp-link:hover {
+    color: var(--gp-blue-hover);
+    text-decoration: underline;
+}
+
+.gp-input--code {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.gp-form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--gp-space-5);
+}
+
+.gp-filters {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.gp-filters .gp-input {
+    width: auto;
+    min-width: 160px;
+}
+
+.gp-filters__search {
+    flex: 1 1 260px;
+}
+
+.gp-figure__value--text {
+    font-size: var(--gp-text-xl);
+}
+
+.gp-panel__body--bordered {
+    border-top: 1px solid var(--gp-border);
+}
+
+.gp-matrix {
+    display: grid;
+    gap: var(--gp-space-5);
+    padding: var(--gp-space-5);
+}
+
+.gp-matrix__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.gp-matrix__group legend {
+    margin-bottom: var(--gp-space-2);
+}
+
+.gp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gp-space-2);
+}
+
+.gp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gp-space-2);
+    min-height: 36px;
+    padding: 0 var(--gp-space-3);
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius);
+    background: var(--gp-surface);
+    font-size: var(--gp-text-sm);
+    cursor: pointer;
+    user-select: none;
+}
+
+.gp-chip:hover {
+    border-color: var(--gp-text-muted);
+}
+
+.gp-chip:has(input:checked) {
+    border-color: var(--gp-blue);
+    background: color-mix(in srgb, var(--gp-blue) 8%, var(--gp-surface));
+}
+
+.gp-chip:has(input:focus-visible) {
+    box-shadow: var(--gp-focus-ring);
+}
+
+.gp-chip input {
+    accent-color: var(--gp-blue);
+}
+
+.gp-matrix__actions {
+    align-items: center;
 }

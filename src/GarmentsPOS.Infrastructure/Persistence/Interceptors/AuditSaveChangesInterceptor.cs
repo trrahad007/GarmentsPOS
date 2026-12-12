@@ -36,6 +36,7 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
         nameof(IAuditable.UpdatedAt),
         nameof(IAuditable.UpdatedById),
         "RowVersion",
+        nameof(IConcurrencyVersioned.Version),
 
         // Identity bookkeeping that changes on every sign-in or password operation.
         "SecurityStamp",
@@ -168,6 +169,11 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
             if (entry.State == EntityState.Deleted)
             {
                 ApplyDeleteRules(entry, now, userId);
+            }
+
+            if (entry.Entity is IConcurrencyVersioned versioned && entry.State is EntityState.Added or EntityState.Modified)
+            {
+                versioned.Version = Guid.NewGuid();
             }
 
             if (entry.Entity is not IAuditable auditable)

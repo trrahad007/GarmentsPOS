@@ -27,6 +27,17 @@ internal static partial class HtmlForms
         return await client.PostAsync(new Uri(action, UriKind.Relative), content, ct);
     }
 
+    /// <summary>Like the dictionary overload, for forms that repeat a field name (checkbox lists).</summary>
+    public static async Task<HttpResponseMessage> SubmitAsync(
+        this HttpClient client, string formPage, string action, IEnumerable<KeyValuePair<string, string>> fields)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var page = await client.GetStringAsync(new Uri(formPage, UriKind.Relative), ct);
+        var values = new List<KeyValuePair<string, string>>(fields) { new("__RequestVerificationToken", AntiforgeryToken(page)) };
+        using var content = new FormUrlEncodedContent(values);
+        return await client.PostAsync(new Uri(action, UriKind.Relative), content, ct);
+    }
+
     public static Task<HttpResponseMessage> SignInAsync(this HttpClient client, string login, string password, string? returnUrl = null) =>
         client.SubmitAsync(
             returnUrl is null ? "/Account/Login" : $"/Account/Login?returnUrl={Uri.EscapeDataString(returnUrl)}",

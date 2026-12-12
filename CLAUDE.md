@@ -72,6 +72,13 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Don't put provider-specific SQL (e.g. SQL Server `LIKE '[0-9]'`) in check constraints: tests run on SQLite. Validate formats in the service.
 - Catalog lookups (`ItemGroup`, `Category`, `Brand`, `Size`, `Color`) share `CatalogLookup` (name, active, soft delete); `CatalogSetupService` validates and saves them. Starter data: `ReferenceDataSeeder` (all environments, never recreates removed entries).
 
+## Products and variants (CAT-02/03)
+- `ProductService` owns products and variants. SKUs come from `ProductCodes.Sku` (`{StyleCode}-{ColourCode}-{SizeCode}`); style codes, SKUs and barcodes are checked with `IgnoreQueryFilters()` because removed rows keep them reserved.
+- Selling-price changes require `catalog.prices.edit`, checked in the service (inventory officers hold `catalog.variants.manage` only).
+- Optimistic concurrency: implement `IConcurrencyVersioned` (Guid `Version`, mapped `IsConcurrencyToken()`); the interceptor renews it on every save. Forms post the version back and the service refuses stale edits.
+- Money in views: `Money.Format` (`Web/Formatting`). Header buttons go in `@section PageActions` (wrapped in `.gp-page-actions`).
+- Lookup removal checks product usage (`CatalogSetupService.InUseByProductsAsync`); stock and sales checks join product/variant removal when INV and POS exist.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

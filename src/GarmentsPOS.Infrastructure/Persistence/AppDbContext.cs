@@ -49,6 +49,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Color> Colors => Set<Color>();
 
+    public DbSet<Product> Products => Set<Product>();
+
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<Supplier> Suppliers => Set<Supplier>();

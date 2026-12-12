@@ -126,4 +126,29 @@
             if (pending && pending.dataset.gpConfirmed !== "1") { pending = null; }
         });
     }
+
+    // ---- Variant generator: live count of the size × colour combinations that will be created ----
+    document.querySelectorAll("form[data-gp-matrix]").forEach((form) => {
+        const existing = new Set((form.dataset.gpExisting || "").split(",").filter(Boolean));
+        const summary = form.querySelector("[data-gp-matrix-summary]");
+        const submit = form.querySelector("[data-gp-matrix-submit]");
+        const initial = summary.textContent;
+        const checked = (selector) => [...form.querySelectorAll(selector)].filter((box) => box.checked).map((box) => box.value);
+        const update = () => {
+            const sizes = checked("[data-gp-matrix-size]");
+            const colors = checked("[data-gp-matrix-color]");
+            if (sizes.length === 0 || colors.length === 0) {
+                summary.textContent = initial;
+                submit.textContent = "Create variants";
+                return;
+            }
+            let fresh = 0;
+            sizes.forEach((s) => colors.forEach((c) => { if (!existing.has(`${s}:${c}`)) { fresh += 1; } }));
+            const skipped = sizes.length * colors.length - fresh;
+            submit.textContent = fresh === 1 ? "Create 1 variant" : `Create ${fresh} variants`;
+            summary.textContent = `${colors.length} colour${colors.length === 1 ? "" : "s"} × ${sizes.length} size${sizes.length === 1 ? "" : "s"}` +
+                (skipped > 0 ? `, ${skipped} already exist${skipped === 1 ? "s" : ""} and will be skipped.` : ".");
+        };
+        form.addEventListener("change", update);
+    });
 })();

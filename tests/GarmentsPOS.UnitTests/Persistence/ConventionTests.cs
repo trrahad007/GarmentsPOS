@@ -17,12 +17,12 @@ public sealed class ConventionTests : IDisposable
         var local = new DateTime(2026, 12, 11, 18, 30, 0, DateTimeKind.Local);
         await using (var context = _db.CreateContext())
         {
-            context.Products.Add(new TestProduct { Name = "Saree", AvailableFrom = local });
+            context.TestProducts.Add(new TestProduct { Name = "Saree", AvailableFrom = local });
             await context.SaveChangesAsync(_ct);
         }
 
         await using var verify = _db.CreateContext();
-        var saved = await verify.Products.SingleAsync(_ct);
+        var saved = await verify.TestProducts.SingleAsync(_ct);
         Assert.Equal(DateTimeKind.Utc, saved.CreatedAt.Kind);
         Assert.Equal(DateTimeKind.Utc, saved.AvailableFrom!.Value.Kind);
         Assert.Equal(local.ToUniversalTime(), saved.AvailableFrom.Value);
@@ -33,12 +33,12 @@ public sealed class ConventionTests : IDisposable
     {
         await using (var context = _db.CreateContext())
         {
-            context.Products.Add(new TestProduct { Name = "Chino", Status = Support.TestStatus.Active });
+            context.TestProducts.Add(new TestProduct { Name = "Chino", Status = Support.TestStatus.Active });
             await context.SaveChangesAsync(_ct);
         }
 
         await using var command = _db.Connection.CreateCommand();
-        command.CommandText = "SELECT Status FROM Products";
+        command.CommandText = "SELECT Status FROM TestProducts";
         Assert.Equal("Active", await command.ExecuteScalarAsync(_ct));
     }
 }

@@ -13,4 +13,5 @@
 | 2026-12-11 | FND-08 | `claude/seeding-numbering` | `b36bc93` | [#8](https://github.com/trrahad007/GarmentsPOS/pull/8) | Pass (0 warnings) | CI 248/248 passed | Stacked on #7 |
 | 2026-12-11 | UI-01, UI-02, UI-05, UI-06 | `claude/app-shell` | `b5bb0fd` | [#9](https://github.com/trrahad007/GarmentsPOS/pull/9) | Pass (0 warnings) | CI 281/281 passed | Stacked on #8 |
 | 2026-12-11 | DX fixes | `claude/dev-experience` | `450e2a9` | [#10](https://github.com/trrahad007/GarmentsPOS/pull/10) | Pass | CI 282/282 | Merged 2026-12-12 (`698f694`) |
-| 2026-12-12 | CAT-01, UI-04 | `claude/catalog-lookups` | `fb08f36` | [#11](https://github.com/trrahad007/GarmentsPOS/pull/11) | Pass (0 warnings) | CI 332/332 passed | Awaiting merge |
+| 2026-12-12 | CAT-01, UI-04 | `claude/catalog-lookups` | `fb08f36` | [#11](https://github.com/trrahad007/GarmentsPOS/pull/11) | Pass (0 warnings) | CI 332/332 passed | Merged 2026-12-12 (`af7b800`) |
+| 2026-12-12 | CAT-02, CAT-03 | `claude/products-variants` | `858b25a` | [#12](https://github.com/trrahad007/GarmentsPOS/pull/12) | Pass (0 warnings) | CI 410/410 passed (incl. SQL Server) | Awaiting review |

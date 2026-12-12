@@ -1,0 +1,190 @@
+@using GarmentsPOS.Application.Features.Catalog
+@using GarmentsPOS.Web.Areas.Catalog.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ProductDetailsViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+    ViewData["Subtitle"] = $"{p.StyleCode} · {p.CategoryName}, {p.ItemGroupName}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Catalog"), new("Products", Url.Action("Index")), new(p.Name) };
+    var missingBarcodes = p.Variants.Count(v => v.Barcode is null);
+    var existing = p.Variants.Select(v => $"{v.SizeId}:{v.ColorId}").ToHashSet();
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--secondary" asp-action="Edit" asp-route-id="@p.Id">Edit product</a>
+        <form method="post" asp-action="Delete" asp-route-id="@p.Id"
+              data-gp-confirm="Remove &ldquo;@p.Name&rdquo; and its @p.Variants.Count variants? Their SKUs and barcodes stay reserved. To stop selling it for now, edit it and switch it off instead."
+              data-gp-confirm-action="Remove product">
+            <button type="submit" class="gp-button gp-button--ghost">Remove</button>
+        </form>
+    }
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Variants</div>
+            <div class="gp-figure__value">@p.Variants.Count</div>
+            <div class="gp-figure__note">@p.Variants.Select(v => v.ColorId).Distinct().Count() colours × @p.Variants.Select(v => v.SizeId).Distinct().Count() sizes</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Selling price</div>
+            <div class="gp-figure__value gp-figure__value--text">
+                @(p.Variants.Count == 0 ? Money.Format(p.DefaultSellingPrice) : Money.Range(p.Variants.Min(v => v.SellingPrice), p.Variants.Max(v => v.SellingPrice)))
+            </div>
+            <div class="gp-figure__note">Default for new variants @Money.Format(p.DefaultSellingPrice)</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text">@(p.IsActive ? "Active" : "Inactive")</div>
+            <div class="gp-figure__note">@(p.BrandName ?? "No brand") · @ProductLabels.GenderName(p.Gender)</div>
+        </div>
+    </div>
+    @if (p.Description is not null)
+    {
+        <div class="gp-panel__body gp-panel__body--bordered"><p class="gp-muted">@p.Description</p></div>
+    }
+</section>
+
+<section class="gp-panel" aria-labelledby="variants-title">
+    <div class="gp-panel__header">
+        <h2 id="variants-title">Variants</h2>
+        @if (Model.CanManageVariants && missingBarcodes > 0)
+        {
+            <form method="post" asp-action="AssignBarcodes" asp-route-id="@p.Id"
+                  data-gp-confirm="Give the @missingBarcodes variant@(missingBarcodes == 1 ? "" : "s") without a barcode an in-store EAN-13 barcode? Variants that already have a supplier barcode keep it."
+                  data-gp-confirm-action="Assign barcodes">
+                <button type="submit" class="gp-button gp-button--secondary gp-button--small">Assign in-store barcodes</button>
+            </form>
+        }
+    </div>
+
+    @if (p.Variants.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("boxes", "No variants yet", Model.CanManageVariants ? "Choose sizes and colours below to create them." : "An inventory officer or manager creates the size and colour variants.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">Size</th>
+                        <th scope="col">Barcode</th>
+                        <th scope="col" class="gp-num">Price</th>
+                        <th scope="col" class="gp-num">Reorder at</th>
+                        <th scope="col">Status</th>
+                        @if (Model.CanManageVariants)
+                        {
+                            <th scope="col"><span class="gp-visually-hidden">Actions</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in p.Variants)
+                    {
+                        <tr>
+                            <td><code>@v.Sku</code></td>
+                            <td>
+                                <span class="gp-swatch">
+                                    @if (v.ColorHex is not null)
+                                    {
+                                        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="@v.ColorHex" stroke="#CBD5E1" /></svg>
+                                    }
+                                    @v.ColorName
+                                </span>
+                            </td>
+                            <td>@v.SizeName</td>
+                            <td>@if (v.Barcode is null) { <span class="gp-muted">None</span> } else { <code>@v.Barcode</code> }</td>
+                            <td class="gp-num">@Money.Format(v.SellingPrice)</td>
+                            <td class="gp-num">@v.ReorderLevel</td>
+                            <td><span class="gp-badge @(v.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(v.IsActive ? "Active" : "Inactive")</span></td>
+                            @if (Model.CanManageVariants)
+                            {
+                                <td class="gp-row-actions">
+                                    <a class="gp-button gp-button--secondary gp-button--small" asp-action="EditVariant" asp-route-id="@p.Id" asp-route-variantId="@v.Id"
+                                       aria-label="Edit @v.Sku">Edit</a>
+                                    <form method="post" asp-action="RemoveVariant" asp-route-id="@p.Id" asp-route-variantId="@v.Id"
+                                          data-gp-confirm="Remove @v.Sku? Its SKU and barcode stay reserved. To stop selling it for now, edit it and switch it off instead."
+                                          data-gp-confirm-action="Remove">
+                                        <button type="submit" class="gp-button gp-button--ghost gp-button--small" aria-label="Remove @v.Sku">Remove</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (Model.CanManageVariants)
+{
+    <section class="gp-panel" aria-labelledby="generate-title">
+        <div class="gp-panel__header">
+            <h2 id="generate-title">Add sizes and colours</h2>
+        </div>
+        @if (p.AvailableSizes.Count == 0 || p.AvailableColors.Count == 0)
+        {
+            <div class="gp-panel__body">
+                <p class="gp-muted">
+                    There are no active @(p.AvailableSizes.Count == 0 ? $"sizes for “{LookupKinds.SizeGroupName(p.SizeGroup)}”" : "colours") yet.
+                    @if (Model.CanManage) { <a class="gp-link" asp-controller="Setup" asp-action="Index" asp-route-kind="@(p.AvailableSizes.Count == 0 ? "sizes" : "colours")">Add them in catalog setup.</a> }
+                </p>
+            </div>
+        }
+        else
+        {
+            <form class="gp-matrix" method="post" asp-action="GenerateVariants" asp-route-id="@p.Id" data-gp-matrix data-gp-existing="@string.Join(',', existing)">
+                <fieldset class="gp-matrix__group">
+                    <legend class="gp-label">Sizes <span class="gp-muted">(@LookupKinds.SizeGroupName(p.SizeGroup))</span></legend>
+                    <div class="gp-chips">
+                        @foreach (var size in p.AvailableSizes)
+                        {
+                            <label class="gp-chip"><input type="checkbox" name="SizeIds" value="@size.Id" data-gp-matrix-size /> <span>@size.Name</span></label>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset class="gp-matrix__group">
+                    <legend class="gp-label">Colours</legend>
+                    <div class="gp-chips">
+                        @foreach (var color in p.AvailableColors)
+                        {
+                            <label class="gp-chip">
+                                <input type="checkbox" name="ColorIds" value="@color.Id" data-gp-matrix-color />
+                                @if (color.Hex is not null)
+                                {
+                                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="@color.Hex" stroke="#CBD5E1" /></svg>
+                                }
+                                <span>@color.Name</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="gp-form__row">
+                    <div class="gp-field">
+                        <label class="gp-label" for="gen-price">Selling price (৳)</label>
+                        <input class="gp-input gp-num" id="gen-price" name="SellingPrice" type="number" min="0" max="9999999.99" step="0.01"
+                               value="@Money.Input(p.DefaultSellingPrice)" readonly="@(!Model.CanEditPrices)" aria-describedby="gen-price-hint" />
+                        <span class="gp-hint" id="gen-price-hint">@(Model.CanEditPrices ? "Applies to the new variants only." : "New variants use the product's default price.")</span>
+                    </div>
+                    <div class="gp-field">
+                        <label class="gp-label" for="gen-reorder">Reorder level</label>
+                        <input class="gp-input gp-num" id="gen-reorder" name="ReorderLevel" type="number" min="0" max="@ProductService.MaxReorderLevel" value="0" aria-describedby="gen-reorder-hint" />
+                        <span class="gp-hint" id="gen-reorder-hint">Alert when stock falls to this number.</span>
+                    </div>
+                </div>
+                <div class="gp-form__actions gp-matrix__actions">
+                    <button type="submit" class="gp-button gp-button--primary" data-gp-matrix-submit>Create variants</button>
+                    <span class="gp-muted" aria-live="polite" data-gp-matrix-summary>Choose at least one size and one colour. Combinations that already exist are skipped.</span>
+                </div>
+            </form>
+        }
+    </section>
+}

@@ -7,7 +7,7 @@ Deadline: 2027-01-04 · Timezone: Asia/Dhaka
 | 1. Planning | Done | Approved 2026-12-11, all open-question defaults accepted; PR #1 merged |
 | 2. Foundation | Done | FND-01 … FND-08 merged into `develop` (PRs #2–#8), plus developer-experience fixes (PR #10) |
 | 3. UI foundation | Mostly done | Tokens, Inter, sign-in layout, application shell, toasts, role dashboards (PRs #6, #9); list components, forms and confirm dialog (PR #11). Remaining: POS layout (with POS-03) |
-| 4. Core modules | In progress | CAT-01 catalog setup in review (PR #11). Next: CAT-02/03 products and variants |
+| 4. Core modules | In progress | CAT-01 catalog setup merged (PR #11). CAT-02/03 products and variant generator in review (PR #12). Next: CAT-05 demo catalog or INV-01 stock ledger |
 | 5. Testing & optimization | Not started | |
 | 6. Documentation & delivery | Not started | |
 

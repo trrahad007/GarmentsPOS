@@ -1,0 +1,105 @@
+@using GarmentsPOS.Web.Areas.Catalog.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add product" : "Edit product";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("Catalog"),
+        new("Products", Url.Action("Index")),
+        Model.IsNew ? new("Add") : new(Model.Name, Url.Action("Details", new { id = Model.Id })),
+    };
+    if (!Model.IsNew) { ((List<Breadcrumb>)ViewData["Breadcrumbs"]!).Add(new("Edit")); }
+    var action = Model.IsNew ? "Create" : "Edit";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Name"></label>
+            <input class="gp-input" asp-for="Name" autocomplete="off" required autofocus placeholder="Oxford cotton shirt" />
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="StyleCode"></label>
+            <input class="gp-input gp-input--code" asp-for="StyleCode" autocomplete="off" required placeholder="OXF-001"
+                   readonly="@Model.HasVariants" aria-describedby="style-hint" />
+            <span class="gp-hint" id="style-hint">
+                @(Model.HasVariants ? "Fixed: it is part of every variant's SKU." : "Starts every SKU, e.g. OXF-001-NVY-M. Capital letters, digits and hyphens.")
+            </span>
+            <span asp-validation-for="StyleCode"></span>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="CategoryId"></label>
+            <select class="gp-input" asp-for="CategoryId" required aria-describedby="category-hint">
+                <option value="">Choose a category</option>
+                @foreach (var group in Model.Options.Categories.GroupBy(c => c.ItemGroupName))
+                {
+                    <optgroup label="@group.Key">
+                        @foreach (var category in group)
+                        {
+                            <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name (@LookupKinds.SizeGroupName(category.SizeGroup))</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+            <span class="gp-hint" id="category-hint">The category decides which sizes the product can have.</span>
+            <span asp-validation-for="CategoryId"></span>
+        </div>
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="BrandId"></label>
+                <select class="gp-input" asp-for="BrandId">
+                    <option value="">No brand</option>
+                    @foreach (var brand in Model.Options.Brands)
+                    {
+                        <option value="@brand.Id" selected="@(brand.Id == Model.BrandId)">@brand.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Gender"></label>
+                <select class="gp-input" asp-for="Gender" asp-items="ProductLabels.GenderOptions(Model.Gender)"></select>
+            </div>
+        </div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="DefaultSellingPrice"></label>
+            <input class="gp-input gp-num" asp-for="DefaultSellingPrice" type="number" min="0" max="9999999.99" step="0.01"
+                   value="@Money.Input(Model.DefaultSellingPrice)" readonly="@(!Model.CanEditPrice)" aria-describedby="price-hint" />
+            <span class="gp-hint" id="price-hint">
+                @(Model.CanEditPrice ? "New variants start at this price; each variant can have its own." : "Only a manager or administrator can change prices.")
+            </span>
+            <span asp-validation-for="DefaultSellingPrice"></span>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Description"></label>
+            <textarea class="gp-input gp-textarea" asp-for="Description" rows="3"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+
+        <div class="gp-check">
+            <input type="checkbox" asp-for="IsActive" />
+            <label asp-for="IsActive">Active</label>
+            <span class="gp-hint">Inactive products can't be sold or ordered, but their history stays.</span>
+        </div>
+
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? "Add product" : "Save changes")</button>
+            @if (Model.IsNew)
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+            }
+            else
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            }
+        </div>
+    </form>
+</section>

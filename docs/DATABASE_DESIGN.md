@@ -48,7 +48,7 @@ Kept as proposed (with audit fields added): `Employees`, `Customers`, `Suppliers
 | Active flag | `IsActive` is separate from `IsDeleted`: inactive = hidden from new transactions, still visible in history |
 | Delete behaviour | `Restrict` (no cascade) for everything that carries business history; `Cascade` only from a document header to its own lines and from a product to its images |
 | Status columns | Stored as `nvarchar(30)` via EF enum-to-string conversion (readable in SQL, safe to reorder enums) |
-| Concurrency | `RowVersion rowversion` on `StockBalances`, `PurchaseOrders`, `Sales`, `CashRegisterSessions`, `ProductVariants` |
+| Concurrency | Implemented as a `Version` Guid concurrency token (`IConcurrencyVersioned`, renewed by the save interceptor) so the same model runs on SQL Server and SQLite; `ProductVariants` uses it since CAT-03. Planned on `StockBalances`, `PurchaseOrders`, `Sales`, `CashRegisterSessions`, `ProductVariants` |
 | Audit atomicity | `AuditLogs` rows are written by `AuditSaveChangesInterceptor` inside the same transaction as the change (the interceptor opens one when the caller has none). Connection-resiliency retries (`EnableRetryOnFailure`) are therefore not enabled |
 
 ## 3. Schema by module
@@ -81,7 +81,7 @@ Kept as proposed (with audit fields added): `Employees`, `Customers`, `Suppliers
 | **Sizes** | `Id`, `Name` (S, M, 32 …), `SizeGroup`, `SortOrder` | UQ `(SizeGroup, Name)` |
 | **Colors** | `Id`, `Name`, `HexCode` (nullable, for swatches) | UQ `Name` |
 | **Products** | `Id`, `CategoryId`, `BrandId` (nullable), `Name`, `StyleCode` (UQ), `Description`, `Gender` (Men, Women, Kids, Unisex), `DefaultSellingPrice`, `IsActive` | FK Categories, Brands; IX `Name` |
-| **ProductVariants** | `Id`, `ProductId`, `SizeId`, `ColorId`, `Sku`, `Barcode` (nullable), `SellingPrice`, `AverageCost` (18,4), `ReorderLevel` (int), `IsActive`, `RowVersion` | FK Products/Sizes/Colors; **UQ `Sku`**; **UQ `Barcode` filtered `WHERE Barcode IS NOT NULL`**; **UQ `(ProductId, SizeId, ColorId)`**; CK `SellingPrice >= 0` |
+| **ProductVariants** | `Id`, `ProductId`, `SizeId`, `ColorId`, `Sku`, `Barcode` (nullable), `SellingPrice`, `AverageCost` (18,4), `ReorderLevel` (int), `IsActive`, `Version` | FK Products/Sizes/Colors; **UQ `Sku`** (incl. removed rows); **UQ `Barcode` filtered `WHERE Barcode IS NOT NULL`**; **UQ `(ProductId, SizeId, ColorId)`**; CK `SellingPrice >= 0` |
 | **ProductImages** | `Id`, `ProductId`, `ColorId` (nullable), `FilePath`, `IsPrimary`, `SortOrder` | FK Products (cascade) |
 
 SKU format (generated, editable): `{StyleCode}-{ColorCode}-{SizeName}`, e.g. `TSH-0012-NVY-M`. Barcodes may be the supplier's EAN-13 or an internally generated Code 128 value.
