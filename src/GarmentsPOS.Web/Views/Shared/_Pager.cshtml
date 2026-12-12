@@ -1,0 +1,32 @@
+@model GarmentsPOS.Application.Common.Paging.PageInfo
+@* Pager for server-side paged lists. Keeps the current query string and changes only "page". *@
+@{
+    string PageUrl(int page)
+    {
+        var query = Context.Request.Query
+            .Where(kv => !string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(kv => kv.Value.Select(v => new KeyValuePair<string, string?>(kv.Key, v)))
+            .Append(new KeyValuePair<string, string?>("page", page.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        return Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(query);
+    }
+}
+@if (Model.TotalCount > 0)
+{
+    <nav class="gp-pager" aria-label="Pages">
+        <span class="gp-muted">@Model.FirstItem–@Model.LastItem of @Model.TotalCount</span>
+        @if (Model.TotalPages > 1)
+        {
+            <div class="gp-pager__links">
+                @if (Model.HasPrevious)
+                {
+                    <a class="gp-button gp-button--secondary gp-button--small" href="@PageUrl(Model.Page - 1)" rel="prev">Previous</a>
+                }
+                <span class="gp-pager__position">Page @Model.Page of @Model.TotalPages</span>
+                @if (Model.HasNext)
+                {
+                    <a class="gp-button gp-button--secondary gp-button--small" href="@PageUrl(Model.Page + 1)" rel="next">Next</a>
+                }
+            </div>
+        }
+    </nav>
+}

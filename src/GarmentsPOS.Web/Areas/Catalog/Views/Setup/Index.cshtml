@@ -1,0 +1,137 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.Catalog
+@using GarmentsPOS.Web.Areas.Catalog.ViewModels
+@model LookupListViewModel
+@{
+    var title = LookupKinds.Title(Model.Kind);
+    var slug = LookupKinds.Slug(Model.Kind);
+    var singular = CatalogSetupService.Singular(Model.Kind);
+    ViewData["Title"] = "Catalog setup";
+    ViewData["Subtitle"] = "The groups, categories, brands, sizes and colours used to describe products.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Catalog"), new("Setup", Url.Action("Index", new { kind = (string?)null })), new(title) };
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create" asp-route-kind="@slug">Add @singular</a>
+    }
+}
+
+<nav class="gp-tabs" aria-label="Catalog lists">
+    @foreach (var tab in LookupKinds.Tabs)
+    {
+        <a class="gp-tabs__link @(tab.Kind == Model.Kind ? "is-active" : null)" asp-action="Index" asp-route-kind="@tab.Slug"
+           aria-current="@(tab.Kind == Model.Kind ? "page" : null)">@tab.Title</a>
+    }
+</nav>
+
+<section class="gp-panel">
+    <div class="gp-panel__header">
+        <partial name="_SearchBar" model="Model.Search" />
+    </div>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='string.IsNullOrEmpty(Model.Search)
+            ? new EmptyState("inbox", $"No {title.ToLowerInvariant()} yet", Model.CanManage ? $"Add the first {singular} with the button above." : $"An administrator or manager adds {title.ToLowerInvariant()} here.")
+            : new EmptyState("inbox", "Nothing matches your search", $"No {title.ToLowerInvariant()} contain “{Model.Search}”. Check the spelling or clear the search.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        @switch (Model.Kind)
+                        {
+                            case LookupKind.ItemGroups:
+                                <th scope="col">Categories</th>
+                                <th scope="col">Display order</th>
+                                break;
+                            case LookupKind.Categories:
+                                <th scope="col">Item group</th>
+                                <th scope="col">Size scale</th>
+                                break;
+                            case LookupKind.Sizes:
+                                <th scope="col">Size scale</th>
+                                <th scope="col">Display order</th>
+                                break;
+                            case LookupKind.Colors:
+                                <th scope="col">Swatch</th>
+                                break;
+                        }
+                        <th scope="col">Status</th>
+                        @if (Model.CanManage)
+                        {
+                            <th scope="col"><span class="gp-visually-hidden">Actions</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong class="gp-cell-title">@row.Name</strong>
+                                @if (row.Description is not null)
+                                {
+                                    <div class="gp-muted gp-cell-note">@row.Description</div>
+                                }
+                            </td>
+                            @switch (Model.Kind)
+                            {
+                                case LookupKind.ItemGroups:
+                                    <td>@row.CategoryCount</td>
+                                    <td>@row.SortOrder</td>
+                                    break;
+                                case LookupKind.Categories:
+                                    <td>@row.ItemGroupName</td>
+                                    <td>@LookupKinds.SizeGroupName(row.SizeGroup!.Value)</td>
+                                    break;
+                                case LookupKind.Sizes:
+                                    <td>@LookupKinds.SizeGroupName(row.SizeGroup!.Value)</td>
+                                    <td>@row.SortOrder</td>
+                                    break;
+                                case LookupKind.Colors:
+                                    <td>
+                                        @if (row.HexCode is not null)
+                                        {
+                                            <span class="gp-swatch">
+                                                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="@row.HexCode" stroke="#CBD5E1" /></svg>
+                                                <code>@row.HexCode</code>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="gp-muted">None</span>
+                                        }
+                                    </td>
+                                    break;
+                            }
+                            <td>
+                                <span class="gp-badge @(row.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(row.IsActive ? "Active" : "Inactive")</span>
+                            </td>
+                            @if (Model.CanManage)
+                            {
+                                <td class="gp-row-actions">
+                                    <a class="gp-button gp-button--secondary gp-button--small" asp-action="Edit" asp-route-kind="@slug" asp-route-id="@row.Id"
+                                       aria-label="Edit @row.Name">Edit</a>
+                                    <form method="post" asp-action="Delete" asp-route-kind="@slug" asp-route-id="@row.Id"
+                                          data-gp-confirm="Remove the @singular &ldquo;@row.Name&rdquo;? It will no longer be offered for products. If you only want to stop using it, edit it and switch it off instead."
+                                          data-gp-confirm-action="Remove">
+                                        <button type="submit" class="gp-button gp-button--ghost gp-button--small" aria-label="Remove @row.Name">Remove</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

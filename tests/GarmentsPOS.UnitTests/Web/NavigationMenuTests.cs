@@ -12,7 +12,7 @@ public sealed class NavigationMenuTests
         var groups = NavigationMenu.For(Principal(Roles.SalesEmployee));
 
         var items = groups.SelectMany(g => g).ToList();
-        var (item, title) = Assert.Single(items);
+        var (item, title) = Assert.Single(items); // sales staff may view the catalog, but the setup link needs catalog.manage
         Assert.Equal("Sales", item.Area);
         Assert.Equal("Dashboard", title);
     }
@@ -20,7 +20,8 @@ public sealed class NavigationMenuTests
     [Fact]
     public void Clashing_titles_become_distinct_for_users_with_several_roles()
     {
-        var titles = NavigationMenu.For(Principal(Roles.Admin, Roles.Manager)).SelectMany(g => g).Select(x => x.Title).ToList();
+        var titles = NavigationMenu.For(Principal(Roles.Admin, Roles.Manager))
+            .Single(g => g.Key == NavigationMenu.Overview).Select(x => x.Title).ToList();
 
         Assert.Equal(["Admin dashboard", "Manager dashboard"], titles);
     }

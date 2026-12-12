@@ -182,3 +182,4 @@ The matrix above is implemented in code; these files are the source of truth and
 | Sales | SalesEmployee, Manager |
 | Inventory | InventoryOfficer, Manager, Admin |
 | Supplier | Supplier |
+| Catalog | Admin, Manager, InventoryOfficer, SalesEmployee (pages then require `catalog.view` or `catalog.manage`) |

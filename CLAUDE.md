@@ -64,6 +64,14 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Toasts: `this.ToastSuccess("Saved.")` in controllers; `gp.toast("success", "…")` in JS.
 - Components: `.gp-panel`, `.gp-figures`/`.gp-figure`, `.gp-table`, `.gp-badge--*`, `.gp-details`, `_EmptyState` partial. Dashboards show only real data.
 
+## Lists, forms and catalog (CAT-01, UI-04)
+- List pages: `_SearchBar` (GET `q`), `PagedResult` + `_Pager` (`.ToPageInfo()`), `_EmptyState`, row actions in `.gp-row-actions`.
+- Destructive or important POST forms get `data-gp-confirm="Question?"` and optional `data-gp-confirm-action="Remove"`; the shared dialog in `_AppLayout` asks before submitting.
+- View-model properties that come from the route (kind, id) are `[BindNever]`: a URL segment must never bind into the form model.
+- Relationships whose parent is soft-deletable use `DeleteBehavior.ClientNoAction` (the database still refuses real deletes); `Restrict` makes EF touch tracked children when the parent is "removed".
+- Don't put provider-specific SQL (e.g. SQL Server `LIKE '[0-9]'`) in check constraints: tests run on SQLite. Validate formats in the service.
+- Catalog lookups (`ItemGroup`, `Category`, `Brand`, `Size`, `Color`) share `CatalogLookup` (name, active, soft delete); `CatalogSetupService` validates and saves them. Starter data: `ReferenceDataSeeder` (all environments, never recreates removed entries).
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

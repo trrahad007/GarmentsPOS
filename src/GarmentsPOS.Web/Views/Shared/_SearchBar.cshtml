@@ -1,0 +1,11 @@
+@model string?
+@* GET search form for list pages. The current path is kept; paging restarts at page 1. *@
+<form class="gp-search" method="get" role="search">
+    <label class="gp-visually-hidden" for="gp-search-input">Search by name</label>
+    <input class="gp-input" id="gp-search-input" type="search" name="q" value="@Model" placeholder="Search by name" autocomplete="off" />
+    <button type="submit" class="gp-button gp-button--secondary">Search</button>
+    @if (!string.IsNullOrEmpty(Model))
+    {
+        <a class="gp-search__clear" href="@Context.Request.Path">Clear search</a>
+    }
+</form>
