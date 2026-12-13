@@ -58,3 +58,8 @@
   - **Build:** 0 warnings. **Tests:** local 424 passed / 8 skipped (SQL Server); **CI 432/432 passed**, including 20 parallel sales against 5 units on SQL Server (exactly 5 sold).
   - **Limitations:** no stock screens yet.
   - **Next task:** INV-02 opening balances + demo stock, then INV-03 stock views.
+- **12:32:** Owner approved; merged PR #13 (`bab5f45`).
+- **12:45:** Completed **INV-02** opening stock (service, `inventory.opening` permission, Inventory → Opening stock pages) and **CAT-05** demo catalog (16 products, 155 variants, opening stock in both warehouses through the ledger). Fixed while checking pages: row-action cells broke table borders, EF query-filter warnings on stock navigations, validation summary inline style blocked by CSP.
+  - **Branch:** `claude/opening-stock` · commit `f81359f` · PR [#14](https://github.com/trrahad007/GarmentsPOS/pull/14)
+  - **Build:** 0 warnings. **Tests:** local 451 passed / 8 skipped; **CI 459/459 passed**.
+  - **Next task:** INV-03 stock views (by product, size/colour, warehouse; movement history; low stock).

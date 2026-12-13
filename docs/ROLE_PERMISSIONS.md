@@ -81,6 +81,7 @@
 | inventory.rejections.manage | — | ✅ | — | ✅ | — |
 | inventory.rejections.restock | ✅ | ✅ | — | — | — |
 | inventory.valuation.view (costs) | ✅ | ✅ | — | ✅ | — |
+| inventory.opening (opening stock, setup only) | ✅ | ✅ | — | — | — |
 
 ⁵ Sales employees see available quantities on the POS only; no cost data, no movement history.
 

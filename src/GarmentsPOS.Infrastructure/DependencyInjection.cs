@@ -65,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
         services.AddScoped<RoleSeeder>();
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<DemoCatalogSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
 
         return services;

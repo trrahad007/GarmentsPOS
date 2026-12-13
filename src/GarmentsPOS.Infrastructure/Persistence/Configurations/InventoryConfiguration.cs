@@ -22,7 +22,7 @@ internal sealed class StockBalanceConfiguration : IEntityTypeConfiguration<Stock
     public void Configure(EntityTypeBuilder<StockBalance> builder)
     {
         builder.ToTable("StockBalances", t => t.HasCheckConstraint("CK_StockBalances_QuantityOnHand", "[QuantityOnHand] >= 0"));
-        builder.HasOne(b => b.Variant).WithMany().HasForeignKey(b => b.VariantId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(b => b.Variant).WithMany().HasForeignKey(b => b.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasOne(b => b.Warehouse).WithMany().HasForeignKey(b => b.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasIndex(b => new { b.VariantId, b.WarehouseId }).IsUnique();
         builder.HasIndex(b => new { b.WarehouseId, b.VariantId });
@@ -37,7 +37,7 @@ internal sealed class StockTransactionConfiguration : IEntityTypeConfiguration<S
         builder.Property(t => t.UnitCost).HasPrecision(18, 4);
         builder.Property(t => t.Notes).HasMaxLength(StockTransaction.NotesLength);
         builder.Property(t => t.CreatedById).HasMaxLength(450);
-        builder.HasOne(t => t.Variant).WithMany().HasForeignKey(t => t.VariantId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(t => t.Variant).WithMany().HasForeignKey(t => t.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasOne(t => t.Warehouse).WithMany().HasForeignKey(t => t.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasIndex(t => new { t.VariantId, t.WarehouseId, t.OccurredAt });
         builder.HasIndex(t => new { t.SourceType, t.SourceId });

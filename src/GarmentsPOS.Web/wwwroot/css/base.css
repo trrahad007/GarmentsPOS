@@ -171,6 +171,12 @@ a:hover {
     border-left-color: var(--gp-success);
 }
 
+.gp-alert--warning {
+    background: var(--gp-warning-bg);
+    border-left-color: var(--gp-warning);
+    margin-bottom: var(--gp-space-5);
+}
+
 /* ASP.NET validation summary renders an empty list when valid. */
 .validation-summary-valid {
     display: none;

@@ -51,6 +51,8 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddScoped<GarmentsPOS.Application.Features.Catalog.ProductService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.OpeningStockService>();
+        services.AddScoped<DemoCatalogSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
 
         _root = services.BuildServiceProvider(validateScopes: true);

@@ -67,6 +67,9 @@ public sealed class NumberingAndSeedingDatabaseTests(SqlServerFixture sqlServer)
         Assert.Equal(DevelopmentDataSeeder.Accounts.Count, await db.Users.CountAsync(_ct));
         Assert.Equal(5, await db.Employees.CountAsync(_ct));
         Assert.Equal(2, await db.Suppliers.CountAsync(_ct));
+        Assert.Equal(DemoCatalogSeeder.Products.Count, await db.Products.CountAsync(_ct));
+        Assert.True(await db.StockTransactions.AnyAsync(_ct));
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Inventory.StockService>().FindMismatchesAsync(_ct));
 
         foreach (var account in DevelopmentDataSeeder.Accounts)
         {

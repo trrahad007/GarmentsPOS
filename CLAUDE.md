@@ -84,6 +84,8 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Each call saves the context (your pending changes too); nothing is final until you commit.
 - `StockTransaction` is `IAppendOnly`: never update or delete it; correct mistakes with a reversing movement. `StockWriterTests` fails if any other file writes `StockBalances`/`StockTransactions`.
 - Warehouses `MAIN` (default, sellable) and `BACK` come from `ReferenceDataSeeder`.
+- Opening stock: `OpeningStockService` (permission `inventory.opening`, Admin/Manager). Allowed until the first `Sale` movement, once per variant and warehouse; unit costs update `ProductVariant.AverageCost` (weighted across warehouses). Demo catalog + stock: `DemoCatalogSeeder` (Development only, idempotent by style code).
+- Table cells with actions stay real cells: `.gp-row-actions` lines children up inline (never `display: flex` on a `<td>`). Don't use `asp-validation-summary="All"`: its hidden `<li style>` breaks the CSP; render errors in a list by hand.
 
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.

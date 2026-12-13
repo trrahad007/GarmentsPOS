@@ -1,0 +1,70 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model OpeningStockIndexViewModel
+@{
+    ViewData["Title"] = "Opening stock";
+    ViewData["Subtitle"] = "Enter the counted quantities you start with, one product at a time.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Opening stock") };
+}
+
+@if (!Model.IsOpen)
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        Opening stock is closed because sales have started. Correct quantities with a stock adjustment instead.
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-panel__header">
+        <partial name="_SearchBar" model="Model.Search" />
+    </div>
+
+    @if (Model.Products.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='string.IsNullOrEmpty(Model.Search)
+            ? new EmptyState("package", "No active products", "Add products and their sizes and colours in the catalog first.")
+            : new EmptyState("inbox", "No products match", "Try another name or code.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="gp-num">Variants</th>
+                        <th scope="col"><span class="gp-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Products.Items)
+                    {
+                        <tr>
+                            <td>
+                                <span class="gp-cell-title">@row.Name</span>
+                                <div class="gp-muted gp-cell-note"><code>@row.StyleCode</code></div>
+                            </td>
+                            <td>@row.CategoryName <span class="gp-muted">· @row.ItemGroupName</span></td>
+                            <td class="gp-num">@row.VariantCount</td>
+                            <td class="gp-row-actions">
+                                @if (row.VariantCount > 0)
+                                {
+                                    <a class="gp-button gp-button--secondary gp-button--small" asp-action="Edit" asp-route-productId="@row.Id"
+                                       aria-label="Opening stock for @row.Name">@(Model.IsOpen ? "Enter stock" : "View")</a>
+                                }
+                                else
+                                {
+                                    <span class="gp-muted">No variants</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Products.ToPageInfo()" />
+        </div>
+    }
+</section>

@@ -79,6 +79,8 @@ A unit test fails if the model has changes that are not in a migration.
 
 In the **Development** environment the start-up seeding also creates demo staff, two suppliers and one login per role (`DevelopmentSeed` in `appsettings.Development.json`). All share the development-only password **`GarmentsDev2026`**. These accounts never exist in other environments; change the password in User Secrets (`DevelopmentSeed:Password`) if you prefer.
 
+Development seeding also adds a demo catalog: 16 garments in 155 size/colour variants (shirts, panjabi, jeans, kurti, saree, kidswear, accessories), with opening stock in Main Store and Back Store posted through the stock ledger. About one in five variants is out of stock in a warehouse on purpose, so low-stock lists have something to show. Products the shop already has under the same style code are left alone.
+
 | Username | Name | Role | Linked to |
 |---|---|---|---|
 | `admin` | Tanvir Ahmed | Admin | Employee EMP-0001 |
@@ -119,6 +121,12 @@ A product is a style (e.g. *Oxford cotton shirt*, style code `OXF-001`). Its var
 | Product list | Variants and generator |
 |---|---|
 | ![Product list](docs/screenshots/product-list.png) | ![Product variants](docs/screenshots/product-variants.png) |
+
+## Stock
+
+Every stock change goes through one service that updates the quantity per variant and warehouse in a single database step (it can't go below zero, so two tills can't sell the same last item) and writes a permanent movement record. Before sales start, an admin or manager enters **opening stock** per product and warehouse (Inventory → Opening stock); unit costs set each variant's average cost. Once anything has been sold, opening stock closes and corrections become stock adjustments.
+
+![Opening stock](docs/screenshots/opening-stock.png)
 
 Front-end assets are self-hosted (Bootstrap 5.3.9, Inter, a Lucide icon sprite built by `tools/build-icon-sprite.py`); there are no CDN dependencies.
 

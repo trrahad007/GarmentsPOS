@@ -55,6 +55,8 @@ public sealed class RolePermissionMapTests
     // Counter work: Manager and Sales Employee only (Admin does not operate the POS).
     [InlineData(Permissions.Sales.Pos, Roles.Manager, Roles.SalesEmployee)]
     [InlineData(Permissions.Sales.RegisterOperate, Roles.Manager, Roles.SalesEmployee)]
+    // Opening stock is a setup task for Admin and Manager (docs/BUSINESS_WORKFLOWS.md).
+    [InlineData(Permissions.Inventory.OpeningBalance, Roles.Admin, Roles.Manager)]
     // Receiving: Manager and Inventory Officer.
     [InlineData(Permissions.Purchasing.Receive, Roles.Manager, Roles.InventoryOfficer)]
     // Approvals: Admin and Manager.

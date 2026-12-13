@@ -15,4 +15,5 @@
 | 2026-12-11 | DX fixes | `claude/dev-experience` | `450e2a9` | [#10](https://github.com/trrahad007/GarmentsPOS/pull/10) | Pass | CI 282/282 | Merged 2026-12-12 (`698f694`) |
 | 2026-12-12 | CAT-01, UI-04 | `claude/catalog-lookups` | `fb08f36` | [#11](https://github.com/trrahad007/GarmentsPOS/pull/11) | Pass (0 warnings) | CI 332/332 passed | Merged 2026-12-12 (`af7b800`) |
 | 2026-12-12 | CAT-02, CAT-03 | `claude/products-variants` | `858b25a` | [#12](https://github.com/trrahad007/GarmentsPOS/pull/12) | Pass (0 warnings) | CI 410/410 passed (incl. SQL Server) | Merged 2026-12-13 (`7fa2941`) |
-| 2026-12-13 | INV-01 | `claude/stock-ledger` | `8f3b3f5` | [#13](https://github.com/trrahad007/GarmentsPOS/pull/13) | Pass (0 warnings) | CI 432/432 passed (incl. SQL Server race tests) | Awaiting review |
+| 2026-12-13 | INV-01 | `claude/stock-ledger` | `8f3b3f5` | [#13](https://github.com/trrahad007/GarmentsPOS/pull/13) | Pass (0 warnings) | CI 432/432 passed (incl. SQL Server race tests) | Merged 2026-12-13 (`bab5f45`) |
+| 2026-12-13 | INV-02, CAT-05 | `claude/opening-stock` | `f81359f` | [#14](https://github.com/trrahad007/GarmentsPOS/pull/14) | Pass (0 warnings) | CI 459/459 passed (incl. SQL Server) | Awaiting review |
