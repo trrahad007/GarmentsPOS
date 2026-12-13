@@ -13,6 +13,7 @@ public static class DependencyInjection
         services.AddScoped<DashboardService>();
         services.AddScoped<CatalogSetupService>();
         services.AddScoped<ProductService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
         return services;
     }
 }

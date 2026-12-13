@@ -47,6 +47,9 @@ internal static class SqlServerServices
         services.AddScoped<RoleSeeder>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
+        services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
         return services.BuildServiceProvider();
     }
 }

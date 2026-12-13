@@ -93,8 +93,8 @@ SKU format (generated, editable): `{StyleCode}-{ColorCode}-{SizeName}`, e.g. `TS
 | Table | Columns | Keys / constraints |
 |---|---|---|
 | **Warehouses** | `Id`, `Code` (UQ), `Name`, `Location`, `IsSellable` (POS can sell from it), `IsDefault`, `IsActive` | One `IsDefault` (filtered UQ) |
-| **StockBalances** | `Id`, `VariantId`, `WarehouseId`, `QuantityOnHand` (int), `LastMovementAt`, `RowVersion` | **UQ `(VariantId, WarehouseId)`**; **CK `QuantityOnHand >= 0`** |
-| **StockTransactions** | `Id` (bigint), `VariantId`, `WarehouseId`, `TransactionType`, `QuantityChange` (signed int, ≠ 0), `BalanceAfter`, `UnitCost` (18,4), `SourceType`, `SourceId`, `SourceLineId`, `Notes`, `OccurredAt`, `CreatedById` | IX `(VariantId, WarehouseId, OccurredAt)`; IX `(SourceType, SourceId)`; **append-only** |
+| **StockBalances** | `Id`, `VariantId`, `WarehouseId`, `QuantityOnHand` (int), `LastMovementAt` (null until the first movement). No version column: it is only ever changed by atomic conditional `UPDATE`s | **UQ `(VariantId, WarehouseId)`**; **CK `QuantityOnHand >= 0`** |
+| **StockTransactions** | `Id` (bigint), `VariantId`, `WarehouseId`, `TransactionType`, `QuantityChange` (signed int, ≠ 0), `BalanceAfter`, `UnitCost` (18,4), `SourceType`, `SourceId`, `SourceLineId`, `Notes`, `OccurredAt`, `CreatedById` | IX `(VariantId, WarehouseId, OccurredAt)`; IX `(SourceType, SourceId)`; CK `QuantityChange <> 0`; **append-only** (`IAppendOnly`: the save interceptor refuses updates and deletes) |
 | **StockAdjustments** | `Id`, `AdjustmentNumber` (UQ), `WarehouseId`, `Reason` (Damage, Loss/Theft, CountCorrection, Found, Other), `Status` (Draft, PendingApproval, Approved, Rejected), `Notes`, `RequestedById`, `ApprovedById`, `ApprovedAt` | |
 | **StockAdjustmentLines** | `Id`, `StockAdjustmentId`, `VariantId`, `QuantityChange` (signed), `UnitCost` | CK `QuantityChange <> 0` |
 | **StockTransfers** *(stretch)* | `Id`, `TransferNumber`, `FromWarehouseId`, `ToWarehouseId`, `Status` (Draft, Completed, Cancelled), `CompletedAt` | CK From ≠ To |
@@ -221,7 +221,9 @@ This is a single atomic `UPDATE … WHERE QuantityOnHand >= @qty`. Two cashiers 
 
 **Document numbers** — `DocumentNumberGenerator` increments the year's `DocumentSequences` row with one atomic `ExecuteUpdate` (`NextNumber = NextNumber + 1`), which holds the row lock until the surrounding transaction ends, then reads the value back in the same transaction. A rolled-back document therefore releases its number, and parallel tills never share one (integration test: 25 parallel requests on SQL Server). The year's row is created on first use with a parameterised `INSERT … WHERE NOT EXISTS` that bypasses the change tracker, so the caller's pending changes are never saved early.
 
-**Ledger reconciliation** — a test and an admin health check assert `StockBalances.QuantityOnHand = Σ StockTransactions.QuantityChange` per variant/warehouse.
+**Implementation (INV-01)** — `StockService.IncreaseAsync` / `DecreaseAsync` take a `StockMovement` (positive quantity, type, source document) and must run inside the caller's transaction (they throw otherwise). The empty balance row for a first receipt is created by `IStockBalanceRows` (Infrastructure, `INSERT … WHERE NOT EXISTS`). An architecture test fails if any other source file writes the stock tables. Products and variants with stock history can't be removed, only deactivated.
+
+**Ledger reconciliation** — `StockService.FindMismatchesAsync` (tests now; the admin health check in SYS-03) asserts `StockBalances.QuantityOnHand = Σ StockTransactions.QuantityChange` per variant/warehouse.
 
 ## 6. Index plan (beyond keys and uniques)
 
