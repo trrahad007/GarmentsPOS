@@ -12,6 +12,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<DashboardService>();
         services.AddScoped<CatalogSetupService>();
+        services.AddScoped<ProductService>();
         return services;
     }
 }

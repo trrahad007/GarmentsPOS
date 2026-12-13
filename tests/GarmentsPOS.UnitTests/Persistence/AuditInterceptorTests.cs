@@ -20,13 +20,13 @@ public sealed class AuditInterceptorTests : IDisposable
         await using (var context = _db.CreateContext())
         {
             var product = new TestProduct { Name = "Oxford Shirt", Price = 1450m };
-            context.Products.Add(product);
+            context.TestProducts.Add(product);
             await context.SaveChangesAsync(_ct);
             id = product.Id;
         }
 
         await using var verify = _db.CreateContext();
-        var saved = await verify.Products.SingleAsync(_ct);
+        var saved = await verify.TestProducts.SingleAsync(_ct);
         Assert.Equal(_db.Clock.UtcNow, saved.CreatedAt);
         Assert.Equal("user-1", saved.CreatedById);
         Assert.Null(saved.UpdatedAt);
@@ -57,14 +57,14 @@ public sealed class AuditInterceptorTests : IDisposable
 
         await using (var context = _db.CreateContext())
         {
-            var product = await context.Products.SingleAsync(_ct);
+            var product = await context.TestProducts.SingleAsync(_ct);
             product.Price = 950m;
             product.CreatedAt = DateTime.UnixEpoch; // tampering must be ignored
             await context.SaveChangesAsync(_ct);
         }
 
         await using var verify = _db.CreateContext();
-        var saved = await verify.Products.SingleAsync(_ct);
+        var saved = await verify.TestProducts.SingleAsync(_ct);
         Assert.Equal(950m, saved.Price);
         Assert.Equal(createdAt, saved.CreatedAt);
         Assert.Equal("user-1", saved.CreatedById);
@@ -87,9 +87,9 @@ public sealed class AuditInterceptorTests : IDisposable
 
         await using (var context = _db.CreateContext())
         {
-            var product = await context.Products.SingleAsync(_ct);
+            var product = await context.TestProducts.SingleAsync(_ct);
             product.Name = "Polo Shirt";
-            context.Products.Update(product); // marks every property as modified, like Identity's user store
+            context.TestProducts.Update(product); // marks every property as modified, like Identity's user store
             await context.SaveChangesAsync(_ct);
         }
 
@@ -106,7 +106,7 @@ public sealed class AuditInterceptorTests : IDisposable
 
         await using (var context = _db.CreateContext())
         {
-            var product = await context.Products.SingleAsync(_ct);
+            var product = await context.TestProducts.SingleAsync(_ct);
             product.Price = 900m;
             await context.SaveChangesAsync(_ct);
         }
@@ -122,14 +122,14 @@ public sealed class AuditInterceptorTests : IDisposable
 
         await using (var context = _db.CreateContext())
         {
-            context.Products.Remove(await context.Products.SingleAsync(_ct));
+            context.TestProducts.Remove(await context.TestProducts.SingleAsync(_ct));
             await context.SaveChangesAsync(_ct);
         }
 
         await using var verify = _db.CreateContext();
-        Assert.Empty(await verify.Products.ToListAsync(_ct));
+        Assert.Empty(await verify.TestProducts.ToListAsync(_ct));
 
-        var hidden = await verify.Products.IgnoreQueryFilters([AppDbContext.SoftDeleteFilter]).SingleAsync(_ct);
+        var hidden = await verify.TestProducts.IgnoreQueryFilters([AppDbContext.SoftDeleteFilter]).SingleAsync(_ct);
         Assert.True(hidden.IsDeleted);
         Assert.Equal(_db.Clock.UtcNow, hidden.DeletedAt);
         Assert.Equal("user-1", hidden.DeletedById);
@@ -178,13 +178,13 @@ public sealed class AuditInterceptorTests : IDisposable
         await using (var context = _db.CreateContext())
         {
             await using var transaction = await context.Database.BeginTransactionAsync(_ct);
-            context.Products.Add(new TestProduct { Name = "Panjabi", Price = 2500m });
+            context.TestProducts.Add(new TestProduct { Name = "Panjabi", Price = 2500m });
             await context.SaveChangesAsync(_ct);
             await transaction.RollbackAsync(_ct);
         }
 
         await using var verify = _db.CreateContext();
-        Assert.Empty(await verify.Products.IgnoreQueryFilters().ToListAsync(_ct));
+        Assert.Empty(await verify.TestProducts.IgnoreQueryFilters().ToListAsync(_ct));
         Assert.Empty(await verify.AuditLogs.ToListAsync(_ct));
     }
 
@@ -193,19 +193,19 @@ public sealed class AuditInterceptorTests : IDisposable
     {
         using (var context = _db.CreateContext())
         {
-            context.Products.Add(new TestProduct { Name = "Kurti", Price = 1800m });
+            context.TestProducts.Add(new TestProduct { Name = "Kurti", Price = 1800m });
             context.SaveChanges();
         }
 
         using var verify = _db.CreateContext();
-        Assert.Equal(_db.Clock.UtcNow, verify.Products.Single().CreatedAt);
+        Assert.Equal(_db.Clock.UtcNow, verify.TestProducts.Single().CreatedAt);
         Assert.Equal(AuditAction.Create, verify.AuditLogs.Single().Action);
     }
 
     private async Task SeedProductAsync(string name, decimal price)
     {
         await using var context = _db.CreateContext();
-        context.Products.Add(new TestProduct { Name = name, Price = price });
+        context.TestProducts.Add(new TestProduct { Name = name, Price = price });
         await context.SaveChangesAsync(_ct);
     }
 }

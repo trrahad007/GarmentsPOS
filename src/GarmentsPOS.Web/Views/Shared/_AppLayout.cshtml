@@ -56,7 +56,10 @@
                             <p>@subtitle</p>
                         }
                     </div>
-                    @await RenderSectionAsync("PageActions", required: false)
+                    @if (IsSectionDefined("PageActions"))
+                    {
+                        <div class="gp-page-actions">@await RenderSectionAsync("PageActions")</div>
+                    }
                 </div>
                 @RenderBody()
             </main>

@@ -30,6 +30,10 @@ public interface IApplicationDbContext
 
     DbSet<Color> Colors { get; }
 
+    DbSet<Product> Products { get; }
+
+    DbSet<ProductVariant> ProductVariants { get; }
+
     DbSet<Employee> Employees { get; }
 
     DbSet<Supplier> Suppliers { get; }

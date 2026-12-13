@@ -43,7 +43,7 @@ internal sealed class SqliteTestDatabase : IDisposable
 
 internal sealed class TestAppDbContext(DbContextOptions<TestAppDbContext> options) : AppDbContext(options)
 {
-    public DbSet<TestProduct> Products => Set<TestProduct>();
+    public DbSet<TestProduct> TestProducts => Set<TestProduct>();
 
     public DbSet<TestPayment> Payments => Set<TestPayment>();
 

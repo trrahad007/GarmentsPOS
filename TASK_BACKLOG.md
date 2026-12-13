@@ -34,9 +34,9 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## Catalog and parties
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| CAT-01 | Lookups: item groups, categories, brands, sizes (groups, sort), colours | M | UI-04 | InReview (PR #11) |
-| CAT-02 | Products CRUD (soft delete, activate/deactivate) | M | CAT-01 | Todo |
-| CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | Todo |
+| CAT-01 | Lookups: item groups, categories, brands, sizes (groups, sort), colours | M | UI-04 | Done (PR #11) |
+| CAT-02 | Products CRUD (soft delete, activate/deactivate) | M | CAT-01 | InReview (PR #12) |
+| CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | InReview (PR #12) |
 | CAT-04 | Product images upload | M | CAT-02 | Todo |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Todo |
 | PPL-01 | Supplier management | M | UI-04 | Todo |

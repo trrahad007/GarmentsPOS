@@ -1,0 +1,92 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.Catalog
+@using GarmentsPOS.Web.Areas.Catalog.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Products";
+    ViewData["Subtitle"] = "Styles and their size and colour variants.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Catalog"), new("Products") };
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create">Add product</a>
+    }
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="product-search">Search products</label>
+        <input class="gp-input gp-filters__search" id="product-search" type="search" name="q" value="@Model.Search"
+               placeholder="Name, style code, SKU or barcode" autocomplete="off" />
+        <label class="gp-visually-hidden" for="product-category">Category</label>
+        <select class="gp-input" id="product-category" name="categoryId">
+            <option value="">All categories</option>
+            @foreach (var group in Model.Categories.GroupBy(c => c.ItemGroupName))
+            {
+                <optgroup label="@group.Key">
+                    @foreach (var category in group)
+                    {
+                        <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name</option>
+                    }
+                </optgroup>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="product-status">Status</label>
+        <select class="gp-input" id="product-status" name="status">
+            <option value="All" selected="@(Model.Status == ProductStatusFilter.All)">Active and inactive</option>
+            <option value="Active" selected="@(Model.Status == ProductStatusFilter.Active)">Active only</option>
+            <option value="Inactive" selected="@(Model.Status == ProductStatusFilter.Inactive)">Inactive only</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No products match", "Try another name, code or category, or clear the filters.")
+            : new EmptyState("package", "No products yet", Model.CanManage ? "Add the first product, then generate its sizes and colours." : "An administrator or manager adds products here.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Brand</th>
+                        <th scope="col" class="gp-num">Variants</th>
+                        <th scope="col" class="gp-num">Price</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a class="gp-cell-title gp-link" asp-action="Details" asp-route-id="@row.Id">@row.Name</a>
+                                <div class="gp-muted gp-cell-note"><code>@row.StyleCode</code></div>
+                            </td>
+                            <td>@row.CategoryName <span class="gp-muted">· @row.ItemGroupName</span></td>
+                            <td>@(row.BrandName ?? "—")</td>
+                            <td class="gp-num">@row.VariantCount</td>
+                            <td class="gp-num">@(row.VariantCount == 0 ? Money.Format(row.DefaultSellingPrice) : Money.Range(row.MinPrice, row.MaxPrice))</td>
+                            <td><span class="gp-badge @(row.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(row.IsActive ? "Active" : "Inactive")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

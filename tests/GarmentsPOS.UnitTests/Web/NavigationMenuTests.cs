@@ -11,10 +11,10 @@ public sealed class NavigationMenuTests
     {
         var groups = NavigationMenu.For(Principal(Roles.SalesEmployee));
 
-        var items = groups.SelectMany(g => g).ToList();
-        var (item, title) = Assert.Single(items); // sales staff may view the catalog, but the setup link needs catalog.manage
-        Assert.Equal("Sales", item.Area);
-        Assert.Equal("Dashboard", title);
+        // Sales staff may look products up, but the setup link needs catalog.manage.
+        var items = groups.SelectMany(g => g).Select(x => (x.Item.Area, x.Item.Controller, x.Title)).ToList();
+        Assert.Equal([("Sales", "Dashboard", "Dashboard"), ("Catalog", "Products", "Products")], items);
+        Assert.DoesNotContain(NavigationMenu.For(Principal(Roles.Supplier)).SelectMany(g => g), x => x.Item.Area == "Catalog");
     }
 
     [Fact]
