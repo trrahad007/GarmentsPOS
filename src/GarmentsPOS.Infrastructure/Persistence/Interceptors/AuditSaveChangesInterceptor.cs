@@ -166,6 +166,12 @@ public sealed class AuditSaveChangesInterceptor(IClock clock, ICurrentUser curre
 
         foreach (var entry in context.ChangeTracker.Entries().ToList())
         {
+            if (entry.Entity is IAppendOnly && entry.State is EntityState.Modified or EntityState.Deleted)
+            {
+                throw new InvalidOperationException(
+                    $"{entry.Metadata.ClrType.Name} rows are append-only and cannot be changed or deleted. Record a new, reversing entry instead.");
+            }
+
             if (entry.State == EntityState.Deleted)
             {
                 ApplyDeleteRules(entry, now, userId);

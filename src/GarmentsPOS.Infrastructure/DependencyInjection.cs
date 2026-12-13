@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminDashboardQueries, AdminDashboardQueries>();
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
         services.AddScoped<RoleSeeder>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();

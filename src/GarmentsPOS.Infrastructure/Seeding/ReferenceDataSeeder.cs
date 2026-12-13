@@ -1,4 +1,5 @@
 using GarmentsPOS.Domain.Catalog;
+using GarmentsPOS.Domain.Inventory;
 using GarmentsPOS.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,7 @@ namespace GarmentsPOS.Infrastructure.Seeding;
 /// Starter catalog reference data for every environment: size scales, common garment colours, and item
 /// groups with typical categories for a Bangladeshi garment shop. Matched by name, including soft-deleted
 /// rows, so an entry the shop removed or renamed is never recreated; everything stays editable in the app.
+/// Warehouses ("Main Store", sellable and default; "Back Store") are created only when there are none at all.
 /// </summary>
 public sealed class ReferenceDataSeeder(AppDbContext db)
 {
@@ -81,6 +83,13 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
                     group.Categories.Add(new Category { Name = categoryName, SizeGroup = sizes });
                 }
             }
+        }
+
+        if (!await db.Warehouses.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            db.Warehouses.AddRange(
+                new Warehouse { Code = "MAIN", Name = "Main Store", Location = "Shop floor", IsSellable = true, IsDefault = true },
+                new Warehouse { Code = "BACK", Name = "Back Store", Location = "Store room", IsSellable = false });
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

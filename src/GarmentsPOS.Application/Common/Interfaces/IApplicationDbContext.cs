@@ -1,5 +1,6 @@
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Catalog;
+using GarmentsPOS.Domain.Inventory;
 using GarmentsPOS.Domain.People;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -33,6 +34,13 @@ public interface IApplicationDbContext
     DbSet<Product> Products { get; }
 
     DbSet<ProductVariant> ProductVariants { get; }
+
+    DbSet<Warehouse> Warehouses { get; }
+
+    /// <summary>Read-only outside <c>StockService</c>, the only code allowed to change stock.</summary>
+    DbSet<StockBalance> StockBalances { get; }
+
+    DbSet<StockTransaction> StockTransactions { get; }
 
     DbSet<Employee> Employees { get; }
 

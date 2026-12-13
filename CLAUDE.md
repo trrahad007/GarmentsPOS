@@ -79,6 +79,12 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Money in views: `Money.Format` (`Web/Formatting`). Header buttons go in `@section PageActions` (wrapped in `.gp-page-actions`).
 - Lookup removal checks product usage (`CatalogSetupService.InUseByProductsAsync`); stock and sales checks join product/variant removal when INV and POS exist.
 
+## Stock ledger (INV-01)
+- Move stock only through `StockService.IncreaseAsync` / `DecreaseAsync(new StockMovement(variantId, warehouseId, qty, StockTransactionType.X, StockSourceType.Y, sourceId, lineId, unitCost))`. Open the transaction that saves your document first (the service throws without one), go through lines ordered by `VariantId`, and roll back if any line returns `stock.insufficient`.
+- Each call saves the context (your pending changes too); nothing is final until you commit.
+- `StockTransaction` is `IAppendOnly`: never update or delete it; correct mistakes with a reversing movement. `StockWriterTests` fails if any other file writes `StockBalances`/`StockTransactions`.
+- Warehouses `MAIN` (default, sellable) and `BACK` come from `ReferenceDataSeeder`.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 
