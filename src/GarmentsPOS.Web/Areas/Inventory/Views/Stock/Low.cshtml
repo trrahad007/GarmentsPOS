@@ -1,0 +1,75 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model LowStockViewModel
+@{
+    ViewData["Title"] = "Low stock";
+    ViewData["Subtitle"] = "Active items at or below their reorder level, emptiest first.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Low stock") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Low" role="search">
+        <label class="gp-visually-hidden" for="low-search">Search</label>
+        <input class="gp-input gp-filters__search" id="low-search" type="search" name="q" value="@q.Search" placeholder="SKU, product or barcode" autocomplete="off" />
+        <label class="gp-visually-hidden" for="low-warehouse">Warehouse</label>
+        <select class="gp-input" id="low-warehouse" name="warehouseId">
+            <option value="">All warehouses together</option>
+            @foreach (var w in Model.Warehouses)
+            {
+                <option value="@w.Id" selected="@(w.Id == q.WarehouseId)">@w.Name only</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Low">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "Nothing low here", "No active item matches these filters and is at or below its reorder level.")
+            : new EmptyState("circle-check", "Nothing is low", "Every active item is above its reorder level.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">Size</th>
+                        <th scope="col" class="gp-num">On hand</th>
+                        <th scope="col" class="gp-num">Reorder at</th>
+                        <th scope="col" class="gp-num">Needed</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        var (text, badge) = StockLabels.Level(row.Level);
+                        <tr>
+                            <td>
+                                <a class="gp-link" asp-action="Product" asp-route-productId="@row.ProductId" asp-route-warehouseId="@q.WarehouseId"><code>@row.Sku</code></a>
+                                <div class="gp-muted gp-cell-note">@row.ProductName</div>
+                            </td>
+                            <td>@row.ColorName</td>
+                            <td>@row.SizeName</td>
+                            <td class="gp-num">@row.OnHand</td>
+                            <td class="gp-num">@row.ReorderLevel</td>
+                            <td class="gp-num">@row.Shortfall</td>
+                            <td><span class="gp-badge @badge">@text</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

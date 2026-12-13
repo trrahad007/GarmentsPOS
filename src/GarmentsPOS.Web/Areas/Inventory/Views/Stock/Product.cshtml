@@ -1,0 +1,155 @@
+@using GarmentsPOS.Application.Features.Inventory
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ProductStockViewModel
+@{
+    var s = Model.Stock;
+    var wh = Model.WarehouseId;
+    ViewData["Title"] = s.Name;
+    ViewData["Subtitle"] = $"{s.StyleCode} · {s.CategoryName} · {Model.Scope}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Stock", Url.Action("Index")), new(s.Name) };
+    var total = s.Variants.Sum(v => v.In(wh));
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--secondary" asp-action="Movements" asp-route-q="@s.StyleCode" asp-route-warehouseId="@wh">Movements</a>
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Product" asp-route-productId="@s.ProductId">
+        <label class="gp-label" for="warehouse">Warehouse</label>
+        <select class="gp-input" id="warehouse" name="warehouseId">
+            <option value="">All warehouses</option>
+            @foreach (var w in s.Warehouses)
+            {
+                <option value="@w.Id" selected="@(w.Id == wh)">@w.Name</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+        <span class="gp-muted gp-filters__note">@total.ToString("N0") units in @Model.Scope.ToLowerInvariant()</span>
+    </form>
+
+    @if (s.Variants.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("boxes", "No variants", "Add sizes and colours to this product in the catalog.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table gp-matrix-table">
+                <caption class="gp-visually-hidden">Quantity on hand by colour and size</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Colour</th>
+                        @foreach (var size in s.Sizes)
+                        {
+                            <th scope="col" class="gp-num">@size.Name</th>
+                        }
+                        <th scope="col" class="gp-num">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var color in s.Colors)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <span class="gp-swatch">
+                                    @if (color.Hex is not null)
+                                    {
+                                        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="@color.Hex" stroke="#CBD5E1" /></svg>
+                                    }
+                                    @color.Name
+                                </span>
+                            </th>
+                            @foreach (var size in s.Sizes)
+                            {
+                                var v = s.Find(size.Id, color.Id);
+                                if (v is null)
+                                {
+                                    <td class="gp-num gp-muted" aria-label="Not made in this size">·</td>
+                                }
+                                else
+                                {
+                                    var qty = v.In(wh);
+                                    var level = StockLevels.Of(qty, v.ReorderLevel);
+                                    <td class="gp-num gp-qty gp-qty--@level.ToString().ToLowerInvariant()@(v.IsActive ? "" : " gp-qty--inactive")"
+                                        title="@v.Sku: @StockLabels.Level(level).Text">@qty</td>
+                                }
+                            }
+                            <th scope="row" class="gp-num">@s.Variants.Where(v => v.ColorId == color.Id).Sum(v => v.In(wh)).ToString("N0")</th>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="gp-panel__body gp-panel__body--bordered gp-muted gp-legend">
+            <span class="gp-qty gp-qty--out">0</span> out of stock
+            <span class="gp-qty gp-qty--low">3</span> at or below the reorder level
+        </p>
+    }
+</section>
+
+@if (s.Variants.Count > 0)
+{
+    <section class="gp-panel" aria-labelledby="by-warehouse">
+        <div class="gp-panel__header"><h2 id="by-warehouse">By warehouse</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">Size</th>
+                        @foreach (var w in s.Warehouses)
+                        {
+                            <th scope="col" class="gp-num">@w.Name</th>
+                        }
+                        <th scope="col" class="gp-num">Total</th>
+                        <th scope="col" class="gp-num">Reorder at</th>
+                        <th scope="col">Status</th>
+                        @if (Model.ShowValue)
+                        {
+                            <th scope="col" class="gp-num">Avg. cost</th>
+                        }
+                        <th scope="col"><span class="gp-visually-hidden">History</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in s.Variants)
+                    {
+                        var level = StockLevels.Of(v.Total, v.ReorderLevel);
+                        var (text, badge) = StockLabels.Level(level);
+                        <tr>
+                            <td><code>@v.Sku</code></td>
+                            <td>@v.ColorName</td>
+                            <td>@v.SizeName</td>
+                            @foreach (var w in s.Warehouses)
+                            {
+                                <td class="gp-num">@v.ByWarehouse.GetValueOrDefault(w.Id)</td>
+                            }
+                            <td class="gp-num"><strong>@v.Total</strong></td>
+                            <td class="gp-num">@v.ReorderLevel</td>
+                            <td>
+                                @if (v.IsActive)
+                                {
+                                    <span class="gp-badge @badge">@text</span>
+                                }
+                                else
+                                {
+                                    <span class="gp-badge gp-badge--neutral">Inactive</span>
+                                }
+                            </td>
+                            @if (Model.ShowValue)
+                            {
+                                <td class="gp-num">@(v.AverageCost > 0 ? Money.Format(v.AverageCost) : "—")</td>
+                            }
+                            <td class="gp-row-actions">
+                                <a class="gp-button gp-button--ghost gp-button--small" asp-action="Movements" asp-route-variantId="@v.VariantId" aria-label="Movements of @v.Sku">History</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

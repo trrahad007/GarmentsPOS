@@ -63,3 +63,8 @@
   - **Branch:** `claude/opening-stock` · commit `f81359f` · PR [#14](https://github.com/trrahad007/GarmentsPOS/pull/14)
   - **Build:** 0 warnings. **Tests:** local 451 passed / 8 skipped; **CI 459/459 passed**.
   - **Next task:** INV-03 stock views (by product, size/colour, warehouse; movement history; low stock).
+- **12:49:** Owner approved; merged PR #14 (`96c935c`).
+- **13:00:** Completed **INV-03** stock views: Stock (by product, alerts, value), product size × colour grid per warehouse, variants by warehouse, Stock movements (filters, who), Low stock; live stock figures on the Inventory and Manager dashboards. Fixed: sidebar highlighted every item sharing a controller; row-header table cells lacked padding/borders.
+  - **Branch:** `claude/stock-views` · commit `963fc86` · PR [#15](https://github.com/trrahad007/GarmentsPOS/pull/15)
+  - **Build:** 0 warnings. **Tests:** local 477 passed / 9 skipped; **CI 486/486 passed**.
+  - **Next task:** PPL-01 supplier management (prerequisite for purchasing), or INV-05 stock adjustments.

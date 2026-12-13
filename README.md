@@ -128,6 +128,12 @@ Every stock change goes through one service that updates the quantity per varian
 
 ![Opening stock](docs/screenshots/opening-stock.png)
 
+**Stock views** (Inventory → Stock, Low stock, Stock movements; Admin, Manager, Inventory Officer): quantities by product with low/out alerts and value at cost; a product's size × colour grid per warehouse (out-of-stock cells red, low cells amber); every variant by warehouse with its reorder level; the full movement history with filters (item, warehouse, type, dates); and a low-stock list, emptiest first. The Inventory and Manager dashboards show the same live figures.
+
+| Stock by size and colour | Inventory dashboard |
+|---|---|
+| ![Stock grid](docs/screenshots/stock-by-size-colour.png) | ![Inventory dashboard](docs/screenshots/inventory-dashboard.png) |
+
 Front-end assets are self-hosted (Bootstrap 5.3.9, Inter, a Lucide icon sprite built by `tools/build-icon-sprite.py`); there are no CDN dependencies.
 
 ## Repository layout

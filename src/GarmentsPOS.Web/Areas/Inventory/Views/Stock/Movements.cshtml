@@ -1,0 +1,111 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Inventory
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model MovementsViewModel
+@{
+    ViewData["Title"] = "Stock movements";
+    ViewData["Subtitle"] = "Every change to stock, newest first. Movements are never edited or deleted.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Stock movements") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Movements" role="search">
+        @if (q.VariantId is { } variantId)
+        {
+            <input type="hidden" name="variantId" value="@variantId" />
+        }
+        <label class="gp-visually-hidden" for="mv-search">Search</label>
+        <input class="gp-input gp-filters__search" id="mv-search" type="search" name="q" value="@q.Search" placeholder="SKU, product or barcode" autocomplete="off" />
+        <label class="gp-visually-hidden" for="mv-warehouse">Warehouse</label>
+        <select class="gp-input" id="mv-warehouse" name="warehouseId">
+            <option value="">All warehouses</option>
+            @foreach (var w in Model.Warehouses)
+            {
+                <option value="@w.Id" selected="@(w.Id == q.WarehouseId)">@w.Name</option>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="mv-type">Type</label>
+        <select class="gp-input" id="mv-type" name="type">
+            <option value="">All types</option>
+            @foreach (var t in Enum.GetValues<StockTransactionType>())
+            {
+                <option value="@t" selected="@(t == q.Type)">@StockLabels.TypeName(t)</option>
+            }
+        </select>
+        <span class="gp-filters__field">
+            <label class="gp-label" for="mv-from">From</label>
+            <input class="gp-input gp-input--date" id="mv-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" />
+        </span>
+        <span class="gp-filters__field">
+            <label class="gp-label" for="mv-to">To</label>
+            <input class="gp-input gp-input--date" id="mv-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" />
+        </span>
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Movements">Clear</a>
+        }
+    </form>
+
+    @if (q.VariantId is not null && Model.Rows.Items.Count > 0)
+    {
+        <p class="gp-panel__body gp-muted">Showing one item: <code>@Model.Rows.Items[0].Sku</code>.</p>
+    }
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No movements match", "Try another item, warehouse, type or date range.")
+            : new EmptyState("history", "No stock movements yet", "Opening stock, goods received, sales and adjustments are listed here as they happen.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Item</th>
+                        <th scope="col">Warehouse</th>
+                        <th scope="col">Type</th>
+                        <th scope="col" class="gp-num">Change</th>
+                        <th scope="col" class="gp-num">Balance</th>
+                        @if (Model.ShowCost)
+                        {
+                            <th scope="col" class="gp-num">Unit cost</th>
+                        }
+                        <th scope="col">By</th>
+                        <th scope="col">Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@m.OccurredAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td>
+                                <a class="gp-link" asp-action="Product" asp-route-productId="@m.ProductId"><code>@m.Sku</code></a>
+                                <div class="gp-muted gp-cell-note">@m.ProductName</div>
+                            </td>
+                            <td>@m.WarehouseName</td>
+                            <td>@StockLabels.TypeName(m.Type)</td>
+                            <td class="gp-num @(m.Change > 0 ? "gp-change--in" : "gp-change--out")">@StockLabels.Signed(m.Change)</td>
+                            <td class="gp-num">@m.BalanceAfter.ToString("N0")</td>
+                            @if (Model.ShowCost)
+                            {
+                                <td class="gp-num">@(m.UnitCost is { } cost ? Money.Format(cost) : "—")</td>
+                            }
+                            <td>@(m.CreatedBy ?? "System")</td>
+                            <td class="gp-muted gp-cell-wrap">@m.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>
