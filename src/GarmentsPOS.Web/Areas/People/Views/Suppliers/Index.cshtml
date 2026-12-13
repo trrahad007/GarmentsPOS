@@ -1,0 +1,84 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.People
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@model SupplierListViewModel
+@{
+    ViewData["Title"] = "Suppliers";
+    ViewData["Subtitle"] = "Companies you buy from, their contacts and payment terms.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("People"), new("Suppliers") };
+    var q = Model.Query;
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create">Add supplier</a>
+    }
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="sup-search">Search suppliers</label>
+        <input class="gp-input gp-filters__search" id="sup-search" type="search" name="q" value="@q.Search" placeholder="Name, code, contact, phone or email" autocomplete="off" />
+        <label class="gp-visually-hidden" for="sup-status">Status</label>
+        <select class="gp-input" id="sup-status" name="status">
+            <option value="All" selected="@(q.Status == ActiveFilter.All)">Active and inactive</option>
+            <option value="Active" selected="@(q.Status == ActiveFilter.Active)">Active only</option>
+            <option value="Inactive" selected="@(q.Status == ActiveFilter.Inactive)">Inactive only</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No suppliers match", "Try another name, code, phone or email, or clear the filters.")
+            : new EmptyState("truck", "No suppliers yet", Model.CanManage ? "Add the companies you buy from, then raise purchase orders to them." : "An administrator or manager adds suppliers here.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Supplier</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Payment terms</th>
+                        <th scope="col" class="gp-num">Portal logins</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a class="gp-cell-title gp-link" asp-action="Details" asp-route-id="@s.Id">@s.Name</a>
+                                <div class="gp-muted gp-cell-note"><code>@s.Code</code>@(s.CompanyName is not null && s.CompanyName != s.Name ? $" · {s.CompanyName}" : "")</div>
+                            </td>
+                            <td>
+                                @(s.ContactPerson ?? "—")
+                                @if (s.Email is not null)
+                                {
+                                    <div class="gp-muted gp-cell-note">@s.Email</div>
+                                }
+                            </td>
+                            <td>@(s.Phone ?? "—")</td>
+                            <td>@SupplierLabels.Terms(s.PaymentTermsDays)</td>
+                            <td class="gp-num">@s.PortalAccounts</td>
+                            <td><span class="gp-badge @(s.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(s.IsActive ? "Active" : "Inactive")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

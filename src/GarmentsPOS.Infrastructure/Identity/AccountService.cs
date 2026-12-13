@@ -32,7 +32,7 @@ public sealed class AccountService(
             return SignInOutcome.InvalidCredentials;
         }
 
-        if (!user.IsActive)
+        if (!await AccountStatus.IsActiveAsync(db, user, cancellationToken).ConfigureAwait(false))
         {
             // Only reveal that the account is deactivated to someone who knows its password.
             var passwordOk = await userManager.CheckPasswordAsync(user, password).ConfigureAwait(false);

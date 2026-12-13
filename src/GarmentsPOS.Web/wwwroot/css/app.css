@@ -1097,3 +1097,7 @@ td.gp-qty--inactive {
     white-space: normal;
     min-width: 12rem;
 }
+
+.gp-pre-line {
+    white-space: pre-line;
+}

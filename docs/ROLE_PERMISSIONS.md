@@ -9,6 +9,7 @@
 - **Role → permission map** lives in code (`RolePermissionMap`) for v1 and is added to the auth cookie as `permission` claims at sign-in. Moving it to `AspNetRoleClaims` for runtime editing is a later, contained change.
 - **Resource-level checks** run in services, not only in attributes: supplier ownership, "own records only" for sales employees, "cannot approve own request".
 - **Area guard**: each MVC Area also carries a role-level `[Authorize]` as a second layer.
+- **Supplier logins follow their supplier**: a portal login works only while its supplier is active and not removed (`AccountStatus`); deactivating a supplier refuses new sign-ins and ends open sessions at the next security-stamp check (≤ 5 minutes).
 - Deactivated users (`IsActive = false`) are rejected at sign-in **and** on the next request (security stamp revalidated every 5 minutes).
 
 ## 2. Role summaries
@@ -184,3 +185,4 @@ The matrix above is implemented in code; these files are the source of truth and
 | Inventory | InventoryOfficer, Manager, Admin |
 | Supplier | Supplier |
 | Catalog | Admin, Manager, InventoryOfficer, SalesEmployee (pages then require `catalog.view` or `catalog.manage`) |
+| People | Admin, Manager, InventoryOfficer (suppliers need `suppliers.view`, changes `suppliers.manage`; SalesEmployee joins with customers in PPL-02) |

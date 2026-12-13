@@ -134,6 +134,12 @@ Every stock change goes through one service that updates the quantity per varian
 |---|---|
 | ![Stock grid](docs/screenshots/stock-by-size-colour.png) | ![Inventory dashboard](docs/screenshots/inventory-dashboard.png) |
 
+## Suppliers
+
+People → Suppliers lists the companies you buy from, with contact details, payment terms and their supplier-portal logins. Admins and managers add and edit suppliers (codes like `SUP-0003` are assigned automatically and never reused); inventory officers can look them up. Deactivating a supplier stops new purchase orders and locks out all of its portal logins at once; a supplier with logins or history can't be removed, only deactivated.
+
+![Supplier details](docs/screenshots/supplier-details.png)
+
 Front-end assets are self-hosted (Bootstrap 5.3.9, Inter, a Lucide icon sprite built by `tools/build-icon-sprite.py`); there are no CDN dependencies.
 
 ## Repository layout

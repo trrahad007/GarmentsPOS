@@ -1,0 +1,103 @@
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@model SupplierDetailsViewModel
+@{
+    var s = Model.Supplier;
+    ViewData["Title"] = s.Name;
+    ViewData["Subtitle"] = s.CompanyName is not null && s.CompanyName != s.Name ? $"{s.Code} · {s.CompanyName}" : s.Code;
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("People"), new("Suppliers", Url.Action("Index")), new(s.Name) };
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--secondary" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+        @if (s.IsActive)
+        {
+            <form method="post" asp-action="Deactivate" asp-route-id="@s.Id"
+                  data-gp-confirm="Deactivate @s.Name? You won't be able to order from them, and their @s.PortalAccounts.Count portal login@(s.PortalAccounts.Count == 1 ? "" : "s") will be signed out within 5 minutes. Their history stays."
+                  data-gp-confirm-action="Deactivate">
+                <button type="submit" class="gp-button gp-button--secondary">Deactivate</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-action="Activate" asp-route-id="@s.Id">
+                <button type="submit" class="gp-button gp-button--secondary">Activate</button>
+            </form>
+        }
+        <form method="post" asp-action="Delete" asp-route-id="@s.Id"
+              data-gp-confirm="Remove @s.Name? Only a supplier with no portal logins or purchasing history can be removed; otherwise deactivate it."
+              data-gp-confirm-action="Remove supplier">
+            <button type="submit" class="gp-button gp-button--ghost">Remove</button>
+        </form>
+    }
+}
+
+@if (!s.IsActive)
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        This supplier is inactive: it can't receive new purchase orders and its portal logins can't sign in.
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-panel__header"><h2>Contact and terms</h2></div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>Code</dt><dd><code>@s.Code</code></dd>
+            <dt>Company</dt><dd>@(s.CompanyName ?? "—")</dd>
+            <dt>Contact person</dt><dd>@(s.ContactPerson ?? "—")</dd>
+            <dt>Phone</dt>
+            <dd>@if (s.Phone is null) { <span>—</span> } else { <a class="gp-link" href="tel:@s.Phone.Replace(" ", "")">@s.Phone</a> }</dd>
+            <dt>Email</dt>
+            <dd>@if (s.Email is null) { <span>—</span> } else { <a class="gp-link" href="mailto:@s.Email">@s.Email</a> }</dd>
+            <dt>Address</dt><dd class="gp-pre-line">@(s.Address ?? "—")</dd>
+            <dt>Payment terms</dt><dd>@SupplierLabels.Terms(s.PaymentTermsDays)</dd>
+            <dt>Status</dt><dd><span class="gp-badge @(s.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(s.IsActive ? "Active" : "Inactive")</span></dd>
+            <dt>Added</dt><dd>@s.CreatedAtLocal.ToString("d MMM yyyy")</dd>
+        </dl>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="logins">
+    <div class="gp-panel__header"><h2 id="logins">Supplier portal logins</h2></div>
+    @if (s.PortalAccounts.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("user", "No portal logins", "Portal logins let this supplier see and confirm its own purchase orders. An administrator creates them.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Last sign-in</th><th scope="col">Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in s.PortalAccounts)
+                    {
+                        <tr>
+                            <td>@a.FullName</td>
+                            <td><code>@a.UserName</code></td>
+                            <td>@(a.Email ?? "—")</td>
+                            <td>@(a.LastLoginAt is { } at ? at.ToString("d MMM yyyy") : "Never")</td>
+                            <td>
+                                @if (!a.IsActive)
+                                {
+                                    <span class="gp-badge gp-badge--neutral">Inactive</span>
+                                }
+                                else if (!s.IsActive)
+                                {
+                                    <span class="gp-badge gp-badge--warning">Locked (supplier inactive)</span>
+                                }
+                                else
+                                {
+                                    <span class="gp-badge gp-badge--success">Active</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

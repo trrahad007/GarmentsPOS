@@ -1263,8 +1263,7 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
                         .WithMany()
                         .HasForeignKey("VariantId")
-                        .OnDelete(DeleteBehavior.ClientNoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("GarmentsPOS.Domain.Inventory.Warehouse", "Warehouse")
                         .WithMany()
@@ -1282,8 +1281,7 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
                         .WithMany()
                         .HasForeignKey("VariantId")
-                        .OnDelete(DeleteBehavior.ClientNoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("GarmentsPOS.Domain.Inventory.Warehouse", "Warehouse")
                         .WithMany()
@@ -1301,12 +1299,12 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.HasOne("GarmentsPOS.Domain.People.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("GarmentsPOS.Domain.People.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.Navigation("Employee");
 
