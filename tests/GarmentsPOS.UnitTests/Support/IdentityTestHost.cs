@@ -52,6 +52,8 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.OpeningStockService>();
+        services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IUserNames, GarmentsPOS.Infrastructure.Identity.UserNames>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockQueryService>();
         services.AddScoped<DemoCatalogSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
 
@@ -85,6 +87,8 @@ internal sealed class IdentityTestHost : IAsyncDisposable
     public GarmentsPOS.Application.Features.Catalog.ProductService Products => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.ProductService>();
 
     public GarmentsPOS.Application.Features.Inventory.StockService Stock => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Inventory.StockService>();
+
+    public IBusinessCalendar Calendar => Scope.ServiceProvider.GetRequiredService<IBusinessCalendar>();
 
     public RoleSeeder RoleSeeder => Scope.ServiceProvider.GetRequiredService<RoleSeeder>();
 

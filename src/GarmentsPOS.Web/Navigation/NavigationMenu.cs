@@ -29,6 +29,9 @@ public static class NavigationMenu
         new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
         new("Products", "package", "Catalog", "Products", "Index", Permissions.Catalog.View, CatalogSection),
         new("Catalog setup", "settings", "Catalog", "Setup", "Index", Permissions.Catalog.Manage, CatalogSection),
+        new("Stock", "clipboard-list", "Inventory", "Stock", "Index", Permissions.Inventory.View, InventorySection),
+        new("Low stock", "triangle-alert", "Inventory", "Stock", "Low", Permissions.Inventory.View, InventorySection),
+        new("Stock movements", "history", "Inventory", "Stock", "Movements", Permissions.Inventory.View, InventorySection),
         new("Opening stock", "boxes", "Inventory", "OpeningStock", "Index", Permissions.Inventory.OpeningBalance, InventorySection),
     ];
 

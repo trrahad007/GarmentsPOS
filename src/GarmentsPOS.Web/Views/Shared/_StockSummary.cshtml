@@ -1,0 +1,106 @@
+@using GarmentsPOS.Application.Features.Inventory
+@using GarmentsPOS.Web.Navigation
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model StockSummary
+@* Stock figures for dashboards. Every figure comes from the stock ledger; nothing is estimated. *@
+<section class="gp-panel" aria-label="Stock figures">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Units on hand</div>
+            <div class="gp-figure__value">@Model.UnitsOnHand.ToString("N0")</div>
+            <div class="gp-figure__note">@Model.VariantsInStock.ToString("N0") items in stock</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Low stock</div>
+            <div class="gp-figure__value">@Model.LowCount</div>
+            <div class="gp-figure__note">at or below reorder level</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Out of stock</div>
+            <div class="gp-figure__value">@Model.OutCount</div>
+            <div class="gp-figure__note">active items with none left</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Stock value</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.Value)</div>
+            <div class="gp-figure__note">at average cost</div>
+        </div>
+    </div>
+</section>
+
+<div class="gp-grid">
+    <section class="gp-panel" aria-labelledby="dash-low">
+        <div class="gp-panel__header">
+            <h2 id="dash-low">Needs restocking</h2>
+            @if (Model.LowStock.Count > 0)
+            {
+                <a class="gp-link" asp-area="Inventory" asp-controller="Stock" asp-action="Low">All low stock</a>
+            }
+        </div>
+        @if (Model.LowStock.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("circle-check", "Nothing is low", "Every active item is above its reorder level.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr><th scope="col">Item</th><th scope="col" class="gp-num">On hand</th><th scope="col">Status</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.LowStock)
+                        {
+                            var (text, badge) = StockLabels.Level(row.Level);
+                            <tr>
+                                <td>
+                                    <a class="gp-link" asp-area="Inventory" asp-controller="Stock" asp-action="Product" asp-route-productId="@row.ProductId"><code>@row.Sku</code></a>
+                                    <div class="gp-muted gp-cell-note">@row.ProductName</div>
+                                </td>
+                                <td class="gp-num">@row.OnHand</td>
+                                <td><span class="gp-badge @badge">@text</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="gp-panel" aria-labelledby="dash-moves">
+        <div class="gp-panel__header">
+            <h2 id="dash-moves">Recent stock movements</h2>
+            @if (Model.RecentMovements.Count > 0)
+            {
+                <a class="gp-link" asp-area="Inventory" asp-controller="Stock" asp-action="Movements">All movements</a>
+            }
+        </div>
+        @if (Model.RecentMovements.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("history", "No stock movements yet", "Opening stock, goods received and sales appear here as they happen.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col" class="gp-num">Change</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.RecentMovements)
+                        {
+                            <tr>
+                                <td>
+                                    <code>@m.Sku</code>
+                                    <div class="gp-muted gp-cell-note">@m.OccurredAtLocal.ToString("d MMM, h:mm tt") · @m.WarehouseName</div>
+                                </td>
+                                <td>@StockLabels.TypeName(m.Type)</td>
+                                <td class="gp-num @(m.Change > 0 ? "gp-change--in" : "gp-change--out")">@StockLabels.Signed(m.Change)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

@@ -55,6 +55,35 @@ public sealed class StockDatabaseTests(SqlServerFixture sqlServer)
         Assert.Empty(await scope.ServiceProvider.GetRequiredService<StockService>().FindMismatchesAsync(_ct));
     }
 
+    [Fact]
+    public async Task Stock_views_run_on_SQL_Server_and_agree_with_the_ledger()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "stockviews");
+        await provider.InitializeDatabaseAsync("GarmentsDev2026", _ct); // demo catalog with opening stock
+        await using var scope = provider.CreateAsyncScope();
+        var queries = scope.ServiceProvider.GetRequiredService<StockQueryService>();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var units = await db.StockBalances.SumAsync(b => b.QuantityOnHand, _ct);
+        var main = await db.Warehouses.Where(w => w.IsDefault).Select(w => w.Id).SingleAsync(_ct);
+
+        var summary = await queries.GetSummaryAsync(_ct);
+        var products = await queries.ListProductsAsync(new StockProductQuery(PageSize: 100), _ct);
+        var lowOnly = await queries.ListProductsAsync(new StockProductQuery(WarehouseId: main, LowOnly: true, PageSize: 100), _ct);
+        var low = await queries.ListLowStockAsync(new LowStockQuery(PageSize: 100), _ct);
+        var today = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Common.Time.IBusinessCalendar>().Today;
+        var movements = await queries.ListMovementsAsync(new MovementQuery(Search: "SHR", From: today, To: today), _ct);
+        var product = await queries.GetProductAsync(products.Items[0].ProductId, _ct);
+
+        Assert.Equal(units, summary.UnitsOnHand);
+        Assert.Equal(units, products.Items.Sum(p => p.OnHand));
+        Assert.True(summary.Value > 0);
+        Assert.Equal(summary.LowCount + summary.OutCount, low.TotalCount);
+        Assert.NotEmpty(lowOnly.Items);
+        Assert.NotEmpty(movements.Items);
+        Assert.All(movements.Items, m => Assert.Contains("SHR", m.Sku, StringComparison.Ordinal));
+        Assert.Equal(products.Items[0].OnHand, product!.Variants.Sum(v => v.Total));
+    }
+
     private static StockMovement Opening(int variantId, int warehouseId, int quantity) =>
         new(variantId, warehouseId, quantity, StockTransactionType.OpeningBalance, StockSourceType.OpeningBalance);
 

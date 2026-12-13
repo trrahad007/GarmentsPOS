@@ -1,0 +1,108 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model StockIndexViewModel
+@{
+    ViewData["Title"] = "Stock";
+    ViewData["Subtitle"] = "Quantities on hand by product. Open a product to see sizes, colours and warehouses.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Stock") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="stock-search">Search</label>
+        <input class="gp-input gp-filters__search" id="stock-search" type="search" name="q" value="@q.Search" placeholder="Name, style code, SKU or barcode" autocomplete="off" />
+        <label class="gp-visually-hidden" for="stock-category">Category</label>
+        <select class="gp-input" id="stock-category" name="categoryId">
+            <option value="">All categories</option>
+            @foreach (var group in Model.Categories.GroupBy(c => c.ItemGroupName))
+            {
+                <optgroup label="@group.Key">
+                    @foreach (var c in group)
+                    {
+                        <option value="@c.Id" selected="@(c.Id == q.CategoryId)">@c.Name</option>
+                    }
+                </optgroup>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="stock-warehouse">Warehouse</label>
+        <select class="gp-input" id="stock-warehouse" name="warehouseId">
+            <option value="">All warehouses</option>
+            @foreach (var w in Model.Warehouses)
+            {
+                <option value="@w.Id" selected="@(w.Id == q.WarehouseId)">@w.Name</option>
+            }
+        </select>
+        <label class="gp-check gp-check--inline">
+            <input type="checkbox" name="low" value="true" checked="@q.LowOnly" /> <span>Low or out only</span>
+        </label>
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "Nothing matches", q.LowOnly ? "No product is low or out of stock with these filters." : "Try another name, code, category or warehouse.")
+            : new EmptyState("boxes", "No products yet", "Products appear here once they are added to the catalog.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="gp-num">Variants</th>
+                        <th scope="col" class="gp-num">On hand</th>
+                        <th scope="col">Alerts</th>
+                        @if (Model.ShowValue)
+                        {
+                            <th scope="col" class="gp-num">Value at cost</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a class="gp-cell-title gp-link" asp-action="Product" asp-route-productId="@row.ProductId" asp-route-warehouseId="@q.WarehouseId">@row.Name</a>
+                                <div class="gp-muted gp-cell-note"><code>@row.StyleCode</code>@(row.IsActive ? "" : " · inactive")</div>
+                            </td>
+                            <td>@row.CategoryName</td>
+                            <td class="gp-num">@row.Variants</td>
+                            <td class="gp-num">@row.OnHand.ToString("N0")</td>
+                            <td>
+                                @if (row.OutCount > 0)
+                                {
+                                    <span class="gp-badge gp-badge--danger">@row.OutCount out</span>
+                                }
+                                @if (row.LowCount > 0)
+                                {
+                                    <span class="gp-badge gp-badge--warning">@row.LowCount low</span>
+                                }
+                                @if (row.OutCount == 0 && row.LowCount == 0)
+                                {
+                                    <span class="gp-muted">None</span>
+                                }
+                            </td>
+                            @if (Model.ShowValue)
+                            {
+                                <td class="gp-num">@Money.Format(row.Value)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

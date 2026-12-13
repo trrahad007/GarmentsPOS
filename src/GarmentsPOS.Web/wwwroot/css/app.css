@@ -462,12 +462,14 @@
     white-space: nowrap;
 }
 
-.gp-table tbody td {
+.gp-table tbody td,
+.gp-table tbody th {
     padding: var(--gp-space-3) var(--gp-space-5);
     vertical-align: middle;
 }
 
-.gp-table tbody tr:last-child td {
+.gp-table tbody tr:last-child td,
+.gp-table tbody tr:last-child th {
     border-bottom: 0;
 }
 
@@ -999,4 +1001,99 @@ input.gp-num {
 .gp-panel__alert ul {
     margin: 0;
     padding-left: var(--gp-space-4);
+}
+
+/* ---- Stock views (INV-03) ---- */
+.gp-check--inline {
+    display: inline-flex;
+    gap: var(--gp-space-2);
+    font-size: var(--gp-text-sm);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.gp-filters__note {
+    margin-left: auto;
+    font-size: var(--gp-text-sm);
+}
+
+.gp-input--date {
+    width: auto;
+}
+
+.gp-matrix-table tbody th {
+    font-weight: 500;
+}
+
+.gp-matrix-table tbody th.gp-num {
+    font-weight: 600;
+}
+
+/* A quantity coloured by stock level: out (red), low (amber); in stock stays plain. */
+.gp-qty {
+    font-variant-numeric: tabular-nums;
+}
+
+.gp-qty--out,
+.gp-qty--low {
+    font-weight: 600;
+}
+
+td.gp-qty--out,
+span.gp-qty--out {
+    color: var(--gp-danger);
+    background: var(--gp-danger-bg);
+}
+
+td.gp-qty--low,
+span.gp-qty--low {
+    color: var(--gp-warning);
+    background: var(--gp-warning-bg);
+}
+
+td.gp-qty--inactive {
+    opacity: 0.55;
+}
+
+.gp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gp-space-2) var(--gp-space-3);
+    font-size: var(--gp-text-sm);
+    margin: 0;
+}
+
+.gp-legend .gp-qty {
+    display: inline-block;
+    min-width: 2rem;
+    padding: 0 var(--gp-space-2);
+    border-radius: var(--gp-radius-sm);
+    text-align: center;
+}
+
+.gp-change--in {
+    color: var(--gp-success);
+    font-weight: 600;
+}
+
+.gp-change--out {
+    color: var(--gp-danger);
+    font-weight: 600;
+}
+
+.gp-filters__field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gp-space-2);
+    white-space: nowrap;
+}
+
+.gp-filters__field .gp-label {
+    margin: 0;
+}
+
+.gp-table tbody td.gp-cell-wrap {
+    white-space: normal;
+    min-width: 12rem;
 }

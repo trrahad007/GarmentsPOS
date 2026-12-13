@@ -85,6 +85,8 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `StockTransaction` is `IAppendOnly`: never update or delete it; correct mistakes with a reversing movement. `StockWriterTests` fails if any other file writes `StockBalances`/`StockTransactions`.
 - Warehouses `MAIN` (default, sellable) and `BACK` come from `ReferenceDataSeeder`.
 - Opening stock: `OpeningStockService` (permission `inventory.opening`, Admin/Manager). Allowed until the first `Sale` movement, once per variant and warehouse; unit costs update `ProductVariant.AverageCost` (weighted across warehouses). Demo catalog + stock: `DemoCatalogSeeder` (Development only, idempotent by style code).
+- Stock reads: `StockQueryService` (by product, product grid, movements, low stock, dashboard summary). "Low" = on hand ≤ reorder level; only active variants of active products count. Total money in memory (SQLite can't `SUM` decimals). User names for ledger rows come from `IUserNames` (Infrastructure).
+- Several menu items may share a controller (Stock / Low stock / Stock movements): the sidebar marks the exact action, else the controller's first item.
 - Table cells with actions stay real cells: `.gp-row-actions` lines children up inline (never `display: flex` on a `<td>`). Don't use `asp-validation-summary="All"`: its hidden `<li style>` breaks the CSP; render errors in a list by hand.
 
 ## Naming
