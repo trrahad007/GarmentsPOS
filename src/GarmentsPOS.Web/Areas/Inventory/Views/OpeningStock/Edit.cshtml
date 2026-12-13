@@ -1,0 +1,122 @@
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model OpeningStockFormViewModel
+@{
+    var sheet = Model.Sheet!;
+    ViewData["Title"] = sheet.ProductName;
+    ViewData["Subtitle"] = $"Opening stock · {sheet.StyleCode}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Opening stock", Url.Action("Index")), new(sheet.ProductName) };
+    var open = sheet.IsOpen;
+    var enterable = sheet.Rows.Count(r => open && !r.HasHistoryHere && r.IsActive);
+}
+
+@if (!open)
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        Opening stock is closed because sales have started. Correct quantities with a stock adjustment instead.
+    </div>
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Edit" asp-route-productId="@sheet.ProductId">
+        <label class="gp-label" for="warehouse">Warehouse</label>
+        <select class="gp-input" id="warehouse" name="warehouseId">
+            @foreach (var w in sheet.Warehouses)
+            {
+                <option value="@w.Id" selected="@(w.Id == sheet.Warehouse.Id)">@w.Name</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+    </form>
+
+    <form method="post" asp-action="Edit" asp-route-productId="@sheet.ProductId" novalidate>
+        <input type="hidden" asp-for="WarehouseId" />
+        @if (!ViewData.ModelState.IsValid)
+        {
+            @* Rendered by hand: the built-in summary adds an inline style, which the CSP blocks. *@
+            <div class="gp-alert gp-alert--danger gp-panel__alert" role="alert">
+                <ul>
+                    @foreach (var message in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct())
+                    {
+                        <li>@message</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">Size</th>
+                        <th scope="col" class="gp-num">In @sheet.Warehouse.Name</th>
+                        <th scope="col">Opening quantity</th>
+                        <th scope="col">Unit cost (৳)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ var i = 0; }
+                    @foreach (var row in sheet.Rows)
+                    {
+                        var line = Model.LineFor(row.VariantId);
+                        <tr>
+                            <td><code>@row.Sku</code></td>
+                            <td>
+                                <span class="gp-swatch">
+                                    @if (row.ColorHex is not null)
+                                    {
+                                        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="@row.ColorHex" stroke="#CBD5E1" /></svg>
+                                    }
+                                    @row.ColorName
+                                </span>
+                            </td>
+                            <td>@row.SizeName</td>
+                            <td class="gp-num">@row.OnHandHere</td>
+                            @if (open && !row.HasHistoryHere && row.IsActive)
+                            {
+                                <td>
+                                    <input type="hidden" name="Lines[@i].VariantId" value="@row.VariantId" />
+                                    <input class="gp-input gp-input--cell" type="number" name="Lines[@i].Quantity" min="0" max="100000" step="1"
+                                           value="@line?.Quantity" inputmode="numeric" aria-label="Opening quantity for @row.Sku" />
+                                </td>
+                                <td>
+                                    <input class="gp-input gp-input--cell" type="number" name="Lines[@i].UnitCost" min="0" step="0.01"
+                                           value="@(line?.UnitCost?.ToString(System.Globalization.CultureInfo.InvariantCulture))" inputmode="decimal"
+                                           placeholder="@(row.AverageCost > 0 ? Money.Input(row.AverageCost) : "Optional")" aria-label="Unit cost for @row.Sku" />
+                                </td>
+                                i++;
+                            }
+                            else
+                            {
+                                <td colspan="2" class="gp-muted">@(!row.IsActive ? "Inactive item" : row.HasHistoryHere ? "Already entered" : "Closed")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (enterable == 0 && open)
+        {
+            <p class="gp-panel__body gp-panel__body--bordered gp-muted">
+                Every item already has stock in @sheet.Warehouse.Name. Choose another warehouse, or correct quantities with a stock adjustment.
+            </p>
+        }
+
+        @if (enterable > 0)
+        {
+            <div class="gp-panel__body gp-panel__body--bordered gp-form">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="Notes">Note (optional)</label>
+                    <input class="gp-input" asp-for="Notes" placeholder="e.g. Stock count on 1 January" />
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--primary">Post opening stock</button>
+                    <span class="gp-hint">Leave a quantity empty to skip that item, or a cost empty to keep its current average cost. Posted quantities can't be edited here later; corrections are stock adjustments.</span>
+                </div>
+            </div>
+        }
+    </form>
+</section>

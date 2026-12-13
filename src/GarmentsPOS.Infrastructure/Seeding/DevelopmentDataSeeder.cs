@@ -10,9 +10,9 @@ namespace GarmentsPOS.Infrastructure.Seeding;
 /// <summary>
 /// Demo staff, suppliers and one login per role for local development (docs/DATABASE_DESIGN.md §7).
 /// Idempotent: every record is looked up by its natural key (code or user name) before it is created.
-/// Business data (catalog, stock, sales) is added to this seeder as those modules are built.
+/// Business data is added as modules are built: demo catalog and opening stock (<see cref="DemoCatalogSeeder"/>).
 /// </summary>
-public sealed class DevelopmentDataSeeder(AppDbContext db, UserManager<ApplicationUser> users)
+public sealed class DevelopmentDataSeeder(AppDbContext db, UserManager<ApplicationUser> users, DemoCatalogSeeder catalog)
 {
     public static readonly IReadOnlyList<DemoAccount> Accounts =
     [
@@ -76,6 +76,8 @@ public sealed class DevelopmentDataSeeder(AppDbContext db, UserManager<Applicati
         {
             await EnsureAccountAsync(account, password, cancellationToken).ConfigureAwait(false);
         }
+
+        await catalog.SeedAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task EnsureAccountAsync(DemoAccount account, string password, CancellationToken cancellationToken)

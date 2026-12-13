@@ -134,7 +134,7 @@ Two cases share one document:
 | **Stock transfer** *(stretch)* | Inventory Officer | One transaction: `TransferOut` from source + `TransferIn` to destination; both must succeed |
 | **Rejection disposition** | Inventory Officer | Pending → ReturnToSupplier (via purchase return), Scrapped (write-off, recorded for reports), RepairedAndRestocked (`StockService.Increase(RejectionRestock)`, requires Manager) |
 | **Reorder alerts** | System | When a decrease drops on-hand (all sellable warehouses) to ≤ `ReorderLevel`, notify Inventory Officers and Managers once per crossing |
-| **Opening balance** | Admin/Manager, setup only | Posted as `OpeningBalance` transactions; disabled once any sale exists unless re-enabled in settings |
+| **Opening balance** | Admin/Manager, setup only (`inventory.opening`) | Posted as `OpeningBalance` transactions per product and warehouse, all lines in one transaction; once per variant and warehouse; unit cost feeds the weighted average cost; disabled once any sale exists (a settings switch to re-enable comes with SYS-03) |
 
 ## 6. Expenses
 

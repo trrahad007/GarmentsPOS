@@ -760,11 +760,19 @@
     gap: var(--gp-space-3);
 }
 
+/* Stays a real table cell (display: flex on a <td> breaks row borders); children line up inline. */
 .gp-row-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--gp-space-2);
+    text-align: right;
     white-space: nowrap;
+}
+
+.gp-row-actions > * {
+    display: inline-flex;
+    vertical-align: middle;
+}
+
+.gp-row-actions > * + * {
+    margin-left: var(--gp-space-2);
 }
 
 .gp-row-actions form {
@@ -974,4 +982,21 @@ input.gp-num {
 
 .gp-matrix__actions {
     align-items: center;
+}
+
+/* ---- Opening stock (INV-02) ---- */
+.gp-input--cell {
+    width: 9rem;
+    min-height: 36px;
+    padding-top: var(--gp-space-1);
+    padding-bottom: var(--gp-space-1);
+}
+
+.gp-panel__alert {
+    margin: var(--gp-space-4) var(--gp-space-5) 0;
+}
+
+.gp-panel__alert ul {
+    margin: 0;
+    padding-left: var(--gp-space-4);
 }

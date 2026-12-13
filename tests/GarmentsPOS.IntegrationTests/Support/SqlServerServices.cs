@@ -46,10 +46,12 @@ internal static class SqlServerServices
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddScoped<RoleSeeder>();
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<DemoCatalogSeeder>();
         services.AddScoped<DevelopmentDataSeeder>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.OpeningStockService>();
         return services.BuildServiceProvider();
     }
 }

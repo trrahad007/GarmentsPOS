@@ -78,6 +78,7 @@ public static class Permissions
         public const string RejectionsManage = "inventory.rejections.manage";
         public const string RejectionsRestock = "inventory.rejections.restock";
         public const string ValuationView = "inventory.valuation.view";
+        public const string OpeningBalance = "inventory.opening";
     }
 
     public static class Sales

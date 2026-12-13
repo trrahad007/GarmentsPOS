@@ -18,6 +18,7 @@ public static class NavigationMenu
 {
     public const string Overview = "Overview";
     public const string CatalogSection = "Catalog";
+    public const string InventorySection = "Inventory";
 
     public static IReadOnlyList<NavItem> Items { get; } =
     [
@@ -28,6 +29,7 @@ public static class NavigationMenu
         new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
         new("Products", "package", "Catalog", "Products", "Index", Permissions.Catalog.View, CatalogSection),
         new("Catalog setup", "settings", "Catalog", "Setup", "Index", Permissions.Catalog.Manage, CatalogSection),
+        new("Opening stock", "boxes", "Inventory", "OpeningStock", "Index", Permissions.Inventory.OpeningBalance, InventorySection),
     ];
 
     /// <summary>The links a user may see, grouped by section in menu order, with clashing titles made distinct.</summary>
