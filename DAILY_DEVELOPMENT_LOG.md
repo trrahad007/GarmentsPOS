@@ -50,3 +50,11 @@
   - **Build:** 0 warnings. **Tests:** local 404 passed / 6 skipped; **CI 410/410 passed** including SQL Server.
   - **Limitations:** product/variant removal doesn't yet check stock or sales (added with INV-01/POS).
   - **Next task:** INV-01 stock ledger (`StockService`, `StockBalances`, `StockTransactions`), or CAT-05 demo catalog.
+
+## 2026-12-13 (Asia/Dhaka)
+- **12:22:** Owner approved; merged PR #12 (`7fa2941`).
+- **12:30:** Completed **INV-01** stock ledger: warehouses (MAIN/BACK seeded), `StockBalances`, append-only `StockTransactions`, `StockService` (atomic conditional decrease, race-safe increase, transaction required, reconciliation), architecture test guarding stock writes, removal blocked for products/variants with stock history.
+  - **Branch:** `claude/stock-ledger` · commit `8f3b3f5` · PR [#13](https://github.com/trrahad007/GarmentsPOS/pull/13)
+  - **Build:** 0 warnings. **Tests:** local 424 passed / 8 skipped (SQL Server); **CI 432/432 passed**, including 20 parallel sales against 5 units on SQL Server (exactly 5 sold).
+  - **Limitations:** no stock screens yet.
+  - **Next task:** INV-02 opening balances + demo stock, then INV-03 stock views.
