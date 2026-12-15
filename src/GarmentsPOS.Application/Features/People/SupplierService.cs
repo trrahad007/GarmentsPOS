@@ -199,7 +199,14 @@ public sealed class SupplierService(IApplicationDbContext db, IPortalAccounts po
                 $"{supplier.SupplierName} has {logins} portal login{(logins == 1 ? "" : "s")}, so it can't be removed. Deactivate it instead: that also locks out its logins.");
         }
 
-        // Purchase orders, receipts and payments are checked here once purchasing exists (PUR-01).
+        var orders = await db.PurchaseOrders.CountAsync(p => p.SupplierId == id, cancellationToken).ConfigureAwait(false);
+        if (orders > 0)
+        {
+            return Result.Fail("supplier.has_orders",
+                $"{supplier.SupplierName} has {orders} purchase order{(orders == 1 ? "" : "s")}, so it can't be removed. Deactivate it instead; its history stays.");
+        }
+
+        // Receipts and payments always belong to a purchase order, so the check above covers them.
         db.Suppliers.Remove(supplier);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();

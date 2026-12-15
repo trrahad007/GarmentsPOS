@@ -1,0 +1,107 @@
+using GarmentsPOS.Domain.Catalog;
+using GarmentsPOS.Domain.Common;
+using GarmentsPOS.Domain.Inventory;
+using GarmentsPOS.Domain.People;
+
+namespace GarmentsPOS.Domain.Purchasing;
+
+/// <summary>Lifecycle of a purchase order (docs/BUSINESS_WORKFLOWS.md §1).</summary>
+public enum PurchaseOrderStatus
+{
+    Draft,
+    PendingApproval,
+    Approved,
+    Rejected,
+    SupplierConfirmed,
+    SupplierRejected,
+    PartiallyReceived,
+    Received,
+    Closed,
+    Cancelled,
+}
+
+public static class PurchaseOrderStatuses
+{
+    /// <summary>Statuses in which the order can still be edited by its creator (a rejected order goes back to draft on edit).</summary>
+    public static bool IsEditable(PurchaseOrderStatus status) => status is PurchaseOrderStatus.Draft or PurchaseOrderStatus.Rejected;
+}
+
+/// <summary>
+/// An order to a supplier. It never changes stock (rule R3): only posted goods receipts do. A financial record: it is
+/// never deleted, only cancelled or closed.
+/// </summary>
+public sealed class PurchaseOrder : AuditableEntity, IFinancialRecord, IConcurrencyVersioned
+{
+    public const int NotesLength = 1000;
+    public const int ReasonLength = 500;
+
+    public required string PoNumber { get; set; }
+
+    public int SupplierId { get; set; }
+
+    public Supplier? Supplier { get; set; }
+
+    /// <summary>Warehouse the goods are delivered to.</summary>
+    public int WarehouseId { get; set; }
+
+    public Warehouse? Warehouse { get; set; }
+
+    /// <summary>Business date (Asia/Dhaka) the order was raised.</summary>
+    public DateOnly OrderDate { get; set; }
+
+    public DateOnly? ExpectedDeliveryDate { get; set; }
+
+    public PurchaseOrderStatus Status { get; set; } = PurchaseOrderStatus.Draft;
+
+    /// <summary>Sum of line totals, recomputed on the server on every save.</summary>
+    public decimal Subtotal { get; set; }
+
+    /// <summary>Amount of the order (equals <see cref="Subtotal"/> until charges or taxes are added).</summary>
+    public decimal TotalAmount { get; set; }
+
+    public string? Notes { get; set; }
+
+    public DateTime? SubmittedAt { get; set; }
+
+    public string? SubmittedById { get; set; }
+
+    public string? ApprovedById { get; set; }
+
+    public DateTime? ApprovedAt { get; set; }
+
+    public string? ApprovalNote { get; set; }
+
+    public DateTime? SupplierRespondedAt { get; set; }
+
+    public string? SupplierRejectionReason { get; set; }
+
+    public Guid Version { get; set; }
+
+    public List<PurchaseOrderLine> Lines { get; } = [];
+}
+
+/// <summary>One variant on a purchase order. Received/accepted quantities are maintained by goods receiving.</summary>
+public sealed class PurchaseOrderLine : Entity
+{
+    public int PurchaseOrderId { get; set; }
+
+    public PurchaseOrder? PurchaseOrder { get; set; }
+
+    public int VariantId { get; set; }
+
+    public ProductVariant? Variant { get; set; }
+
+    public int QuantityOrdered { get; set; }
+
+    /// <summary>Agreed cost per unit (4 decimals, like average cost).</summary>
+    public decimal UnitCost { get; set; }
+
+    /// <summary>Accepted + rejected so far; never more than ordered.</summary>
+    public int QuantityReceived { get; set; }
+
+    public int QuantityAccepted { get; set; }
+
+    /// <summary>Quantity × unit cost, rounded to the paisa.</summary>
+    public static decimal LineTotal(int quantity, decimal unitCost) =>
+        decimal.Round(quantity * unitCost, 2, MidpointRounding.AwayFromZero);
+}

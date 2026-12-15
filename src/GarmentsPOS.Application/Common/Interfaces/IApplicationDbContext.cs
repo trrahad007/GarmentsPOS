@@ -1,6 +1,7 @@
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.Inventory;
+using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.People;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -41,6 +42,10 @@ public interface IApplicationDbContext
     DbSet<StockBalance> StockBalances { get; }
 
     DbSet<StockTransaction> StockTransactions { get; }
+
+    DbSet<PurchaseOrder> PurchaseOrders { get; }
+
+    DbSet<PurchaseOrderLine> PurchaseOrderLines { get; }
 
     DbSet<Employee> Employees { get; }
 

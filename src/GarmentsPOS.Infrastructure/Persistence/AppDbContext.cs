@@ -4,6 +4,7 @@ using GarmentsPOS.Domain.Common;
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.Inventory;
+using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.People;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence.Conventions;
@@ -59,6 +60,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<StockBalance> StockBalances => Set<StockBalance>();
 
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
+
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
 
     public DbSet<Employee> Employees => Set<Employee>();
 

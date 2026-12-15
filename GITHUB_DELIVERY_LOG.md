@@ -18,4 +18,5 @@
 | 2026-12-13 | INV-01 | `claude/stock-ledger` | `8f3b3f5` | [#13](https://github.com/trrahad007/GarmentsPOS/pull/13) | Pass (0 warnings) | CI 432/432 passed (incl. SQL Server race tests) | Merged 2026-12-13 (`bab5f45`) |
 | 2026-12-13 | INV-02, CAT-05 | `claude/opening-stock` | `f81359f` | [#14](https://github.com/trrahad007/GarmentsPOS/pull/14) | Pass (0 warnings) | CI 459/459 passed (incl. SQL Server) | Merged 2026-12-13 (`96c935c`) |
 | 2026-12-13 | INV-03 | `claude/stock-views` | `963fc86` | [#15](https://github.com/trrahad007/GarmentsPOS/pull/15) | Pass (0 warnings) | CI 486/486 passed (incl. SQL Server) | Merged 2026-12-13 (`ec234f1`) |
-| 2026-12-13 | PPL-01 | `claude/suppliers` | `146a215` | [#16](https://github.com/trrahad007/GarmentsPOS/pull/16) | Pass (0 warnings) | CI 531/531 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-13 | PPL-01 | `claude/suppliers` | `146a215` | [#16](https://github.com/trrahad007/GarmentsPOS/pull/16) | Pass (0 warnings) | CI 531/531 passed (incl. SQL Server) | Merged 2026-12-15 (`e119897`) |
+| 2026-12-15 | PUR-01 | `claude/purchase-orders` | `0edc0e6` | [#17](https://github.com/trrahad007/GarmentsPOS/pull/17) | Pass (0 warnings) | CI 571/571 passed (incl. SQL Server) | Awaiting review |

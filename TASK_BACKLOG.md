@@ -39,7 +39,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | Done (PR #12) |
 | CAT-04 | Product images upload | M | CAT-02 | Todo |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
-| PPL-01 | Supplier management | M | UI-04 | InReview (PR #16) |
+| PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Todo |
 | PPL-03 | Employee management | M | UI-04 | Todo |
 | PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Todo |
@@ -53,7 +53,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-04 | Rejections register and dispositions | M | PUR-04 | Todo |
 | INV-05 | Stock adjustments with approval | M | INV-01 | Todo |
 | INV-06 | Stock transfers | S | INV-01 | Todo |
-| PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Todo |
+| PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | InReview (PR #17) |
 | PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Todo |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
 | PUR-04 | Goods receipt with inspection (accepted/rejected/reasons/evidence), posting, average cost | M | PUR-02, INV-01 | Todo |

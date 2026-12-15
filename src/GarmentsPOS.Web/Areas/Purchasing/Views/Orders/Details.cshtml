@@ -1,0 +1,130 @@
+@using GarmentsPOS.Domain.Purchasing
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model PurchaseOrderDetailsViewModel
+@{
+    var o = Model.Order;
+    var (statusText, statusBadge) = PurchaseOrderLabels.Status(o.Status);
+    ViewData["Title"] = o.PoNumber;
+    ViewData["Subtitle"] = $"{o.SupplierName} · {statusText}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Purchase orders", Url.Action("Index")), new(o.PoNumber) };
+}
+
+@section PageActions {
+    @if (Model.IsEditable)
+    {
+        <a class="gp-button gp-button--secondary" asp-action="Edit" asp-route-id="@o.Id">Edit</a>
+    }
+    @if (Model.CanSubmit)
+    {
+        <form method="post" asp-action="Submit" asp-route-id="@o.Id"
+              data-gp-confirm="Submit @o.PoNumber for approval? It can't be edited while a manager reviews it."
+              data-gp-confirm-action="Submit for approval">
+            <input type="hidden" name="version" value="@o.Version" />
+            <button type="submit" class="gp-button gp-button--primary">Submit for approval</button>
+        </form>
+    }
+}
+
+@if (o.Status == PurchaseOrderStatus.Draft)
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        This is a draft. It isn't sent to anyone until you submit it for approval@(o.Lines.Count == 0 ? ", and it needs at least one item first" : "").
+    </div>
+}
+else if (o.Status == PurchaseOrderStatus.PendingApproval)
+{
+    <div class="gp-alert gp-alert--info" role="status">Waiting for a manager to approve this order. The supplier sees it only after approval.</div>
+}
+else if (o.Status == PurchaseOrderStatus.Rejected && o.ApprovalNote is not null)
+{
+    <div class="gp-alert gp-alert--danger" role="status">Rejected: @o.ApprovalNote. Edit the order to change it, then submit it again.</div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Total</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(o.TotalAmount)</div>
+            <div class="gp-figure__note">@o.Lines.Count item@(o.Lines.Count == 1 ? "" : "s"), @o.Units.ToString("N0") units</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Supplier</div>
+            <div class="gp-figure__value gp-figure__value--text">@o.SupplierName</div>
+            <div class="gp-figure__note"><code>@o.SupplierCode</code>@(o.SupplierPhone is null ? "" : $" · {o.SupplierPhone}")@(o.SupplierActive ? "" : " · inactive")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Deliver to</div>
+            <div class="gp-figure__value gp-figure__value--text">@o.WarehouseName</div>
+            <div class="gp-figure__note">Expected @(o.ExpectedDeliveryDate?.ToString("d MMM yyyy") ?? "date not set")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text"><span class="gp-badge @statusBadge">@statusText</span></div>
+            <div class="gp-figure__note">Ordered @o.OrderDate.ToString("d MMM yyyy")</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="po-lines">
+    <div class="gp-panel__header"><h2 id="po-lines">Items</h2></div>
+    @if (o.Lines.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("package", "No items yet", Model.IsEditable ? "Edit the order to add products and quantities." : "This order has no items.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">Size</th>
+                        <th scope="col" class="gp-num">Ordered</th>
+                        <th scope="col" class="gp-num">Unit cost</th>
+                        <th scope="col" class="gp-num">Line total</th>
+                        <th scope="col" class="gp-num">Received</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in o.Lines)
+                    {
+                        <tr>
+                            <td>
+                                <code>@line.Sku</code>
+                                <div class="gp-muted gp-cell-note">@line.ProductName</div>
+                            </td>
+                            <td>@line.ColorName</td>
+                            <td>@line.SizeName</td>
+                            <td class="gp-num">@line.QuantityOrdered.ToString("N0")</td>
+                            <td class="gp-num">@PurchaseOrderLabels.Cost(line.UnitCost)</td>
+                            <td class="gp-num">@Money.Format(line.LineTotal)</td>
+                            <td class="gp-num">@line.QuantityReceived.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3">Total</th>
+                        <td class="gp-num"><strong>@o.Units.ToString("N0")</strong></td>
+                        <td></td>
+                        <td class="gp-num"><strong>@Money.Format(o.TotalAmount)</strong></td>
+                        <td class="gp-num">@o.Lines.Sum(l => l.QuantityReceived).ToString("N0")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="gp-panel">
+    <div class="gp-panel__header"><h2>Details</h2></div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>Created</dt><dd>@o.CreatedAtLocal.ToString("d MMM yyyy, h:mm tt")@(o.CreatedBy is null ? "" : $" by {o.CreatedBy}")</dd>
+            <dt>Submitted</dt><dd>@(o.SubmittedAtLocal is { } at ? at.ToString("d MMM yyyy, h:mm tt") + (o.SubmittedBy is null ? "" : $" by {o.SubmittedBy}") : "Not yet")</dd>
+            <dt>Notes</dt><dd class="gp-pre-line">@(o.Notes ?? "—")</dd>
+        </dl>
+    </div>
+</section>

@@ -512,6 +512,11 @@
     background: var(--gp-danger-bg);
 }
 
+.gp-badge--info {
+    color: var(--gp-blue);
+    background: color-mix(in srgb, var(--gp-blue) 10%, var(--gp-surface));
+}
+
 /* Empty states */
 .gp-empty {
     display: grid;
@@ -1100,4 +1105,37 @@ td.gp-qty--inactive {
 
 .gp-pre-line {
     white-space: pre-line;
+}
+
+/* ---- Purchase orders (PUR-01) ---- */
+.gp-alert--info {
+    background: color-mix(in srgb, var(--gp-blue) 8%, var(--gp-surface));
+    border-left-color: var(--gp-blue);
+    margin-bottom: var(--gp-space-5);
+}
+
+.gp-alert__list {
+    margin: 0;
+    padding-left: var(--gp-space-4);
+}
+
+.gp-form--wide {
+    max-width: none;
+}
+
+.gp-table tfoot th,
+.gp-table tfoot td {
+    padding: var(--gp-space-3) var(--gp-space-5);
+    border-top: 1px solid var(--gp-border);
+    border-bottom: 0;
+}
+
+.gp-po-actions {
+    align-items: center;
+    margin-bottom: var(--gp-space-8);
+}
+
+.gp-figure__note code {
+    color: inherit;
+    font-size: inherit;
 }

@@ -73,3 +73,10 @@
   - **Branch:** `claude/suppliers` · commit `146a215` · PR [#16](https://github.com/trrahad007/GarmentsPOS/pull/16)
   - **Build:** 0 warnings. **Tests:** local 522 passed / 9 skipped; **CI 531/531 passed**.
   - **Next task:** PUR-01 purchase orders (create/edit/submit).
+
+## 2026-12-15 (Asia/Dhaka)
+- **11:14:** Owner approved; merged PR #16 (`e119897`). Checked: no other changes on develop during the pause.
+- **11:30:** Completed **PUR-01** purchase orders: drafts with PO numbers, edit (add a product's sizes/colours at once), submit for approval with re-validation, server-computed totals, version token, never deleted, no stock effect; Manager dashboard lists orders awaiting approval; suppliers/variants on orders can't be removed.
+  - **Branch:** `claude/purchase-orders` · commit `0edc0e6` · PR [#17](https://github.com/trrahad007/GarmentsPOS/pull/17)
+  - **Build:** 0 warnings. **Tests:** local 561 passed / 10 skipped; **CI 571/571 passed**.
+  - **Next task:** PUR-02 approve/reject, cancel, short-close.

@@ -94,6 +94,12 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - A login's usability is `AccountStatus.IsActiveAsync` (user active, and for portal logins the supplier active and not removed); `ApplicationSignInManager` and `AccountService` both use it. Identity data reaches Application through small interfaces (`IUserNames`, `IPortalAccounts`).
 - Login → Employee/Supplier relationships are `ClientNoAction` (with `Restrict`, EF cleared `SupplierId` on loaded logins when a supplier was soft-deleted).
 
+## Purchasing (PUR-01)
+- Area `Purchasing` (Admin, Manager, InventoryOfficer). `PurchaseOrderService`: drafts get `PO-yyyy-######` inside the save transaction; edits replace draft lines wholesale; `Draft`/`Rejected` are editable (editing a rejected order returns it to draft); `SubmitAsync` re-validates (supplier and variants still active). Totals come only from `PurchaseOrderLine.LineTotal`.
+- Purchase orders are `IFinancialRecord` (never deleted) and `IConcurrencyVersioned`; they never touch stock (no `StockService` dependency, tested).
+- Line lists posted by script use `Lines.Index` + `Lines[key].X` (non-sequential keys bind); lines with quantity 0 are dropped.
+- New icons: add the name in `tools/build-icon-sprite.py`, `npm pack lucide-static`, rebuild; check the sprite diff only adds the new symbol.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

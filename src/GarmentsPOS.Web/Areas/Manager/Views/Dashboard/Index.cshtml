@@ -23,9 +23,37 @@
         <div class="gp-panel__header"><h2>Sales</h2></div>
         <partial name="_EmptyState" model='new EmptyState("receipt", "No sales recorded yet", "Today’s and this month’s sales, gross profit and top-selling products appear here once the point of sale records sales.")' />
     </section>
-    <section class="gp-panel">
-        <div class="gp-panel__header"><h2>Purchasing</h2></div>
-        <partial name="_EmptyState" model='new EmptyState("truck", "No purchase orders yet", "Pending purchase orders and approvals appear here once purchasing is set up.")' />
+    @{ var awaiting = (GarmentsPOS.Application.Common.Paging.PagedResult<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderRow>)ViewData["AwaitingApproval"]!; }
+    <section class="gp-panel" aria-labelledby="dash-po">
+        <div class="gp-panel__header">
+            <h2 id="dash-po">Purchase orders awaiting approval</h2>
+            @if (awaiting.TotalCount > 0)
+            {
+                <a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Index" asp-route-status="PendingApproval">All @awaiting.TotalCount</a>
+            }
+        </div>
+        @if (awaiting.TotalCount == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("file-text", "Nothing to approve", "Purchase orders submitted by your team appear here for approval.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">PO</th><th scope="col">Supplier</th><th scope="col" class="gp-num">Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var po in awaiting.Items)
+                        {
+                            <tr>
+                                <td><a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Details" asp-route-id="@po.Id"><code>@po.PoNumber</code></a></td>
+                                <td>@po.SupplierName</td>
+                                <td class="gp-num">@GarmentsPOS.Web.Formatting.Money.Format(po.TotalAmount)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </section>
 </div>
 
