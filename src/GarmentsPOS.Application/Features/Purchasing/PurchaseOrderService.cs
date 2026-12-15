@@ -305,7 +305,7 @@ public sealed class PurchaseOrderService(
 
         await notifications.QueueForRoleAsync(Roles.Manager, new NotificationMessage(
             $"{order.PoNumber} needs approval",
-            $"{await SupplierNameAsync(order.SupplierId, cancellationToken).ConfigureAwait(false)} · {order.TotalAmount:N2} BDT · {order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}",
+            $"{await SupplierNameAsync(order.SupplierId, cancellationToken).ConfigureAwait(false)} · ৳{order.TotalAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)} · {order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}",
             Link(order.Id)), cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();
@@ -346,7 +346,7 @@ public sealed class PurchaseOrderService(
         notifications.QueueForUser(order.CreatedById, new NotificationMessage(
             $"{order.PoNumber} approved", $"Your purchase order to {supplier.SupplierName} was approved and is now visible to the supplier.", Link(order.Id), NotificationSeverity.Success));
         await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
-            $"New purchase order {order.PoNumber}", $"{order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}, {order.TotalAmount:N2} BDT. Please confirm or decline it."),
+            $"New purchase order {order.PoNumber}", $"{order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}, ৳{order.TotalAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}. Please confirm or decline it."),
             cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();

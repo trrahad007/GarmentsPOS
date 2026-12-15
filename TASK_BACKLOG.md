@@ -25,7 +25,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
 | UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | Done (PR #6, PR #9) |
-| UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | Done (PR #9; global search with CAT, notification bell with SYS-02) |
+| UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | Done (PR #9; global search with CAT, notification bell: PR #19) |
 | UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` done in PR #6; `_PosLayout` with POS-03) |
 | UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | InReview (PR #9 + search bar, pager, tabs, forms, confirm dialog in PR #11) |
 | UI-05 | Toast notification system (TempData + JS) | M | UI-01 | Done (PR #9) |
@@ -54,7 +54,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-05 | Stock adjustments with approval | M | INV-01 | Todo |
 | INV-06 | Stock transfers | S | INV-01 | Todo |
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
-| PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | InReview (PR #18; notifications stored, bell in SYS-02) |
+| PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Done (PR #18) |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
 | PUR-04 | Goods receipt with inspection (accepted/rejected/reasons/evidence), posting, average cost | M | PUR-02, INV-01 | Todo |
 | PUR-05 | Purchase order and receipt lists/details for Manager and Inventory Officer | M | PUR-04 | Todo |
@@ -101,7 +101,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Todo |
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
 | SYS-01 | Audit log viewer | M | FND-03 | Todo |
-| SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Todo |
+| SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | InReview (PR #19) |
 | SYS-03 | Settings page + health check (ledger reconciliation) | M | INV-01 | Todo |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |
 | AI-01 | AI assistant tool layer (read-only business queries, role-filtered) | S | RPT-04 | Todo |

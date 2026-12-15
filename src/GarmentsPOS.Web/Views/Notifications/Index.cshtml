@@ -1,0 +1,75 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.Notifications
+@using GarmentsPOS.Web.Navigation
+@model PagedResult<NotificationRow>
+@{
+    Layout = "_AppLayout";
+    var unreadOnly = (bool)ViewData["UnreadOnly"]!;
+    var unreadCount = (int)ViewData["UnreadCount"]!;
+    ViewData["Title"] = "Notifications";
+    ViewData["Subtitle"] = unreadCount == 0 ? "You're all caught up." : $"{unreadCount} unread.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Notifications") };
+}
+
+@section PageActions {
+    @if (unreadCount > 0)
+    {
+        <form method="post" asp-action="MarkAllRead">
+            <button type="submit" class="gp-button gp-button--secondary"><icon name="check-check" /> Mark all as read</button>
+        </form>
+    }
+}
+
+<nav class="gp-tabs" aria-label="Show">
+    <a class="gp-tabs__link @(unreadOnly ? null : "is-active")" asp-action="Index" aria-current="@(unreadOnly ? null : "page")">All</a>
+    <a class="gp-tabs__link @(unreadOnly ? "is-active" : null)" asp-action="Index" asp-route-unread="true" aria-current="@(unreadOnly ? "page" : null)">Unread (@unreadCount)</a>
+</nav>
+
+<section class="gp-panel">
+
+    @if (Model.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='unreadOnly
+            ? new EmptyState("check-check", "Nothing unread", "New approvals, orders and alerts for you appear here.")
+            : new EmptyState("bell", "No notifications yet", "You are told here when something needs your attention, such as a purchase order to approve.")' />
+    }
+    else
+    {
+        <ul class="gp-notification-list">
+            @foreach (var n in Model.Items)
+            {
+                <li class="gp-notification @(n.IsRead ? "" : "is-unread")">
+                    <span class="gp-bell__dot gp-bell__dot--@n.Severity.ToString().ToLowerInvariant()" aria-hidden="true"></span>
+                    <div class="gp-notification__body">
+                        <div class="gp-notification__title">
+                            @n.Title
+                            @if (!n.IsRead)
+                            {
+                                <span class="gp-badge gp-badge--info">New</span>
+                            }
+                        </div>
+                        <p class="gp-notification__message">@n.Message</p>
+                        <time class="gp-muted gp-cell-note" datetime="@n.CreatedAtLocal.ToString("s")">@n.CreatedAtLocal.ToString("d MMM yyyy, h:mm tt")</time>
+                    </div>
+                    <div class="gp-notification__actions">
+                        @if (n.Link is not null)
+                        {
+                            <form method="post" asp-action="Open" asp-route-id="@n.Id">
+                                <button type="submit" class="gp-button gp-button--secondary gp-button--small">Open</button>
+                            </form>
+                        }
+                        @if (!n.IsRead)
+                        {
+                            <form method="post" asp-action="MarkRead" asp-route-id="@n.Id" asp-route-unread="@unreadOnly" asp-route-page="@Model.Page">
+                                <button type="submit" class="gp-button gp-button--ghost gp-button--small">Mark as read</button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.ToPageInfo()" />
+        </div>
+    }
+</section>

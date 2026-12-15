@@ -259,4 +259,25 @@
         rows.addEventListener("input", recalc);
         recalc();
     });
+
+    // ---- Notification bell: refresh the unread count every minute while the page is visible ----
+    document.querySelectorAll("[data-gp-bell]").forEach((bell) => {
+        const count = bell.querySelector("[data-gp-bell-count]");
+        const button = bell.querySelector("[data-gp-bell-button]");
+        const refresh = async () => {
+            if (document.hidden) { return; }
+            try {
+                const response = await fetch(bell.dataset.gpBellUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+                if (!response.ok || !(response.headers.get("content-type") || "").includes("json")) { return; }
+                const { unread } = await response.json();
+                count.textContent = unread > 99 ? "99+" : String(unread);
+                count.hidden = unread === 0;
+                button.setAttribute("aria-label", unread === 0 ? "Notifications" : `Notifications, ${unread} unread`);
+            } catch {
+                // Offline or signed out: keep the last count; the next page load shows the truth.
+            }
+        };
+        window.setInterval(refresh, 60000);
+        document.addEventListener("visibilitychange", refresh);
+    });
 })();

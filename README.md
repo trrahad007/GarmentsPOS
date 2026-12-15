@@ -138,11 +138,17 @@ Every stock change goes through one service that updates the quantity per varian
 
 Purchasing → Purchase orders (Admin, Manager, Inventory Officer). A new order is a draft: choose the supplier, the warehouse to deliver to and an expected date, then **Add product** puts all of a product's sizes and colours on the order (unit cost suggested from the average cost); enter quantities only for what you're buying — rows left at 0 are dropped. The server recalculates every total. **Submit for approval** locks the draft and puts it on the Manager dashboard. Orders never change stock (only received goods do) and are never deleted. Supplier confirmation and receiving follow in SUP-01/02 and PUR-04.
 
-Managers **approve** a submitted order (optionally with a note) or **reject** it with a reason; a rejected order goes back to its creator to edit and resubmit. Admins and managers can **cancel** an open order on which nothing has been received (with a reason; the supplier is told if it had already seen the order) or **close short** a partly received one. Each decision is recorded with who and when, a version check stops two managers deciding the same order, and an optional setting (`Purchasing.BlockSelfApproval`) stops people approving their own orders. Every step queues in-app notifications (submitted → managers; approved/rejected → creator; approved/cancelled → the supplier's portal users); the notification bell arrives with SYS-02.
+Managers **approve** a submitted order (optionally with a note) or **reject** it with a reason; a rejected order goes back to its creator to edit and resubmit. Admins and managers can **cancel** an open order on which nothing has been received (with a reason; the supplier is told if it had already seen the order) or **close short** a partly received one. Each decision is recorded with who and when, a version check stops two managers deciding the same order, and an optional setting (`Purchasing.BlockSelfApproval`) stops people approving their own orders. Every step sends in-app notifications (submitted → managers; approved/rejected → creator; approved/cancelled → the supplier's portal users).
 
 | Purchase order | Approval |
 |---|---|
 | ![Purchase order](docs/screenshots/purchase-order.png) | ![Approval](docs/screenshots/purchase-order-approval.png) |
+
+## Notifications
+
+The bell in the top bar shows each user's unread count (refreshed every minute) and their latest messages; opening one marks it read and goes to the record it's about. **Notifications** lists them all with an Unread tab, "Mark as read" and "Mark all as read". Each person sees only their own messages, and only links inside the app are ever followed. Administrators are told once when an account gets locked by repeated wrong passwords.
+
+![Notification bell](docs/screenshots/notifications.png)
 
 ## Suppliers
 

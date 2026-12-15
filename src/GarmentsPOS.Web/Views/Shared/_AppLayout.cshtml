@@ -43,6 +43,7 @@
                     <partial name="_Breadcrumbs" model="breadcrumbs" />
                 </div>
                 <div class="gp-topbar__end">
+                    @await Component.InvokeAsync("NotificationBell")
                     @await Component.InvokeAsync("UserMenu")
                 </div>
             </header>
