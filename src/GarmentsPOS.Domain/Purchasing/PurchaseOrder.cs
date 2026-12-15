@@ -24,6 +24,16 @@ public static class PurchaseOrderStatuses
 {
     /// <summary>Statuses in which the order can still be edited by its creator (a rejected order goes back to draft on edit).</summary>
     public static bool IsEditable(PurchaseOrderStatus status) => status is PurchaseOrderStatus.Draft or PurchaseOrderStatus.Rejected;
+
+    /// <summary>Statuses from which an order can be cancelled, provided nothing has been received.</summary>
+    public static bool IsCancellable(PurchaseOrderStatus status) => status is PurchaseOrderStatus.Draft
+        or PurchaseOrderStatus.PendingApproval or PurchaseOrderStatus.Rejected or PurchaseOrderStatus.Approved
+        or PurchaseOrderStatus.SupplierConfirmed or PurchaseOrderStatus.SupplierRejected;
+
+    /// <summary>Statuses in which the supplier can see the order (from approval on, unless it never got there).</summary>
+    public static bool IsVisibleToSupplier(PurchaseOrderStatus status) => status is PurchaseOrderStatus.Approved
+        or PurchaseOrderStatus.SupplierConfirmed or PurchaseOrderStatus.SupplierRejected or PurchaseOrderStatus.PartiallyReceived
+        or PurchaseOrderStatus.Received or PurchaseOrderStatus.Closed;
 }
 
 /// <summary>
@@ -69,7 +79,24 @@ public sealed class PurchaseOrder : AuditableEntity, IFinancialRecord, IConcurre
 
     public DateTime? ApprovedAt { get; set; }
 
+    /// <summary>The approver's note, or the reason given when the order was rejected.</summary>
     public string? ApprovalNote { get; set; }
+
+    public string? RejectedById { get; set; }
+
+    public DateTime? RejectedAt { get; set; }
+
+    public string? CancelledById { get; set; }
+
+    public DateTime? CancelledAt { get; set; }
+
+    public string? CancellationReason { get; set; }
+
+    public string? ClosedById { get; set; }
+
+    public DateTime? ClosedAt { get; set; }
+
+    public string? CloseReason { get; set; }
 
     public DateTime? SupplierRespondedAt { get; set; }
 

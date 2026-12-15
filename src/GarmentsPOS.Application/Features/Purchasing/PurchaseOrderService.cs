@@ -2,7 +2,10 @@ using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Common.Numbering;
 using GarmentsPOS.Application.Common.Paging;
 using GarmentsPOS.Application.Common.Results;
+using GarmentsPOS.Application.Common.Settings;
 using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Application.Features.Notifications;
+using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Purchasing;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +13,10 @@ using Microsoft.EntityFrameworkCore;
 namespace GarmentsPOS.Application.Features.Purchasing;
 
 /// <summary>
-/// Purchase orders: draft, edit and submit for approval (PUR-01). Orders never touch stock (rule R3: this service
-/// has no dependency on StockService). Totals are always recomputed here from quantities and unit costs.
-/// Endpoint permissions (purchasing.po.view / purchasing.po.create) are enforced by the controller.
+/// Purchase orders: draft, edit and submit (PUR-01); approve, reject, cancel and short-close (PUR-02). Orders never
+/// touch stock (rule R3: this service has no dependency on StockService). Totals are always recomputed here.
+/// Endpoint permissions (purchasing.po.view / create / approve / cancel) are enforced by the controller; every
+/// decision is also guarded by status and the order's version, so two managers can't decide the same order twice.
 /// </summary>
 public sealed class PurchaseOrderService(
     IApplicationDbContext db,
@@ -20,7 +24,9 @@ public sealed class PurchaseOrderService(
     IBusinessCalendar calendar,
     IClock clock,
     ICurrentUser currentUser,
-    IUserNames userNames)
+    IUserNames userNames,
+    NotificationService notifications,
+    AppSettings settings)
 {
     public async Task<PagedResult<PurchaseOrderRow>> ListAsync(PurchaseOrderQuery query, CancellationToken cancellationToken = default)
     {
@@ -66,6 +72,8 @@ public sealed class PurchaseOrderService(
                 p.WarehouseId, WarehouseName = p.Warehouse!.Name, p.OrderDate, p.ExpectedDeliveryDate, p.Status,
                 p.Subtotal, p.TotalAmount, p.Notes, p.CreatedById, p.CreatedAt, p.SubmittedById, p.SubmittedAt,
                 p.ApprovalNote, p.SupplierRejectionReason, p.Version,
+                p.ApprovedById, p.ApprovedAt, p.RejectedById, p.RejectedAt, p.CancelledById, p.CancelledAt, p.CancellationReason,
+                p.ClosedById, p.ClosedAt, p.CloseReason,
             })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (order is null)
@@ -87,9 +95,31 @@ public sealed class PurchaseOrderService(
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-        var userIds = new[] { order.CreatedById, order.SubmittedById }.OfType<string>().ToList();
+        var userIds = new[] { order.CreatedById, order.SubmittedById, order.ApprovedById, order.RejectedById, order.CancelledById, order.ClosedById }
+            .OfType<string>().ToList();
         var names = await userNames.GetAsync(userIds, cancellationToken).ConfigureAwait(false);
         string? Name(string? userId) => userId is null ? null : names.GetValueOrDefault(userId);
+
+        var history = new List<OrderEvent>();
+        if (order.ApprovedAt is { } approvedAt)
+        {
+            history.Add(new OrderEvent("Approved", calendar.ToLocalTime(approvedAt), Name(order.ApprovedById), order.Status == PurchaseOrderStatus.Rejected ? null : order.ApprovalNote));
+        }
+
+        if (order.RejectedAt is { } rejectedAt)
+        {
+            history.Add(new OrderEvent("Rejected", calendar.ToLocalTime(rejectedAt), Name(order.RejectedById), order.ApprovalNote));
+        }
+
+        if (order.CancelledAt is { } cancelledAt)
+        {
+            history.Add(new OrderEvent("Cancelled", calendar.ToLocalTime(cancelledAt), Name(order.CancelledById), order.CancellationReason));
+        }
+
+        if (order.ClosedAt is { } closedAt)
+        {
+            history.Add(new OrderEvent("Closed short", calendar.ToLocalTime(closedAt), Name(order.ClosedById), order.CloseReason));
+        }
 
         return new PurchaseOrderDetails(
             order.Id, order.PoNumber, order.SupplierId, order.SupplierName, order.SupplierCode, order.SupplierPhone, order.SupplierActive,
@@ -98,8 +128,16 @@ public sealed class PurchaseOrderService(
             order.SubmittedAt is { } submitted ? calendar.ToLocalTime(submitted) : null,
             order.ApprovalNote, order.SupplierRejectionReason, order.Version,
             lines.Select(l => new OrderLineView(l.Id, l.VariantId, l.ProductId, l.ProductName, l.Sku, l.ColorName, l.SizeName,
-                l.QuantityOrdered, l.UnitCost, PurchaseOrderLine.LineTotal(l.QuantityOrdered, l.UnitCost), l.QuantityReceived, l.QuantityAccepted)).ToList());
+                l.QuantityOrdered, l.UnitCost, PurchaseOrderLine.LineTotal(l.QuantityOrdered, l.UnitCost), l.QuantityReceived, l.QuantityAccepted)).ToList())
+        {
+            History = history.OrderBy(h => h.AtLocal).ToList(),
+            RaisedByUserIds = new[] { order.CreatedById, order.SubmittedById }.OfType<string>().Distinct().ToList(),
+        };
     }
+
+    /// <summary>Whether the setting that stops people approving their own orders is on.</summary>
+    public Task<bool> IsSelfApprovalBlockedAsync(CancellationToken cancellationToken = default) =>
+        settings.GetBoolAsync(AppSettings.BlockPurchaseOrderSelfApproval, defaultValue: false, cancellationToken);
 
     /// <summary>Active suppliers and warehouses (plus the order's current ones, even if since deactivated) and active products.</summary>
     public async Task<PurchaseOrderFormOptions> FormOptionsAsync(int? currentSupplierId = null, int? currentWarehouseId = null, CancellationToken cancellationToken = default)
@@ -262,9 +300,190 @@ public sealed class PurchaseOrderService(
         order.Status = PurchaseOrderStatus.PendingApproval;
         order.SubmittedAt = clock.UtcNow;
         order.SubmittedById = currentUser.UserId;
+        // A resubmitted order starts a fresh review; the earlier decision stays in the audit log.
+        (order.RejectedById, order.RejectedAt, order.ApprovalNote) = (null, null, null);
+
+        await notifications.QueueForRoleAsync(Roles.Manager, new NotificationMessage(
+            $"{order.PoNumber} needs approval",
+            $"{await SupplierNameAsync(order.SupplierId, cancellationToken).ConfigureAwait(false)} · {order.TotalAmount:N2} BDT · {order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}",
+            Link(order.Id)), cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();
     }
+
+    /// <summary>PendingApproval → Approved. The supplier can see the order from now on.</summary>
+    public async Task<Result> ApproveAsync(int id, Guid version, string? note, CancellationToken cancellationToken = default)
+    {
+        var (order, error) = await LoadForDecisionAsync(id, version, PurchaseOrderStatus.PendingApproval, "approved", cancellationToken).ConfigureAwait(false);
+        if (error is not null)
+        {
+            return Result.Fail(error);
+        }
+
+        if (Clean(note) is { Length: > PurchaseOrder.ReasonLength })
+        {
+            return Result.Fail("po.note", $"Use {PurchaseOrder.ReasonLength} characters or fewer for the note.");
+        }
+
+        if (await IsSelfApprovalBlockedAsync(cancellationToken).ConfigureAwait(false)
+            && currentUser.UserId is { } me && (order!.CreatedById == me || order.SubmittedById == me))
+        {
+            return Result.Fail("po.self_approval", "You raised this order, so another manager has to approve it.");
+        }
+
+        var supplier = await db.Suppliers.Where(s => s.Id == order!.SupplierId).Select(s => new { s.SupplierName, s.IsActive })
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (supplier is not { IsActive: true })
+        {
+            return Result.Fail("po.supplier", "The supplier is no longer active, so the order can't be approved. Reject or cancel it instead.");
+        }
+
+        order!.Status = PurchaseOrderStatus.Approved;
+        order.ApprovedById = currentUser.UserId;
+        order.ApprovedAt = clock.UtcNow;
+        order.ApprovalNote = Clean(note);
+
+        notifications.QueueForUser(order.CreatedById, new NotificationMessage(
+            $"{order.PoNumber} approved", $"Your purchase order to {supplier.SupplierName} was approved and is now visible to the supplier.", Link(order.Id), NotificationSeverity.Success));
+        await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
+            $"New purchase order {order.PoNumber}", $"{order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}, {order.TotalAmount:N2} BDT. Please confirm or decline it."),
+            cancellationToken).ConfigureAwait(false);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return Result.Success();
+    }
+
+    /// <summary>PendingApproval → Rejected, with a reason for the creator, who can edit and resubmit it.</summary>
+    public async Task<Result> RejectAsync(int id, Guid version, string? reason, CancellationToken cancellationToken = default)
+    {
+        if (ReasonError(reason, "rejecting") is { } reasonError)
+        {
+            return Result.Fail(reasonError);
+        }
+
+        var (order, error) = await LoadForDecisionAsync(id, version, PurchaseOrderStatus.PendingApproval, "rejected", cancellationToken).ConfigureAwait(false);
+        if (error is not null)
+        {
+            return Result.Fail(error);
+        }
+
+        order!.Status = PurchaseOrderStatus.Rejected;
+        order.RejectedById = currentUser.UserId;
+        order.RejectedAt = clock.UtcNow;
+        order.ApprovalNote = Clean(reason);
+
+        notifications.QueueForUser(order.CreatedById, new NotificationMessage(
+            $"{order.PoNumber} rejected", $"Reason: {order.ApprovalNote}. Edit the order and submit it again.", Link(order.Id), NotificationSeverity.Warning));
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return Result.Success();
+    }
+
+    /// <summary>Cancels an open order on which nothing has been received. The supplier is told if it had seen the order.</summary>
+    public async Task<Result> CancelAsync(int id, Guid version, string? reason, CancellationToken cancellationToken = default)
+    {
+        if (ReasonError(reason, "cancelling") is { } reasonError)
+        {
+            return Result.Fail(reasonError);
+        }
+
+        var order = await db.PurchaseOrders.Include(p => p.Lines).SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false);
+        if (order is null)
+        {
+            return Result.Fail(NotFound);
+        }
+
+        if (order.Version != version)
+        {
+            return Result.Fail(ChangedElsewhere);
+        }
+
+        if (order.Lines.Any(l => l.QuantityReceived > 0))
+        {
+            return Result.Fail("po.has_receipts", $"Goods have already been received on {order.PoNumber}, so it can't be cancelled. Close it short instead.");
+        }
+
+        if (!PurchaseOrderStatuses.IsCancellable(order.Status))
+        {
+            return Result.Fail("po.not_cancellable", $"{order.PoNumber} is {Describe(order.Status)} and can't be cancelled.");
+        }
+
+        var supplierSawIt = PurchaseOrderStatuses.IsVisibleToSupplier(order.Status);
+        order.Status = PurchaseOrderStatus.Cancelled;
+        order.CancelledById = currentUser.UserId;
+        order.CancelledAt = clock.UtcNow;
+        order.CancellationReason = Clean(reason);
+
+        notifications.QueueForUser(order.CreatedById, new NotificationMessage(
+            $"{order.PoNumber} cancelled", $"Reason: {order.CancellationReason}", Link(order.Id), NotificationSeverity.Warning));
+        if (supplierSawIt)
+        {
+            await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
+                $"Purchase order {order.PoNumber} cancelled", $"Please don't send these goods. Reason: {order.CancellationReason}", Severity: NotificationSeverity.Warning),
+                cancellationToken).ConfigureAwait(false);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return Result.Success();
+    }
+
+    /// <summary>Closes a partly received order: the remaining quantities won't be delivered. Nothing about stock changes.</summary>
+    public async Task<Result> ShortCloseAsync(int id, Guid version, string? reason, CancellationToken cancellationToken = default)
+    {
+        if (ReasonError(reason, "closing") is { } reasonError)
+        {
+            return Result.Fail(reasonError);
+        }
+
+        var (order, error) = await LoadForDecisionAsync(id, version, PurchaseOrderStatus.PartiallyReceived, "closed short", cancellationToken).ConfigureAwait(false);
+        if (error is not null)
+        {
+            return Result.Fail(error);
+        }
+
+        order!.Status = PurchaseOrderStatus.Closed;
+        order.ClosedById = currentUser.UserId;
+        order.ClosedAt = clock.UtcNow;
+        order.CloseReason = Clean(reason);
+
+        notifications.QueueForUser(order.CreatedById, new NotificationMessage(
+            $"{order.PoNumber} closed short", $"The rest won't be delivered. Reason: {order.CloseReason}", Link(order.Id)));
+        await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
+            $"Purchase order {order.PoNumber} closed", $"The outstanding quantities are no longer needed. Reason: {order.CloseReason}"), cancellationToken).ConfigureAwait(false);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return Result.Success();
+    }
+
+    private async Task<(PurchaseOrder? Order, Error? Error)> LoadForDecisionAsync(
+        int id, Guid version, PurchaseOrderStatus required, string verb, CancellationToken cancellationToken)
+    {
+        var order = await db.PurchaseOrders.Include(p => p.Lines).SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false);
+        if (order is null)
+        {
+            return (null, NotFound);
+        }
+
+        if (order.Status != required)
+        {
+            return (null, new Error("po.wrong_status", $"{order.PoNumber} is {Describe(order.Status)}, so it can't be {verb}. Someone may have dealt with it already."));
+        }
+
+        return order.Version != version ? (null, ChangedElsewhere) : (order, null);
+    }
+
+    private static Error? ReasonError(string? reason, string action) =>
+        Clean(reason) switch
+        {
+            null => new Error("po.reason", $"Give a reason for {action} the order."),
+            { Length: > PurchaseOrder.ReasonLength } => new Error("po.reason", $"Use {PurchaseOrder.ReasonLength} characters or fewer for the reason."),
+            _ => null,
+        };
+
+    private async Task<string> SupplierNameAsync(int supplierId, CancellationToken cancellationToken) =>
+        await db.Suppliers.IgnoreQueryFilters().Where(s => s.Id == supplierId).Select(s => s.SupplierName)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? "Supplier";
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string Link(int id) => $"/Purchasing/Orders/{id}";
 
     public static string Describe(PurchaseOrderStatus status) => status switch
     {

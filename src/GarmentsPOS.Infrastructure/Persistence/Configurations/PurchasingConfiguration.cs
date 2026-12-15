@@ -19,6 +19,11 @@ internal sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purc
         builder.Property(p => p.SupplierRejectionReason).HasMaxLength(PurchaseOrder.ReasonLength);
         builder.Property(p => p.SubmittedById).HasMaxLength(450);
         builder.Property(p => p.ApprovedById).HasMaxLength(450);
+        builder.Property(p => p.RejectedById).HasMaxLength(450);
+        builder.Property(p => p.CancelledById).HasMaxLength(450);
+        builder.Property(p => p.ClosedById).HasMaxLength(450);
+        builder.Property(p => p.CancellationReason).HasMaxLength(PurchaseOrder.ReasonLength);
+        builder.Property(p => p.CloseReason).HasMaxLength(PurchaseOrder.ReasonLength);
         builder.Property(p => p.Version).IsConcurrencyToken();
 
         // Suppliers are soft-deletable: optional navigation keeps EF from hiding or severing orders of removed suppliers.

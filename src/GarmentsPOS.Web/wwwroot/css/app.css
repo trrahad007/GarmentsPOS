@@ -1139,3 +1139,35 @@ td.gp-qty--inactive {
     color: inherit;
     font-size: inherit;
 }
+
+/* ---- PO decisions (PUR-02) ---- */
+/* Page-level banners (directly in the page, not inside a form) keep their distance from the next panel. */
+.gp-alert--danger[role="status"] {
+    margin-bottom: var(--gp-space-5);
+}
+
+.gp-decision {
+    border-color: color-mix(in srgb, var(--gp-blue) 35%, var(--gp-border));
+}
+
+.gp-disclosure > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.gp-disclosure > summary::-webkit-details-marker {
+    display: none;
+}
+
+.gp-disclosure > summary h2::after {
+    content: " ▸";
+    color: var(--gp-text-muted);
+}
+
+.gp-disclosure[open] > summary h2::after {
+    content: " ▾";
+}
+
+.gp-disclosure:not([open]) > summary {
+    border-bottom: 0;
+}

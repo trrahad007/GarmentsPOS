@@ -45,6 +45,8 @@ public interface IApplicationDbContext
 
     DbSet<PurchaseOrder> PurchaseOrders { get; }
 
+    DbSet<Notification> Notifications { get; }
+
     DbSet<PurchaseOrderLine> PurchaseOrderLines { get; }
 
     DbSet<Employee> Employees { get; }

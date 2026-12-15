@@ -53,8 +53,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-04 | Rejections register and dispositions | M | PUR-04 | Todo |
 | INV-05 | Stock adjustments with approval | M | INV-01 | Todo |
 | INV-06 | Stock transfers | S | INV-01 | Todo |
-| PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | InReview (PR #17) |
-| PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Todo |
+| PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
+| PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | InReview (PR #18; notifications stored, bell in SYS-02) |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
 | PUR-04 | Goods receipt with inspection (accepted/rejected/reasons/evidence), posting, average cost | M | PUR-02, INV-01 | Todo |
 | PUR-05 | Purchase order and receipt lists/details for Manager and Inventory Officer | M | PUR-04 | Todo |

@@ -80,3 +80,8 @@
   - **Branch:** `claude/purchase-orders` · commit `0edc0e6` · PR [#17](https://github.com/trrahad007/GarmentsPOS/pull/17)
   - **Build:** 0 warnings. **Tests:** local 561 passed / 10 skipped; **CI 571/571 passed**.
   - **Next task:** PUR-02 approve/reject, cancel, short-close.
+- **11:49:** Owner approved; merged PR #17 (`59fe33e`).
+- **12:00:** Completed **PUR-02**: approve (note, active supplier, optional self-approval block), reject (reason, back to creator), cancel (open, nothing received), close short (partly received), all version-checked with a decision history; notifications stored per recipient in the same transaction (submitted → managers, approved/rejected → creator, approved/cancelled/closed → supplier logins). Bell/list deferred to SYS-02.
+  - **Branch:** `claude/po-approval` · commit `de83d73` · PR [#18](https://github.com/trrahad007/GarmentsPOS/pull/18)
+  - **Build:** 0 warnings. **Tests:** local 588 passed / 10 skipped; **CI 598/598 passed**.
+  - **Next task:** SYS-02 notification bell and list (so the stored notifications become visible), then SUP-01 supplier portal orders.

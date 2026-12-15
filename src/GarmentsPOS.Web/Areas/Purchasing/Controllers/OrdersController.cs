@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using GarmentsPOS.Application.Common.Results;
 using GarmentsPOS.Application.Features.Purchasing;
 using GarmentsPOS.Application.Security;
@@ -25,7 +26,13 @@ public sealed class OrdersController(PurchaseOrderService orders) : Controller
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
         await orders.GetAsync(id, cancellationToken) is { } order
-            ? View(new PurchaseOrderDetailsViewModel(order, Has(Permissions.Purchasing.PurchaseOrdersCreate)))
+            ? View(new PurchaseOrderDetailsViewModel(
+                order,
+                Has(Permissions.Purchasing.PurchaseOrdersCreate),
+                Has(Permissions.Purchasing.PurchaseOrdersApprove),
+                Has(Permissions.Purchasing.PurchaseOrdersCancel),
+                await orders.IsSelfApprovalBlockedAsync(cancellationToken),
+                User.FindFirstValue(ClaimTypes.NameIdentifier)))
             : NotFound();
 
     [HttpGet("new")]
@@ -82,6 +89,26 @@ public sealed class OrdersController(PurchaseOrderService orders) : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersApprove)]
+    public async Task<IActionResult> Approve(int id, Guid version, string? reason, CancellationToken cancellationToken) =>
+        Decided(id, await orders.ApproveAsync(id, version, reason, cancellationToken), "Approved. The supplier can now see the order.");
+
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersApprove)]
+    public async Task<IActionResult> Reject(int id, Guid version, string? reason, CancellationToken cancellationToken) =>
+        Decided(id, await orders.RejectAsync(id, version, reason, cancellationToken), "Rejected. The creator has been told why.");
+
+    [HttpPost("{id:int}/cancel")]
+    [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersCancel)]
+    public async Task<IActionResult> Cancel(int id, Guid version, string? reason, CancellationToken cancellationToken) =>
+        Decided(id, await orders.CancelAsync(id, version, reason, cancellationToken), "Order cancelled.");
+
+    [HttpPost("{id:int}/close")]
+    [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersCancel)]
+    public async Task<IActionResult> ShortClose(int id, Guid version, string? reason, CancellationToken cancellationToken) =>
+        Decided(id, await orders.ShortCloseAsync(id, version, reason, cancellationToken), "Order closed. The remaining quantities won't be delivered.");
+
     /// <summary>A product's orderable variants, for the order form's "Add product" button.</summary>
     [HttpGet("variants")]
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersCreate)]
@@ -125,6 +152,25 @@ public sealed class OrdersController(PurchaseOrderService orders) : Controller
         model.Options = await orders.FormOptionsAsync(currentSupplier, currentWarehouse, cancellationToken);
         model.Variants = await orders.DescribeVariantsAsync(model.Lines.Select(l => l.VariantId).ToList(), cancellationToken);
         return View("Form", model);
+    }
+
+    private IActionResult Decided(int id, Result result, string success)
+    {
+        if (result.IsFailure)
+        {
+            if (result.Errors[0].Code == "po.not_found")
+            {
+                return NotFound();
+            }
+
+            this.ToastError(result.Errors[0].Message);
+        }
+        else
+        {
+            this.ToastSuccess(success);
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     private void AddErrors(Result result)
