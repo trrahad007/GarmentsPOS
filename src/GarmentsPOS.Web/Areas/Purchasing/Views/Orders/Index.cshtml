@@ -1,0 +1,88 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.Purchasing
+@using GarmentsPOS.Domain.Purchasing
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model PurchaseOrderListViewModel
+@{
+    ViewData["Title"] = "Purchase orders";
+    ViewData["Subtitle"] = "Orders to suppliers. They change stock only when the goods are received.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Purchase orders") };
+    var q = Model.Query;
+}
+
+@section PageActions {
+    @if (Model.CanCreate)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create">New purchase order</a>
+    }
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        @if (q.SupplierId is { } supplierId)
+        {
+            <input type="hidden" name="supplierId" value="@supplierId" />
+        }
+        <label class="gp-visually-hidden" for="po-search">Search</label>
+        <input class="gp-input gp-filters__search" id="po-search" type="search" name="q" value="@q.Search" placeholder="PO number or supplier" autocomplete="off" />
+        <label class="gp-visually-hidden" for="po-status">Status</label>
+        <select class="gp-input" id="po-status" name="status">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<PurchaseOrderStatus>())
+            {
+                <option value="@s" selected="@(s == q.Status)">@PurchaseOrderLabels.Status(s).Text</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No purchase orders match", "Try another number, supplier or status.")
+            : new EmptyState("file-text", "No purchase orders yet", Model.CanCreate ? "Create a draft, add the sizes and colours you need, then submit it for approval." : "Purchase orders raised by managers and inventory officers appear here.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">PO number</th>
+                        <th scope="col">Supplier</th>
+                        <th scope="col">Ordered</th>
+                        <th scope="col">Expected</th>
+                        <th scope="col">Deliver to</th>
+                        <th scope="col" class="gp-num">Units</th>
+                        <th scope="col" class="gp-num">Total</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        var (text, badge) = PurchaseOrderLabels.Status(row.Status);
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@row.Id"><code>@row.PoNumber</code></a></td>
+                            <td>@row.SupplierName</td>
+                            <td class="gp-nowrap">@row.OrderDate.ToString("d MMM yyyy")</td>
+                            <td class="gp-nowrap">@(row.ExpectedDeliveryDate?.ToString("d MMM yyyy") ?? "—")</td>
+                            <td>@row.WarehouseName</td>
+                            <td class="gp-num">@row.Units.ToString("N0")</td>
+                            <td class="gp-num">@Money.Format(row.TotalAmount)</td>
+                            <td><span class="gp-badge @badge">@text</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

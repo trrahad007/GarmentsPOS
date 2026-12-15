@@ -84,6 +84,40 @@ public sealed class StockDatabaseTests(SqlServerFixture sqlServer)
         Assert.Equal(products.Items[0].OnHand, product!.Variants.Sum(v => v.Total));
     }
 
+    [Fact]
+    public async Task Purchase_order_drafts_save_edit_and_submit_on_SQL_Server()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "purchaseorders");
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
+        var (variantId, warehouseId) = await CreateVariantAsync(provider);
+        int supplierId, orderId;
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var suppliers = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.People.SupplierService>();
+            supplierId = (await suppliers.SaveAsync(null, new() { Name = "SQL supplier", PaymentTermsDays = 30 }, _ct)).Value;
+            var orders = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderService>();
+            var created = await orders.SaveDraftAsync(null, new() { SupplierId = supplierId, WarehouseId = warehouseId, Lines = [new(variantId, 10, 99.5m)] }, _ct);
+            Assert.True(created.IsSuccess);
+            orderId = created.Value;
+        }
+
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var orders = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderService>();
+            var edit = (await orders.GetForEditAsync(orderId, _ct))!;
+            Assert.True((await orders.SaveDraftAsync(orderId, edit with { Lines = [new(variantId, 4, 120m)] }, _ct)).IsSuccess); // same variant, replaced line
+        }
+
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var orders = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderService>();
+            var order = (await orders.GetAsync(orderId, _ct))!;
+            Assert.Equal((480m, 4), (order.TotalAmount, order.Units));
+            Assert.True((await orders.SubmitAsync(orderId, order.Version, _ct)).IsSuccess);
+            Assert.False(await scope.ServiceProvider.GetRequiredService<AppDbContext>().StockTransactions.AnyAsync(_ct));
+        }
+    }
+
     private static StockMovement Opening(int variantId, int warehouseId, int quantity) =>
         new(variantId, warehouseId, quantity, StockTransactionType.OpeningBalance, StockSourceType.OpeningBalance);
 

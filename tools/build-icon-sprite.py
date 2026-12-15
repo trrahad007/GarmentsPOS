@@ -14,6 +14,7 @@ from pathlib import Path
 
 ICONS = [
     "activity", "boxes", "building-2", "calendar", "chart-column", "chevron-down", "chevron-right",
+    "file-text",
     "circle-check", "circle-user-round", "clipboard-list", "history", "inbox", "info", "key-round",
     "layout-dashboard", "log-out", "menu", "package", "panel-left-close", "panel-left-open", "receipt",
     "settings", "shield-check", "shopping-cart", "store", "triangle-alert", "truck", "user", "user-cog",

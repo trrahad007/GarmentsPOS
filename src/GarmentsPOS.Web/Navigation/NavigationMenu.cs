@@ -20,6 +20,7 @@ public static class NavigationMenu
     public const string CatalogSection = "Catalog";
     public const string InventorySection = "Inventory";
     public const string PeopleSection = "People";
+    public const string PurchasingSection = "Purchasing";
 
     public static IReadOnlyList<NavItem> Items { get; } =
     [
@@ -34,6 +35,7 @@ public static class NavigationMenu
         new("Low stock", "triangle-alert", "Inventory", "Stock", "Low", Permissions.Inventory.View, InventorySection),
         new("Stock movements", "history", "Inventory", "Stock", "Movements", Permissions.Inventory.View, InventorySection),
         new("Opening stock", "boxes", "Inventory", "OpeningStock", "Index", Permissions.Inventory.OpeningBalance, InventorySection),
+        new("Purchase orders", "file-text", "Purchasing", "Orders", "Index", Permissions.Purchasing.PurchaseOrdersView, PurchasingSection),
         new("Suppliers", "truck", "People", "Suppliers", "Index", Permissions.Parties.SuppliersView, PeopleSection),
     ];
 

@@ -134,6 +134,12 @@ Every stock change goes through one service that updates the quantity per varian
 |---|---|
 | ![Stock grid](docs/screenshots/stock-by-size-colour.png) | ![Inventory dashboard](docs/screenshots/inventory-dashboard.png) |
 
+## Purchase orders
+
+Purchasing → Purchase orders (Admin, Manager, Inventory Officer). A new order is a draft: choose the supplier, the warehouse to deliver to and an expected date, then **Add product** puts all of a product's sizes and colours on the order (unit cost suggested from the average cost); enter quantities only for what you're buying — rows left at 0 are dropped. The server recalculates every total. **Submit for approval** locks the draft and puts it on the Manager dashboard. Orders never change stock (only received goods do) and are never deleted. Approval, supplier confirmation and receiving follow in PUR-02…PUR-04.
+
+![Purchase order](docs/screenshots/purchase-order.png)
+
 ## Suppliers
 
 People → Suppliers lists the companies you buy from, with contact details, payment terms and their supplier-portal logins. Admins and managers add and edit suppliers (codes like `SUP-0003` are assigned automatically and never reused); inventory officers can look them up. Deactivating a supplier stops new purchase orders and locks out all of its portal logins at once; a supplier with logins or history can't be removed, only deactivated.

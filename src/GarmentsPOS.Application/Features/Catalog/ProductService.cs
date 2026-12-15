@@ -234,7 +234,7 @@ public sealed class ProductService(IApplicationDbContext db, ICurrentUser curren
         var variantIds = product.Variants.Select(v => v.Id).ToList();
         if (await HasStockHistoryAsync(variantIds, cancellationToken).ConfigureAwait(false))
         {
-            return Result.Fail(new Error("product.has_stock", "This product has stock or stock history, so it can't be removed. Switch it off instead; its history stays."));
+            return Result.Fail(new Error("product.has_stock", "This product has stock, stock history or purchase orders, so it can't be removed. Switch it off instead; its history stays."));
         }
 
         foreach (var variant in product.Variants)
@@ -401,7 +401,7 @@ public sealed class ProductService(IApplicationDbContext db, ICurrentUser curren
 
         if (await HasStockHistoryAsync([variant.Id], cancellationToken).ConfigureAwait(false))
         {
-            return Result.Fail("variant.has_stock", $"{variant.Sku} has stock or stock history, so it can't be removed. Switch it off instead; its history stays.");
+            return Result.Fail("variant.has_stock", $"{variant.Sku} has stock, stock history or purchase orders, so it can't be removed. Switch it off instead; its history stays.");
         }
 
         db.ProductVariants.Remove(variant);
@@ -436,12 +436,14 @@ public sealed class ProductService(IApplicationDbContext db, ICurrentUser curren
     }
 
     /// <summary>
-    /// Any stock movement (sales and receipts all write one) means the variant appears in history and must stay.
+    /// Any stock movement (sales and receipts all write one) or purchase order line means the variant appears in
+    /// history and must stay.
     /// </summary>
     private async Task<bool> HasStockHistoryAsync(IReadOnlyCollection<int> variantIds, CancellationToken cancellationToken) =>
         variantIds.Count > 0
         && (await db.StockTransactions.AnyAsync(t => variantIds.Contains(t.VariantId), cancellationToken).ConfigureAwait(false)
-            || await db.StockBalances.AnyAsync(b => variantIds.Contains(b.VariantId) && b.QuantityOnHand != 0, cancellationToken).ConfigureAwait(false));
+            || await db.StockBalances.AnyAsync(b => variantIds.Contains(b.VariantId) && b.QuantityOnHand != 0, cancellationToken).ConfigureAwait(false)
+            || await db.PurchaseOrderLines.AnyAsync(l => variantIds.Contains(l.VariantId), cancellationToken).ConfigureAwait(false));
 
     private static string UniqueSku(string sku, HashSet<string> taken)
     {

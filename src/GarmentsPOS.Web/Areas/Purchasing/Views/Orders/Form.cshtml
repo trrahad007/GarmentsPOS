@@ -1,0 +1,147 @@
+@using System.Globalization
+@using GarmentsPOS.Application.Features.Purchasing
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@model PurchaseOrderFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New purchase order" : $"Edit {Model.PoNumber}";
+    var crumbs = new List<Breadcrumb> { new("Purchasing"), new("Purchase orders", Url.Action("Index")) };
+    crumbs.AddRange(Model.IsNew ? [new("New")] : [new(Model.PoNumber ?? "Order", Url.Action("Details", new { id = Model.Id })), new("Edit")]);
+    ViewData["Breadcrumbs"] = crumbs;
+    var action = Model.IsNew ? "Create" : "Edit";
+    var index = 0;
+}
+
+<form method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate
+      data-gp-po data-gp-po-variants-url="@Url.Action("Variants")">
+    <input type="hidden" asp-for="Version" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        @* Rendered by hand: the built-in summary adds an inline style, which the CSP blocks. *@
+        <div class="gp-alert gp-alert--danger" role="alert">
+            <ul class="gp-alert__list">
+                @foreach (var message in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct())
+                {
+                    <li>@message</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Order</h2></div>
+        <div class="gp-panel__body gp-form gp-form--wide">
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="SupplierId"></label>
+                    <select class="gp-input" asp-for="SupplierId" required>
+                        <option value="">Choose a supplier</option>
+                        @foreach (var s in Model.Options.Suppliers)
+                        {
+                            <option value="@s.Id" selected="@(s.Id == Model.SupplierId)">@s.Name (@s.Detail)</option>
+                        }
+                    </select>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="WarehouseId"></label>
+                    <select class="gp-input" asp-for="WarehouseId" required>
+                        @foreach (var w in Model.Options.Warehouses)
+                        {
+                            <option value="@w.Id" selected="@(w.Id == Model.WarehouseId)">@w.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="ExpectedDeliveryDate"></label>
+                    <input class="gp-input" asp-for="ExpectedDeliveryDate" type="date" value="@Model.ExpectedDeliveryDate?.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Notes">Notes for this order (optional)</label>
+                <textarea class="gp-input gp-textarea" asp-for="Notes" rows="2" placeholder="e.g. Pack sizes separately; deliver before Eid"></textarea>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="po-items">
+        <div class="gp-panel__header gp-filters">
+            <h2 id="po-items">Items</h2>
+            <label class="gp-visually-hidden" for="po-product">Product to add</label>
+            <select class="gp-input gp-filters__search" id="po-product" data-gp-po-product>
+                <option value="">Choose a product to add its sizes and colours</option>
+                @foreach (var p in Model.Options.Products)
+                {
+                    <option value="@p.Id">@p.Name (@p.StyleCode) · @p.CategoryName</option>
+                }
+            </select>
+            <button type="button" class="gp-button gp-button--secondary" data-gp-po-add>Add product</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table gp-table gp-po-lines">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">Size</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Unit cost (৳)</th>
+                        <th scope="col" class="gp-num">Line total</th>
+                        <th scope="col"><span class="gp-visually-hidden">Remove</span></th>
+                    </tr>
+                </thead>
+                <tbody data-gp-po-rows>
+                    @foreach (var line in Model.Lines)
+                    {
+                        var v = Model.Variants.GetValueOrDefault(line.VariantId);
+                        var key = index++;
+                        <tr data-gp-po-row data-variant-id="@line.VariantId">
+                            <td>
+                                <input type="hidden" name="Lines.Index" value="@key" />
+                                <input type="hidden" name="Lines[@key].VariantId" value="@line.VariantId" />
+                                <code>@(v?.Sku ?? "Item " + line.VariantId)</code>
+                                <div class="gp-muted gp-cell-note">@v?.ProductName</div>
+                            </td>
+                            <td>@v?.ColorName</td>
+                            <td>@v?.SizeName</td>
+                            <td><input class="gp-input gp-input--cell" type="number" name="Lines[@key].Quantity" min="0" max="100000" step="1" inputmode="numeric"
+                                       value="@line.Quantity" aria-label="Quantity of @(v?.Sku)" data-gp-po-qty /></td>
+                            <td><input class="gp-input gp-input--cell" type="number" name="Lines[@key].UnitCost" min="0" step="any" inputmode="decimal"
+                                       value="@line.UnitCost?.ToString(CultureInfo.InvariantCulture)" aria-label="Unit cost of @(v?.Sku)" data-gp-po-cost /></td>
+                            <td class="gp-num" data-gp-po-total>—</td>
+                            <td class="gp-row-actions"><button type="button" class="gp-button gp-button--ghost gp-button--small" data-gp-po-remove aria-label="Remove @(v?.Sku)">Remove</button></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3">Total</th>
+                        <td class="gp-num" data-gp-po-units>—</td>
+                        <td></td>
+                        <td class="gp-num" data-gp-po-grand>—</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="gp-panel__body gp-muted" data-gp-po-empty @(Model.Lines.Count > 0 ? "hidden" : null)>
+            No items yet. Choose a product above: all its sizes and colours are added, then enter quantities only for the ones you're ordering.
+        </p>
+        <p class="gp-panel__body gp-panel__body--bordered gp-hint">
+            Items left at 0 are dropped when you save. Totals here are a guide; the server recalculates them.
+        </p>
+    </section>
+
+    <div class="gp-form__actions gp-po-actions">
+        <button type="submit" class="gp-button gp-button--primary">Save draft</button>
+        @if (Model.IsNew)
+        {
+            <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+        }
+        else
+        {
+            <a class="gp-button gp-button--secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        }
+        <span class="gp-hint">Saving keeps the order as a draft. Submit it for approval from the order page.</span>
+    </div>
+</form>

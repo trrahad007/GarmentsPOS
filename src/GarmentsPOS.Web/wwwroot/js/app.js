@@ -151,4 +151,112 @@
         };
         form.addEventListener("change", update);
     });
+
+    // ---- Purchase order form: add a product's variants as lines, remove lines, live totals (server recomputes) ----
+    document.querySelectorAll("form[data-gp-po]").forEach((form) => {
+        const rows = form.querySelector("[data-gp-po-rows]");
+        const product = form.querySelector("[data-gp-po-product]");
+        const addButton = form.querySelector("[data-gp-po-add]");
+        const empty = form.querySelector("[data-gp-po-empty]");
+        const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let nextKey = rows.querySelectorAll("[data-gp-po-row]").length;
+
+        const recalc = () => {
+            let units = 0;
+            let grand = 0;
+            rows.querySelectorAll("[data-gp-po-row]").forEach((row) => {
+                const qty = parseInt(row.querySelector("[data-gp-po-qty]").value, 10) || 0;
+                const cost = parseFloat(row.querySelector("[data-gp-po-cost]").value) || 0;
+                const total = Math.round(qty * cost * 100) / 100;
+                units += qty;
+                grand += total;
+                row.querySelector("[data-gp-po-total]").textContent = qty > 0 ? "৳" + money.format(total) : "—";
+            });
+            form.querySelector("[data-gp-po-units]").textContent = units.toLocaleString("en-US");
+            form.querySelector("[data-gp-po-grand]").textContent = "৳" + money.format(grand);
+            empty.hidden = rows.querySelector("[data-gp-po-row]") !== null;
+        };
+
+        const cell = (child) => {
+            const td = document.createElement("td");
+            if (child !== undefined) { td.append(child); }
+            return td;
+        };
+
+        const input = (name, attrs) => {
+            const el = document.createElement("input");
+            el.name = name;
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            return el;
+        };
+
+        const addRow = (v) => {
+            const key = "n" + (nextKey++);
+            const row = document.createElement("tr");
+            row.setAttribute("data-gp-po-row", "");
+            row.dataset.variantId = String(v.variantId);
+
+            const item = cell();
+            item.append(input("Lines.Index", { type: "hidden", value: key }));
+            item.append(input(`Lines[${key}].VariantId`, { type: "hidden", value: String(v.variantId) }));
+            const code = document.createElement("code");
+            code.textContent = v.sku;
+            const name = document.createElement("div");
+            name.className = "gp-muted gp-cell-note";
+            name.textContent = v.productName;
+            item.append(code, name);
+
+            const qty = input(`Lines[${key}].Quantity`, { type: "number", min: "0", max: "100000", step: "1", inputmode: "numeric", class: "gp-input gp-input--cell", "aria-label": `Quantity of ${v.sku}`, "data-gp-po-qty": "" });
+            const cost = input(`Lines[${key}].UnitCost`, { type: "number", min: "0", step: "any", inputmode: "decimal", class: "gp-input gp-input--cell", "aria-label": `Unit cost of ${v.sku}`, "data-gp-po-cost": "" });
+            if (v.suggestedCost > 0) { cost.value = String(v.suggestedCost); }
+
+            const total = cell("—");
+            total.className = "gp-num";
+            total.setAttribute("data-gp-po-total", "");
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "gp-button gp-button--ghost gp-button--small";
+            remove.textContent = "Remove";
+            remove.setAttribute("aria-label", `Remove ${v.sku}`);
+            remove.setAttribute("data-gp-po-remove", "");
+            const actions = cell(remove);
+            actions.className = "gp-row-actions";
+
+            row.append(item, cell(v.colorName), cell(v.sizeName), cell(qty), cell(cost), total, actions);
+            rows.append(row);
+        };
+
+        addButton.addEventListener("click", async () => {
+            if (!product.value) { product.focus(); return; }
+            addButton.disabled = true;
+            try {
+                const url = `${form.dataset.gpPoVariantsUrl}?productId=${encodeURIComponent(product.value)}`;
+                const response = await fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+                if (!response.ok) { throw new Error(String(response.status)); }
+                const variants = await response.json();
+                const present = new Set([...rows.querySelectorAll("[data-gp-po-row]")].map((r) => r.dataset.variantId));
+                const fresh = variants.filter((v) => !present.has(String(v.variantId)));
+                fresh.forEach(addRow);
+                recalc();
+                if (fresh.length === 0) {
+                    gp.toast("info", variants.length === 0 ? "That product has no active sizes and colours." : "That product's items are already on the order.");
+                } else {
+                    rows.querySelector(`[data-variant-id="${fresh[0].variantId}"] [data-gp-po-qty]`).focus();
+                    product.value = "";
+                }
+            } catch {
+                gp.toast("error", "Couldn't load that product's items. Check your connection and try again.");
+            } finally {
+                addButton.disabled = false;
+            }
+        });
+
+        rows.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-gp-po-remove]");
+            if (button) { button.closest("[data-gp-po-row]").remove(); recalc(); }
+        });
+        rows.addEventListener("input", recalc);
+        recalc();
+    });
 })();
