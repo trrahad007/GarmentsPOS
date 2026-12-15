@@ -7,7 +7,7 @@ Deadline: 2027-01-04 · Timezone: Asia/Dhaka
 | 1. Planning | Done | Approved 2026-12-11, all open-question defaults accepted; PR #1 merged |
 | 2. Foundation | Done | FND-01 … FND-08 merged into `develop` (PRs #2–#8), plus developer-experience fixes (PR #10) |
 | 3. UI foundation | Mostly done | Tokens, Inter, sign-in layout, application shell, toasts, role dashboards (PRs #6, #9); list components, forms and confirm dialog (PR #11). Remaining: POS layout (with POS-03) |
-| 4. Core modules | In progress | CAT-01 catalog setup merged (PR #11). CAT-02/03 products and variants merged (PR #12). INV-01 stock ledger merged (PR #13). INV-02 opening stock and CAT-05 demo catalog merged (PR #14). INV-03 stock views merged (PR #15). PPL-01 supplier management merged (PR #16). PUR-01 purchase orders merged (PR #17). PUR-02 approval/rejection/cancel/short-close merged (PR #18). SYS-02 notification bell and list in review (PR #19). Next: SUP-01 supplier portal orders |
+| 4. Core modules | In progress | CAT-01 catalog setup merged (PR #11). CAT-02/03 products and variants merged (PR #12). INV-01 stock ledger merged (PR #13). INV-02 opening stock and CAT-05 demo catalog merged (PR #14). INV-03 stock views merged (PR #15). PPL-01 supplier management merged (PR #16). PUR-01 purchase orders merged (PR #17). PUR-02 approval/rejection/cancel/short-close merged (PR #18). SYS-02 notifications merged (PR #19). SUP-01 supplier portal (dashboard, own orders) in review (PR #20). Next: SUP-02 supplier confirm/decline (shipments need PUR-03) or PUR-04 goods receiving |
 | 5. Testing & optimization | Not started | |
 | 6. Documentation & delivery | Not started | |
 

@@ -57,8 +57,9 @@
                 </div>
             </div>
             <div class="gp-field">
-                <label class="gp-label" asp-for="Notes">Notes for this order (optional)</label>
-                <textarea class="gp-input gp-textarea" asp-for="Notes" rows="2" placeholder="e.g. Pack sizes separately; deliver before Eid"></textarea>
+                <label class="gp-label" asp-for="Notes">Internal notes (optional)</label>
+                <textarea class="gp-input gp-textarea" asp-for="Notes" rows="2" aria-describedby="po-notes-hint" placeholder="e.g. Stock for the Eid display"></textarea>
+                <span class="gp-hint" id="po-notes-hint">Seen only by staff. The supplier sees the items, prices, delivery warehouse and dates.</span>
             </div>
         </div>
     </section>

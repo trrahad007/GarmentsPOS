@@ -1,14 +1,45 @@
-@model GarmentsPOS.Application.Features.Dashboards.SupplierProfile?
+@using GarmentsPOS.Web.Areas.Supplier.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model SupplierDashboardViewModel
+@{ var profile = Model.Profile; var orders = Model.Orders; }
 @{
     ViewData["Title"] = "Supplier dashboard";
-    ViewData["Subtitle"] = Model is null ? null : $"Orders, deliveries and payments for {Model.SupplierName.TrimEnd('.')}.";
+    ViewData["Subtitle"] = profile is null ? null : $"Orders, deliveries and payments for {profile.SupplierName.TrimEnd('.')}.";
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+}
+
+@if (profile is not null)
+{
+    <section class="gp-panel" aria-label="Your orders at a glance">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Awaiting your confirmation</div>
+                <div class="gp-figure__value">@orders.AwaitingConfirmation</div>
+                <div class="gp-figure__note">approved orders to confirm</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Open orders</div>
+                <div class="gp-figure__value">@orders.OpenOrders</div>
+                <div class="gp-figure__note">not yet fully delivered</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Units to deliver</div>
+                <div class="gp-figure__value">@orders.UnitsToDeliver.ToString("N0")</div>
+                <div class="gp-figure__note">across open orders</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Open order value</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(orders.OpenOrdersValue)</div>
+                <div class="gp-figure__note">at agreed prices</div>
+            </div>
+        </div>
+    </section>
 }
 
 <div class="gp-grid">
     <section class="gp-panel">
         <div class="gp-panel__header"><h2>Your company</h2></div>
-        @if (Model is null)
+        @if (profile is null)
         {
             <partial name="_EmptyState" model='new EmptyState("building-2", "No supplier linked", "Your login isn’t linked to a supplier account. Ask the shop’s administrator to link it.")' />
         }
@@ -17,25 +48,56 @@
             <div class="gp-panel__body">
                 <dl class="gp-details">
                     <dt>Supplier code</dt>
-                    <dd>@Model.SupplierCode</dd>
+                    <dd>@profile.SupplierCode</dd>
                     <dt>Company</dt>
-                    <dd>@(Model.CompanyName ?? Model.SupplierName)</dd>
+                    <dd>@(profile.CompanyName ?? profile.SupplierName)</dd>
                     <dt>Contact person</dt>
-                    <dd>@(Model.ContactPerson ?? "Not set")</dd>
+                    <dd>@(profile.ContactPerson ?? "Not set")</dd>
                     <dt>Phone</dt>
-                    <dd>@(Model.Phone ?? "Not set")</dd>
+                    <dd>@(profile.Phone ?? "Not set")</dd>
                     <dt>Email</dt>
-                    <dd>@(Model.Email ?? "Not set")</dd>
+                    <dd>@(profile.Email ?? "Not set")</dd>
                     <dt>Address</dt>
-                    <dd>@(Model.Address ?? "Not set")</dd>
+                    <dd class="gp-pre-line">@(profile.Address ?? "Not set")</dd>
                     <dt>Payment terms</dt>
-                    <dd>@(Model.PaymentTermsDays == 0 ? "On delivery" : $"{Model.PaymentTermsDays} days after delivery")</dd>
+                    <dd>@(profile.PaymentTermsDays == 0 ? "On delivery" : $"{profile.PaymentTermsDays} days after delivery")</dd>
                 </dl>
             </div>
         }
     </section>
-    <section class="gp-panel">
-        <div class="gp-panel__header"><h2>Purchase orders</h2></div>
-        <partial name="_EmptyState" model='new EmptyState("clipboard-list", "No purchase orders yet", "Orders the shop sends you appear here for you to confirm, with delivery and payment details.")' />
+    <section class="gp-panel" aria-labelledby="sd-orders">
+        <div class="gp-panel__header">
+            <h2 id="sd-orders">Recent purchase orders</h2>
+            @if (orders.Recent.Count > 0)
+            {
+                <a class="gp-link" asp-controller="Orders" asp-action="Index">All orders</a>
+            }
+        </div>
+        @if (orders.Recent.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("clipboard-list", "No purchase orders yet", "When the shop approves an order to you, it appears here with its items and delivery details.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">PO</th><th scope="col">Status</th><th scope="col" class="gp-num">Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var o in orders.Recent)
+                        {
+                            var (text, badge) = SupplierStageLabels.Of(o.Stage);
+                            <tr>
+                                <td>
+                                    <a class="gp-link" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id"><code>@o.PoNumber</code></a>
+                                    <div class="gp-muted gp-cell-note">Expected @(o.ExpectedDeliveryDate?.ToString("d MMM") ?? "—") · @o.DeliverTo</div>
+                                </td>
+                                <td><span class="gp-badge @badge">@text</span></td>
+                                <td class="gp-num">@Money.Format(o.TotalAmount)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </section>
 </div>

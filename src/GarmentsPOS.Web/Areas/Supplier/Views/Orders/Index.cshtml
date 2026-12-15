@@ -1,0 +1,76 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.SupplierPortal
+@using GarmentsPOS.Web.Areas.Supplier.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model SupplierOrdersViewModel
+@{
+    ViewData["Title"] = "Purchase orders";
+    ViewData["Subtitle"] = "Orders the shop has sent you, newest first.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchase orders") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="so-search">PO number</label>
+        <input class="gp-input gp-filters__search" id="so-search" type="search" name="q" value="@q.Search" placeholder="PO number" autocomplete="off" />
+        <label class="gp-visually-hidden" for="so-stage">Status</label>
+        <select class="gp-input" id="so-stage" name="stage">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<SupplierOrderStage>())
+            {
+                <option value="@s" selected="@(s == q.Stage)">@SupplierStageLabels.Of(s).Text</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No orders match", "Try another PO number or status.")
+            : new EmptyState("file-text", "No purchase orders yet", "When the shop approves an order to you, it appears here.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">PO number</th>
+                        <th scope="col">Ordered</th>
+                        <th scope="col">Expected</th>
+                        <th scope="col">Deliver to</th>
+                        <th scope="col" class="gp-num">Units</th>
+                        <th scope="col" class="gp-num">Delivered</th>
+                        <th scope="col" class="gp-num">Total</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.Rows.Items)
+                    {
+                        var (text, badge) = SupplierStageLabels.Of(o.Stage);
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@o.Id"><code>@o.PoNumber</code></a></td>
+                            <td class="gp-nowrap">@o.OrderDate.ToString("d MMM yyyy")</td>
+                            <td class="gp-nowrap">@(o.ExpectedDeliveryDate?.ToString("d MMM yyyy") ?? "—")</td>
+                            <td>@o.DeliverTo</td>
+                            <td class="gp-num">@o.Units.ToString("N0")</td>
+                            <td class="gp-num">@o.UnitsReceived.ToString("N0")</td>
+                            <td class="gp-num">@Money.Format(o.TotalAmount)</td>
+                            <td><span class="gp-badge @badge">@text</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

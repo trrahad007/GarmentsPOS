@@ -58,7 +58,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
 | PUR-04 | Goods receipt with inspection (accepted/rejected/reasons/evidence), posting, average cost | M | PUR-02, INV-01 | Todo |
 | PUR-05 | Purchase order and receipt lists/details for Manager and Inventory Officer | M | PUR-04 | Todo |
-| SUP-01 | Supplier portal dashboard + PO list/detail (own only) | M | PUR-02 | Todo |
+| SUP-01 | Supplier portal dashboard + PO list/detail (own only) | M | PUR-02 | InReview (PR #20) |
 | SUP-02 | Supplier confirm/reject PO; shipment submission/updates | M | SUP-01, PUR-03 | Todo |
 | SUP-03 | Supplier receipts, returns, payments and balance views | M | FIN-03 | Todo |
 | SUP-04 | Supplier portal polish (invoice print, filters) | S | SUP-03 | Todo |
@@ -101,7 +101,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Todo |
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
 | SYS-01 | Audit log viewer | M | FND-03 | Todo |
-| SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | InReview (PR #19) |
+| SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
 | SYS-03 | Settings page + health check (ledger reconciliation) | M | INV-01 | Todo |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |
 | AI-01 | AI assistant tool layer (read-only business queries, role-filtered) | S | RPT-04 | Todo |

@@ -1,0 +1,95 @@
+@using GarmentsPOS.Application.Features.SupplierPortal
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Areas.Supplier.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model SupplierOrderDetails
+@{
+    var (stageText, stageBadge) = SupplierStageLabels.Of(Model.Stage);
+    ViewData["Title"] = Model.PoNumber;
+    ViewData["Subtitle"] = stageText;
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchase orders", Url.Action("Index")), new(Model.PoNumber) };
+}
+
+@switch (Model.Stage)
+{
+    case SupplierOrderStage.AwaitingYourConfirmation:
+        <div class="gp-alert gp-alert--warning" role="status">
+            The shop is waiting for you to confirm this order. Until online confirmation is available, please confirm it with the shop directly.
+        </div>
+        break;
+    case SupplierOrderStage.Cancelled:
+        <div class="gp-alert gp-alert--danger" role="status">This order was cancelled. Please don't send these goods.@(Model.CancellationReason is null ? "" : $" Reason: {Model.CancellationReason}")</div>
+        break;
+    case SupplierOrderStage.Closed:
+        <div class="gp-alert gp-alert--info" role="status">This order is closed; the remaining quantities are no longer needed.@(Model.CloseReason is null ? "" : $" Reason: {Model.CloseReason}")</div>
+        break;
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Order total</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.TotalAmount)</div>
+            <div class="gp-figure__note">@Model.Lines.Count item@(Model.Lines.Count == 1 ? "" : "s"), @Model.Units.ToString("N0") units</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Deliver to</div>
+            <div class="gp-figure__value gp-figure__value--text">@Model.DeliverTo</div>
+            <div class="gp-figure__note">@(Model.DeliverToLocation ?? "Shop address on request")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Expected delivery</div>
+            <div class="gp-figure__value gp-figure__value--text">@(Model.ExpectedDeliveryDate?.ToString("d MMM yyyy") ?? "Not set")</div>
+            <div class="gp-figure__note">Ordered @Model.OrderDate.ToString("d MMM yyyy")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text"><span class="gp-badge @stageBadge">@stageText</span></div>
+            <div class="gp-figure__note">@Model.UnitsReceived.ToString("N0") of @Model.Units.ToString("N0") units delivered</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="so-items">
+    <div class="gp-panel__header"><h2 id="so-items">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour</th>
+                    <th scope="col">Size</th>
+                    <th scope="col">Barcode</th>
+                    <th scope="col" class="gp-num">Ordered</th>
+                    <th scope="col" class="gp-num">Unit price</th>
+                    <th scope="col" class="gp-num">Line total</th>
+                    <th scope="col" class="gp-num">Delivered</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td><code>@line.Sku</code><div class="gp-muted gp-cell-note">@line.ProductName</div></td>
+                        <td>@line.ColorName</td>
+                        <td>@line.SizeName</td>
+                        <td>@if (line.Barcode is null) { <span class="gp-muted">—</span> } else { <code>@line.Barcode</code> }</td>
+                        <td class="gp-num">@line.QuantityOrdered.ToString("N0")</td>
+                        <td class="gp-num">@PurchaseOrderLabels.Cost(line.UnitCost)</td>
+                        <td class="gp-num">@Money.Format(line.LineTotal)</td>
+                        <td class="gp-num">@line.QuantityReceived.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="4">Total</th>
+                    <td class="gp-num"><strong>@Model.Units.ToString("N0")</strong></td>
+                    <td></td>
+                    <td class="gp-num"><strong>@Money.Format(Model.TotalAmount)</strong></td>
+                    <td class="gp-num">@Model.UnitsReceived.ToString("N0")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>

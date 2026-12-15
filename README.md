@@ -144,6 +144,14 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Purchase order](docs/screenshots/purchase-order.png) | ![Approval](docs/screenshots/purchase-order-approval.png) |
 
+## Supplier portal
+
+Supplier logins see their own company, open orders (awaiting confirmation, open, units to deliver, value) and **Purchase orders**: every order of *their* supplier from the moment it was approved, with items, barcodes, agreed prices, delivery warehouse and dates, and what has been delivered. Drafts, orders awaiting approval, rejected orders, other suppliers' orders, internal notes, approver names and average costs are never shown; any other id is "not found". Notifications about their orders open the portal page. Confirming or declining orders and shipments come with SUP-02.
+
+| Supplier dashboard | Order in the portal |
+|---|---|
+| ![Supplier dashboard](docs/screenshots/supplier-dashboard.png) | ![Portal order](docs/screenshots/supplier-portal-order.png) |
+
 ## Notifications
 
 The bell in the top bar shows each user's unread count (refreshed every minute) and their latest messages; opening one marks it read and goes to the record it's about. **Notifications** lists them all with an Unread tab, "Mark as read" and "Mark all as read". Each person sees only their own messages, and only links inside the app are ever followed. Administrators are told once when an account gets locked by repeated wrong passwords.

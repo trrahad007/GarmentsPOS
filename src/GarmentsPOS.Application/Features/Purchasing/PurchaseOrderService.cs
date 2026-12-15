@@ -346,7 +346,7 @@ public sealed class PurchaseOrderService(
         notifications.QueueForUser(order.CreatedById, new NotificationMessage(
             $"{order.PoNumber} approved", $"Your purchase order to {supplier.SupplierName} was approved and is now visible to the supplier.", Link(order.Id), NotificationSeverity.Success));
         await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
-            $"New purchase order {order.PoNumber}", $"{order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}, ৳{order.TotalAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}. Please confirm or decline it."),
+            $"New purchase order {order.PoNumber}", $"{order.Lines.Count} item{(order.Lines.Count == 1 ? "" : "s")}, ৳{order.TotalAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}. Please confirm or decline it.", SupplierLink(order.Id)),
             cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();
@@ -417,7 +417,7 @@ public sealed class PurchaseOrderService(
         if (supplierSawIt)
         {
             await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
-                $"Purchase order {order.PoNumber} cancelled", $"Please don't send these goods. Reason: {order.CancellationReason}", Severity: NotificationSeverity.Warning),
+                $"Purchase order {order.PoNumber} cancelled", $"Please don't send these goods. Reason: {order.CancellationReason}", SupplierLink(order.Id), NotificationSeverity.Warning),
                 cancellationToken).ConfigureAwait(false);
         }
 
@@ -447,7 +447,7 @@ public sealed class PurchaseOrderService(
         notifications.QueueForUser(order.CreatedById, new NotificationMessage(
             $"{order.PoNumber} closed short", $"The rest won't be delivered. Reason: {order.CloseReason}", Link(order.Id)));
         await notifications.QueueForSupplierAsync(order.SupplierId, new NotificationMessage(
-            $"Purchase order {order.PoNumber} closed", $"The outstanding quantities are no longer needed. Reason: {order.CloseReason}"), cancellationToken).ConfigureAwait(false);
+            $"Purchase order {order.PoNumber} closed", $"The outstanding quantities are no longer needed. Reason: {order.CloseReason}", SupplierLink(order.Id)), cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();
     }
@@ -484,6 +484,9 @@ public sealed class PurchaseOrderService(
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string Link(int id) => $"/Purchasing/Orders/{id}";
+
+    /// <summary>The supplier portal's page for the order (SUP-01).</summary>
+    private static string SupplierLink(int id) => $"/Supplier/Orders/{id}";
 
     public static string Describe(PurchaseOrderStatus status) => status switch
     {

@@ -109,7 +109,7 @@ public sealed class PurchaseOrderDecisionTests : IAsyncLifetime
         Assert.Contains(await NotificationsForAsync(_clerk), n => n.Title.EndsWith("approved", StringComparison.Ordinal) && n.Severity == NotificationSeverity.Success);
         var supplierMessage = Assert.Single(await NotificationsForAsync(_portal));
         Assert.StartsWith("New purchase order", supplierMessage.Title, StringComparison.Ordinal);
-        Assert.Null(supplierMessage.Link); // the supplier portal isn't built yet; never link to a page that doesn't exist
+        Assert.Equal($"/Supplier/Orders/{id}", supplierMessage.Link); // the supplier's own portal page, not the staff page
 
         var details = (await Orders.GetAsync(id, _ct))!;
         Assert.Equal("Approved", Assert.Single(details.History).What);
