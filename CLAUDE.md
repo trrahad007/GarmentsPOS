@@ -101,6 +101,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Decisions (PUR-02): `ApproveAsync` / `RejectAsync` (PendingApproval only), `CancelAsync` (open, nothing received), `ShortCloseAsync` (PartiallyReceived); all need the order's `Version`, reasons are required for reject/cancel/close. Self-approval is blocked only when setting `Purchasing.BlockSelfApproval` is `true` (`AppSettings`).
 - Notifications: `NotificationService.QueueForRole/Supplier/User` only adds rows; save them with the change they report. The actor is never notified; role messages expand to one row per active user (`IUserDirectory`). Don't put links to pages that don't exist yet (supplier messages have none until SUP-01).
 - Reading notifications: `NotificationInbox` (always the current user's rows; someone else's id behaves as missing → 404). Links are followed only if `NotificationInbox.SafeLink` accepts them (app-relative). The bell is the `NotificationBell` view component in `_AppLayout`; `/Notifications/summary` feeds its one-minute refresh.
+- Supplier portal (SUP-01): `SupplierPortalService` — every query starts from `Visible()` (claim `SupplierId`, `ApprovedAt != null`); supplier-facing records (`SupplierOrderDetails`) have no notes, names or average costs. Supplier notifications link to `/Supplier/Orders/{id}`. PO `Notes` are internal (the form says so).
 - New icons: add the name in `tools/build-icon-sprite.py`, `npm pack lucide-static`, rebuild; check the sprite diff only adds the new symbol.
 
 ## Naming
