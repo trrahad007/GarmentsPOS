@@ -1,3 +1,5 @@
+using GarmentsPOS.Application.Security;
+using GarmentsPOS.Application.Features.Notifications;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Common.Results;
 using GarmentsPOS.Application.Features.Accounts;
@@ -14,7 +16,8 @@ public sealed class AccountService(
     AppDbContext db,
     IClock clock,
     ICurrentUser currentUser,
-    IRequestContext request) : IAccountService
+    IRequestContext request,
+    NotificationService notifications) : IAccountService
 {
     public async Task<SignInOutcome> SignInAsync(string login, string password, CancellationToken cancellationToken = default)
     {
@@ -40,6 +43,7 @@ public sealed class AccountService(
             return passwordOk ? SignInOutcome.Deactivated : SignInOutcome.InvalidCredentials;
         }
 
+        var wasLockedOut = await userManager.IsLockedOutAsync(user).ConfigureAwait(false);
         var result = await signInManager.PasswordSignInAsync(user, password, isPersistent: false, lockoutOnFailure: true).ConfigureAwait(false);
 
         if (result.Succeeded)
@@ -52,6 +56,15 @@ public sealed class AccountService(
 
         if (result.IsLockedOut)
         {
+            if (!wasLockedOut)
+            {
+                // Tell administrators once, when this attempt caused the lockout (saved with the activity log below).
+                await notifications.QueueForRoleAsync(Roles.Admin, new NotificationMessage(
+                    $"Account locked: {user.UserName}",
+                    $"{user.FullName} entered a wrong password too many times. The account unlocks automatically after the lockout period.",
+                    Severity: NotificationSeverity.Warning), cancellationToken).ConfigureAwait(false);
+            }
+
             await LogAsync(UserActivity.LockedOut, user.Id, user.UserName, cancellationToken).ConfigureAwait(false);
             return SignInOutcome.LockedOut;
         }

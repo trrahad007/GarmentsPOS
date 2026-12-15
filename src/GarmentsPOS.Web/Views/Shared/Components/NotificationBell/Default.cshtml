@@ -1,0 +1,47 @@
+@using GarmentsPOS.Application.Features.Notifications
+@model NotificationSummary
+@{
+    var label = Model.Unread == 0 ? "Notifications" : $"Notifications, {Model.Unread} unread";
+}
+<div class="dropdown gp-bell" data-gp-bell data-gp-bell-url="@Url.Action("Summary", "Notifications", new { area = "" })">
+    <button type="button" class="gp-icon-button gp-bell__button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@label" data-gp-bell-button>
+        <icon name="bell" />
+        <span class="gp-bell__count" data-gp-bell-count @(Model.Unread == 0 ? "hidden" : null)>@(Model.Unread > 99 ? "99+" : Model.Unread.ToString())</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end gp-bell__menu">
+        <div class="gp-bell__header">
+            <strong>Notifications</strong>
+            @if (Model.Unread > 0)
+            {
+                <form method="post" asp-area="" asp-controller="Notifications" asp-action="MarkAllRead">
+                    <button type="submit" class="gp-link gp-bell__action">Mark all as read</button>
+                </form>
+            }
+        </div>
+        @if (Model.Latest.Count == 0)
+        {
+            <p class="gp-bell__empty">You're all caught up. Approvals, orders and alerts for you appear here.</p>
+        }
+        else
+        {
+            <ul class="gp-bell__list">
+                @foreach (var n in Model.Latest)
+                {
+                    <li>
+                        <form method="post" asp-area="" asp-controller="Notifications" asp-action="Open" asp-route-id="@n.Id">
+                            <button type="submit" class="gp-bell__item @(n.IsRead ? "" : "is-unread")">
+                                <span class="gp-bell__dot gp-bell__dot--@n.Severity.ToString().ToLowerInvariant()" aria-hidden="true"></span>
+                                <span class="gp-bell__text">
+                                    <span class="gp-bell__title">@n.Title@(n.IsRead ? "" : " ")<span class="gp-visually-hidden">@(n.IsRead ? "" : "(unread)")</span></span>
+                                    <span class="gp-bell__message">@n.Message</span>
+                                    <time class="gp-bell__time" datetime="@n.CreatedAtLocal.ToString("s")">@n.CreatedAtLocal.ToString("d MMM, h:mm tt")</time>
+                                </span>
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+        <a class="gp-bell__footer" asp-area="" asp-controller="Notifications" asp-action="Index">See all notifications</a>
+    </div>
+</div>
