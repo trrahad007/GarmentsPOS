@@ -90,3 +90,8 @@
   - **Branch:** `claude/notifications` · commit `ceb09f4` · PR [#19](https://github.com/trrahad007/GarmentsPOS/pull/19)
   - **Build:** 0 warnings. **Tests:** local 620 passed / 10 skipped; **CI 630/630 passed**.
   - **Next task:** SUP-01 supplier portal: dashboard and own purchase orders.
+- **15:21:** Owner approved; merged PR #19 (`69a8a91`).
+- **15:35:** Completed **SUP-01** supplier portal: dashboard figures (awaiting confirmation, open orders, units to deliver, open value) and recent orders; Purchase orders list/detail limited to the signed-in supplier's approved orders (drafts, pending, rejected and other suppliers' orders are 404); supplier-facing records carry no internal notes, staff names or costs; supplier notifications open the portal page; PO notes labelled internal.
+  - **Branch:** `claude/supplier-portal` · commit `773e2ef` · PR [#20](https://github.com/trrahad007/GarmentsPOS/pull/20)
+  - **Build:** 0 warnings. **Tests:** local 644 passed / 10 skipped; **CI 654/654 passed**.
+  - **Next task:** SUP-02 supplier confirm/decline of approved orders (shipments after PUR-03), or PUR-04 goods receiving.
