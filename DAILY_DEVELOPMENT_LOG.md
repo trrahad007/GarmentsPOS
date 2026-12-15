@@ -85,3 +85,8 @@
   - **Branch:** `claude/po-approval` · commit `de83d73` · PR [#18](https://github.com/trrahad007/GarmentsPOS/pull/18)
   - **Build:** 0 warnings. **Tests:** local 588 passed / 10 skipped; **CI 598/598 passed**.
   - **Next task:** SYS-02 notification bell and list (so the stored notifications become visible), then SUP-01 supplier portal orders.
+- **12:01:** Owner approved; merged PR #18 (`1b0c98d`).
+- **12:15:** Completed **SYS-02** notifications: top-bar bell (unread count, latest messages, one-minute refresh), Notifications page (All/Unread, mark read, mark all read), open → mark read + safe app-relative redirect; per-user isolation (others' ids 404); admins notified once on account lockout.
+  - **Branch:** `claude/notifications` · commit `ceb09f4` · PR [#19](https://github.com/trrahad007/GarmentsPOS/pull/19)
+  - **Build:** 0 warnings. **Tests:** local 620 passed / 10 skipped; **CI 630/630 passed**.
+  - **Next task:** SUP-01 supplier portal: dashboard and own purchase orders.
