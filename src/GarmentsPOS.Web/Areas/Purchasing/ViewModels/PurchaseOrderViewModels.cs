@@ -11,11 +11,26 @@ public sealed record PurchaseOrderListViewModel(PagedResult<PurchaseOrderRow> Ro
     public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status is not null || Query.SupplierId is not null;
 }
 
-public sealed record PurchaseOrderDetailsViewModel(PurchaseOrderDetails Order, bool CanEdit)
+public sealed record PurchaseOrderDetailsViewModel(
+    PurchaseOrderDetails Order,
+    bool CanEdit,
+    bool CanApprove = false,
+    bool CanCancel = false,
+    bool SelfApprovalBlocked = false,
+    string? CurrentUserId = null)
 {
     public bool IsEditable => CanEdit && PurchaseOrderStatuses.IsEditable(Order.Status);
 
     public bool CanSubmit => CanEdit && Order.Status == PurchaseOrderStatus.Draft && Order.Lines.Count > 0;
+
+    public bool ShowDecision => CanApprove && Order.Status == PurchaseOrderStatus.PendingApproval;
+
+    /// <summary>The self-approval setting is on and this user raised the order: they may reject but not approve.</summary>
+    public bool IsOwnOrder => SelfApprovalBlocked && CurrentUserId is not null && Order.RaisedByUserIds.Contains(CurrentUserId);
+
+    public bool ShowCancel => CanCancel && PurchaseOrderStatuses.IsCancellable(Order.Status) && Order.UnitsReceived == 0;
+
+    public bool ShowShortClose => CanCancel && Order.Status == PurchaseOrderStatus.PartiallyReceived;
 }
 
 public sealed class PurchaseOrderFormViewModel

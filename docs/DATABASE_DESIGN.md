@@ -156,7 +156,7 @@ Derived balances (computed by query, never stored as editable numbers):
 | **DocumentSequences** | `Id`, `DocumentType`, `Year`, `Prefix`, `NextNumber`; UQ `(DocumentType, Year)` |
 | **AuditLogs** | `Id` (bigint), `UserId`, `UserName`, `Action` (Create, Update, SoftDelete, Approve, Cancel, Void, Login …), `EntityName`, `EntityId`, `OldValues` (json), `NewValues` (json), `IpAddress`, `CorrelationId`, `CreatedAt`; IX `(EntityName, EntityId)`, IX `(CreatedAt)` |
 | **UserActivityLogs** | `Id` (bigint), `UserId`, `Activity` (LoginSucceeded, LoginFailed, LockedOut, Logout, PasswordReset), `IpAddress`, `UserAgent`, `CreatedAt` |
-| **Notifications** | `Id`, `UserId` (nullable), `Role` (nullable — broadcast to a role), `Title`, `Message`, `Link`, `Severity`, `IsRead`, `ReadAt`, `CreatedAt`; IX `(UserId, IsRead)` |
+| **Notifications** | `Id`, `UserId` (required), `Role` (audience it was sent to, informational), `Title`, `Message`, `Link`, `Severity`, `IsRead`, `ReadAt`, `CreatedAt`; IX `(UserId, IsRead, CreatedAt)`. Messages to a role are expanded to one row per active user when sent (implemented PUR-02), so each person has their own read state |
 | **AIQueryLogs** | `Id`, `UserId`, `Question`, `ToolsInvoked` (json), `Response`, `TokensUsed`, `CreatedAt` |
 
 ## 4. Relationship overview

@@ -98,6 +98,8 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Area `Purchasing` (Admin, Manager, InventoryOfficer). `PurchaseOrderService`: drafts get `PO-yyyy-######` inside the save transaction; edits replace draft lines wholesale; `Draft`/`Rejected` are editable (editing a rejected order returns it to draft); `SubmitAsync` re-validates (supplier and variants still active). Totals come only from `PurchaseOrderLine.LineTotal`.
 - Purchase orders are `IFinancialRecord` (never deleted) and `IConcurrencyVersioned`; they never touch stock (no `StockService` dependency, tested).
 - Line lists posted by script use `Lines.Index` + `Lines[key].X` (non-sequential keys bind); lines with quantity 0 are dropped.
+- Decisions (PUR-02): `ApproveAsync` / `RejectAsync` (PendingApproval only), `CancelAsync` (open, nothing received), `ShortCloseAsync` (PartiallyReceived); all need the order's `Version`, reasons are required for reject/cancel/close. Self-approval is blocked only when setting `Purchasing.BlockSelfApproval` is `true` (`AppSettings`).
+- Notifications: `NotificationService.QueueForRole/Supplier/User` only adds rows; save them with the change they report. The actor is never notified; role messages expand to one row per active user (`IUserDirectory`). Don't put links to pages that don't exist yet (supplier messages have none until SUP-01).
 - New icons: add the name in `tools/build-icon-sprite.py`, `npm pack lucide-static`, rebuild; check the sprite diff only adds the new symbol.
 
 ## Naming

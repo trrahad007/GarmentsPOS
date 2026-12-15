@@ -75,7 +75,17 @@ public sealed record PurchaseOrderDetails(
     IReadOnlyList<OrderLineView> Lines)
 {
     public int Units => Lines.Sum(l => l.QuantityOrdered);
+
+    public int UnitsReceived => Lines.Sum(l => l.QuantityReceived);
+
+    /// <summary>Decisions taken on the order, oldest first (approved, rejected, cancelled, closed).</summary>
+    public IReadOnlyList<OrderEvent> History { get; init; } = [];
+
+    /// <summary>The users who created or submitted the order (for the self-approval rule).</summary>
+    public IReadOnlyList<string> RaisedByUserIds { get; init; } = [];
 }
+
+public sealed record OrderEvent(string What, DateTime AtLocal, string? By, string? Note);
 
 public sealed record OrderOption(int Id, string Name, string? Detail = null);
 
