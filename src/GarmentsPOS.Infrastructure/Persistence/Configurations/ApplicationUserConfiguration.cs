@@ -17,12 +17,15 @@ internal sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Ap
         builder.HasOne(u => u.Employee)
             .WithMany()
             .HasForeignKey(u => u.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.ClientNoAction);
 
         builder.HasOne(u => u.Supplier)
             .WithMany()
             .HasForeignKey(u => u.SupplierId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.ClientNoAction);
+
+        // ClientNoAction, not Restrict: employees and suppliers are soft-deleted, and with Restrict EF would clear
+        // SupplierId/EmployeeId on loaded logins when the parent is "removed", turning a portal login into a staff one.
 
         // An employee has at most one login; a supplier may have several.
         builder.HasIndex(u => u.EmployeeId).IsUnique().HasFilter("[EmployeeId] IS NOT NULL");

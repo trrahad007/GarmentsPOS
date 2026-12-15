@@ -68,3 +68,8 @@
   - **Branch:** `claude/stock-views` · commit `963fc86` · PR [#15](https://github.com/trrahad007/GarmentsPOS/pull/15)
   - **Build:** 0 warnings. **Tests:** local 477 passed / 9 skipped; **CI 486/486 passed**.
   - **Next task:** PPL-01 supplier management (prerequisite for purchasing), or INV-05 stock adjustments.
+- **14:19:** Owner approved; merged PR #15 (`ec234f1`).
+- **14:30:** Completed **PPL-01** supplier management (People → Suppliers: list, details with portal logins, add/edit with SUP-#### codes, activate/deactivate, remove when unused). Portal logins now follow their supplier: deactivating it blocks sign-in and ends sessions within 5 minutes. Fixed: login → supplier/employee links used `Restrict`, which made EF clear `SupplierId` on loaded logins when a supplier was soft-deleted.
+  - **Branch:** `claude/suppliers` · commit `146a215` · PR [#16](https://github.com/trrahad007/GarmentsPOS/pull/16)
+  - **Build:** 0 warnings. **Tests:** local 522 passed / 9 skipped; **CI 531/531 passed**.
+  - **Next task:** PUR-01 purchase orders (create/edit/submit).

@@ -39,7 +39,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | Done (PR #12) |
 | CAT-04 | Product images upload | M | CAT-02 | Todo |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
-| PPL-01 | Supplier management | M | UI-04 | Todo |
+| PPL-01 | Supplier management | M | UI-04 | InReview (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Todo |
 | PPL-03 | Employee management | M | UI-04 | Todo |
 | PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Todo |
@@ -49,7 +49,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | INV-01 | Warehouses; `StockBalances`, `StockTransactions`; `StockService` with atomic decrease/increase | M | CAT-03 | Done (PR #13) |
 | INV-02 | Opening balance posting + demo stock seed through `StockService` | M | INV-01 | Done (PR #14) |
-| INV-03 | Stock views: by product, by size/colour, by warehouse; movement history; low-stock list | M | INV-01 | InReview (PR #15) |
+| INV-03 | Stock views: by product, by size/colour, by warehouse; movement history; low-stock list | M | INV-01 | Done (PR #15) |
 | INV-04 | Rejections register and dispositions | M | PUR-04 | Todo |
 | INV-05 | Stock adjustments with approval | M | INV-01 | Todo |
 | INV-06 | Stock transfers | S | INV-01 | Todo |

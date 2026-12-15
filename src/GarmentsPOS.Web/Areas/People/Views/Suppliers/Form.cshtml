@@ -1,0 +1,92 @@
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@model SupplierFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add supplier" : "Edit supplier";
+    var crumbs = new List<Breadcrumb> { new("People"), new("Suppliers", Url.Action("Index")) };
+    crumbs.AddRange(Model.IsNew ? [new("Add")] : [new(Model.Name, Url.Action("Details", new { id = Model.Id })), new("Edit")]);
+    ViewData["Breadcrumbs"] = crumbs;
+    var action = Model.IsNew ? "Create" : "Edit";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="Code"></label>
+            @if (Model.IsNew)
+            {
+                <input class="gp-input gp-input--code" asp-for="Code" autocomplete="off" placeholder="@Model.SuggestedCode" aria-describedby="code-hint" />
+                <span class="gp-hint" id="code-hint">Leave empty to use @Model.SuggestedCode. It can't be changed later.</span>
+            }
+            else
+            {
+                <input class="gp-input gp-input--code" id="Code" value="@Model.Code" readonly aria-describedby="code-hint" />
+                <span class="gp-hint" id="code-hint">Fixed: used on purchase orders and payments.</span>
+            }
+            <span asp-validation-for="Code"></span>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Name"></label>
+            <input class="gp-input" asp-for="Name" autocomplete="off" required autofocus placeholder="Dhaka Fabrics" />
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="CompanyName"></label>
+            <input class="gp-input" asp-for="CompanyName" autocomplete="off" placeholder="Dhaka Fabrics Ltd." />
+            <span asp-validation-for="CompanyName"></span>
+        </div>
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="ContactPerson"></label>
+                <input class="gp-input" asp-for="ContactPerson" autocomplete="off" />
+                <span asp-validation-for="ContactPerson"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Phone"></label>
+                <input class="gp-input" asp-for="Phone" type="tel" autocomplete="off" inputmode="tel" placeholder="01712-345678" />
+                <span asp-validation-for="Phone"></span>
+            </div>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Email"></label>
+            <input class="gp-input" asp-for="Email" type="email" autocomplete="off" placeholder="orders@example.com" />
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Address"></label>
+            <textarea class="gp-input gp-textarea" asp-for="Address" rows="3"></textarea>
+            <span asp-validation-for="Address"></span>
+        </div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="PaymentTermsDays"></label>
+            <input class="gp-input gp-num" asp-for="PaymentTermsDays" type="number" min="0" max="365" step="1" aria-describedby="terms-hint" />
+            <span class="gp-hint" id="terms-hint">Days after goods are received that payment is due. 0 means on delivery.</span>
+            <span asp-validation-for="PaymentTermsDays"></span>
+        </div>
+
+        <div class="gp-check">
+            <input type="checkbox" asp-for="IsActive" />
+            <label asp-for="IsActive">Active</label>
+            <span class="gp-hint">Inactive suppliers can't receive purchase orders, and their portal logins can't sign in.</span>
+        </div>
+
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? "Add supplier" : "Save changes")</button>
+            @if (Model.IsNew)
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+            }
+            else
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            }
+        </div>
+    </form>
+</section>
