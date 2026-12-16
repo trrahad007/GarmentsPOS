@@ -31,6 +31,7 @@ public static class NavigationMenu
         new("Dashboard", "layout-dashboard", "Inventory", "Dashboard", "Index", Permissions.Dashboards.Inventory, Overview) { DistinctTitle = "Inventory dashboard" },
         new("Dashboard", "layout-dashboard", "Sales", "Dashboard", "Index", Permissions.Dashboards.Sales, Overview) { DistinctTitle = "Sales dashboard" },
         new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
+        new("Point of sale", "shopping-cart", "Sales", "Pos", "Index", Permissions.Sales.Pos, SalesSection),
         new("Cash register", "wallet", "Sales", "Register", "Index", Permissions.Sales.RegisterOperate, SalesSection),
         new("Register sessions", "receipt", "Sales", "RegisterSessions", "Index", Permissions.Sales.RegisterViewAll, SalesSection),
         new("Products", "package", "Catalog", "Products", "Index", Permissions.Catalog.View, CatalogSection),

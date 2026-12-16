@@ -144,6 +144,14 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Purchase order](docs/screenshots/purchase-order.png) | ![Approval](docs/screenshots/purchase-order-approval.png) |
 
+## Point of sale
+
+**Sales → Point of sale** (needs an open register). Search by name, style or SKU, filter by category, or scan a barcode (the scanner's Enter adds one unit); each product shows its size × colour variants with the stock left in the register's warehouse. The cart takes quantities and taka discounts per line plus an invoice discount (৳ or %), an optional customer (search by name or mobile), and one or more payments (cash, card, bKash, Nagad, bank — card and mobile need their reference). Every total on screen comes from the server; **Complete sale** (F9) prices everything again and, in one transaction, numbers the invoice (`INV-yyyy-######`), takes the stock, records the cost of each item and posts the payments. Cash over the total is change; anything unpaid becomes the customer's due within their credit limit (walk-ins pay in full). A discount above the cashier's limit needs a manager's login and password. A double click never sells twice. The register's expected cash now includes the cash taken.
+
+| Selling | Sale complete |
+|---|---|
+| ![Point of sale](docs/screenshots/point-of-sale.png) | ![Sale complete](docs/screenshots/sale-complete.png) |
+
 ## Customers
 
 Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.

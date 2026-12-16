@@ -71,6 +71,10 @@ public interface IApplicationDbContext
 
     DbSet<Customer> Customers { get; }
 
+    DbSet<Sale> Sales { get; }
+
+    DbSet<SaleLine> SaleLines { get; }
+
     DbSet<Payment> Payments { get; }
 
     DbSet<PaymentAllocation> PaymentAllocations { get; }

@@ -6,6 +6,7 @@ using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Features.Notifications;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.Administration;
+using GarmentsPOS.Domain.Finance;
 using GarmentsPOS.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -171,7 +172,7 @@ public sealed class CashRegisterService(
             return Result.Fail("register.reason", "You're closing someone else's session: say why, for example \"Shift ended without closing\".");
         }
 
-        var cash = CashSummaryFor(session);
+        var cash = await CashSummaryForAsync(session.Id, session.OpeningFloat, cancellationToken).ConfigureAwait(false);
         session.Status = CashRegisterSessionStatus.Closed;
         session.ClosedAt = clock.UtcNow;
         session.ClosedById = currentUser.UserId;
@@ -218,7 +219,7 @@ public sealed class CashRegisterService(
             s.Id, s.CashRegisterId, s.RegisterName, s.WarehouseName, s.OpenedBy, calendar.ToLocalTime(s.OpenedAt), s.BusinessDate,
             s.OpeningFloat, s.OpeningNotes, s.Status, s.ClosedAt is { } closed ? calendar.ToLocalTime(closed) : null,
             s.ClosedById is null ? null : names.GetValueOrDefault(s.ClosedById), s.ExpectedCash, s.CountedCash, s.Variance,
-            s.ClosingNotes, s.ForceCloseReason, s.Version, isMine, new CashSummary(s.OpeningFloat));
+            s.ClosingNotes, s.ForceCloseReason, s.Version, isMine, await CashSummaryForAsync(s.Id, s.OpeningFloat, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>All sessions, newest first, for holders of <c>register.view.all</c> (the controller checks the policy).</summary>
@@ -255,8 +256,17 @@ public sealed class CashRegisterService(
             page.Page, page.PageSize, page.TotalCount);
     }
 
-    /// <summary>What the drawer should hold. Cash payments, refunds and expenses are added here when they exist.</summary>
-    private static CashSummary CashSummaryFor(CashRegisterSession session) => new(session.OpeningFloat);
+    /// <summary>What the drawer should hold: float + posted cash received − posted cash paid out through the session.</summary>
+    private async Task<CashSummary> CashSummaryForAsync(int sessionId, decimal openingFloat, CancellationToken cancellationToken)
+    {
+        // Summed in memory: SQLite can't SUM decimals.
+        var cash = await db.Payments.AsNoTracking()
+            .Where(p => p.CashRegisterSessionId == sessionId && p.Status == PaymentStatus.Posted && p.PaymentMethod!.IsCash)
+            .Select(p => new { p.Direction, p.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new CashSummary(openingFloat,
+            cash.Where(p => p.Direction == PaymentDirection.Inbound).Sum(p => p.Amount),
+            cash.Where(p => p.Direction == PaymentDirection.Outbound).Sum(p => p.Amount));
+    }
 
     private async Task<Error?> ConflictAsync(int registerId, int employeeId, string registerName, CancellationToken cancellationToken)
     {

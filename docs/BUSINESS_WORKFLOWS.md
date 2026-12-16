@@ -85,6 +85,8 @@ Stock effect: **only step 7**, and only the accepted quantity.
 8. Insert `Payments` (Inbound, linked to session and customer) + `PaymentAllocations` to the sale; set `PaidAmount`, `DueAmount`.
 9. Commit. Write audit entry. Duplicate submits with the same idempotency key return the original sale.
 
+*Implementation (POS-04):* `CheckoutService.CheckoutAsync`. Tenders: card/mobile/bank can't exceed the total; cash beyond what's left after them is change (cash payment recorded = cash applied). A credit sale may have no money down if the customer's limit allows. Stock is taken from the cashier's open register's warehouse. Payments go through `PaymentService` inside the same transaction (allocation target `Sale`), and the register's expected cash = float + posted cash in − cash out through the session.
+
 **Collecting a due later:** Inbound payment allocated to one or more of the customer's sales with due > 0 (oldest first by default).
 
 **Sale cancellation** (Manager, permission `Sales.Cancel`; same business day by default):

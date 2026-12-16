@@ -2,10 +2,11 @@ using GarmentsPOS.Domain.Finance;
 
 namespace GarmentsPOS.Application.Features.Finance;
 
-/// <summary>What a payment can settle. Sales, sales returns and purchase returns join when they exist.</summary>
+/// <summary>What a payment can settle. Sales returns and purchase returns join when they exist.</summary>
 public enum AllocationTarget
 {
     GoodsReceipt,
+    Sale,
 }
 
 public sealed record AllocationRequest(AllocationTarget Target, int TargetId, decimal Amount);
@@ -49,8 +50,11 @@ public sealed record PaymentDetails(
     Guid Version,
     IReadOnlyList<PaymentAllocationView> Allocations);
 
-/// <summary>A receipt whose cached paid amount doesn't match its posted allocations (should never happen).</summary>
-public sealed record PaidAmountMismatch(int GoodsReceiptId, decimal Cached, decimal FromAllocations);
+/// <summary>A document whose cached paid amount doesn't match its posted allocations (should never happen).</summary>
+public sealed record PaidAmountMismatch(AllocationTarget Target, int DocumentId, decimal Cached, decimal FromAllocations)
+{
+    public int GoodsReceiptId => DocumentId;
+}
 
 public static class PaymentLimits
 {

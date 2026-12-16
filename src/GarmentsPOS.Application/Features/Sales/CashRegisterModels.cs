@@ -9,12 +9,12 @@ public sealed record RegisterOption(int Id, string Name, string WarehouseName, i
 }
 
 /// <summary>
-/// How the cash expected in the drawer is made up. Today only the opening float exists; cash sales, refunds and cash
-/// expenses join this breakdown when payments do (POS-04, FIN-01).
+/// How the cash expected in the drawer is made up: the opening float, plus cash received (sales, dues), minus cash
+/// paid out (refunds) through this session. Cash expenses join when they exist (FIN-04).
 /// </summary>
-public sealed record CashSummary(decimal OpeningFloat)
+public sealed record CashSummary(decimal OpeningFloat, decimal CashIn = 0m, decimal CashOut = 0m)
 {
-    public decimal ExpectedCash => OpeningFloat;
+    public decimal ExpectedCash => OpeningFloat + CashIn - CashOut;
 }
 
 public sealed record RegisterSessionDetails(
