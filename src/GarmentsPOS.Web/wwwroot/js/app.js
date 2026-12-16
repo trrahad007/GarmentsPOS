@@ -131,6 +131,17 @@
         });
     }
 
+    // ---- Goods receiving: "Accept everything outstanding" fills each row's accepted box and clears rejections ----
+    document.querySelectorAll("form[data-gp-grn]").forEach((form) => {
+        const fill = form.querySelector("[data-gp-grn-fill]");
+        if (!fill) { return; }
+        fill.addEventListener("click", () => {
+            form.querySelectorAll("[data-gp-grn-accepted]").forEach((box) => { box.value = box.dataset.outstanding; });
+            form.querySelectorAll("[data-gp-grn-rejected]").forEach((box) => { box.value = ""; });
+            toast("info", "Every outstanding item is marked accepted. Change any that were faulty or missing before posting.");
+        });
+    });
+
     // ---- Variant generator: live count of the size × colour combinations that will be created ----
     document.querySelectorAll("form[data-gp-matrix]").forEach((form) => {
         const existing = new Set((form.dataset.gpExisting || "").split(",").filter(Boolean));

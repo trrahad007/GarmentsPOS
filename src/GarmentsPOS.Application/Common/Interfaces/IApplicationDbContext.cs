@@ -49,6 +49,14 @@ public interface IApplicationDbContext
 
     DbSet<PurchaseOrderLine> PurchaseOrderLines { get; }
 
+    DbSet<GoodsReceipt> GoodsReceipts { get; }
+
+    DbSet<GoodsReceiptLine> GoodsReceiptLines { get; }
+
+    DbSet<RejectionReason> RejectionReasons { get; }
+
+    DbSet<Rejection> Rejections { get; }
+
     DbSet<Employee> Employees { get; }
 
     DbSet<Supplier> Suppliers { get; }

@@ -56,10 +56,11 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
 | PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Done (PR #18) |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
-| PUR-04 | Goods receipt with inspection (accepted/rejected/reasons/evidence), posting, average cost | M | PUR-02, INV-01 | Todo |
-| PUR-05 | Purchase order and receipt lists/details for Manager and Inventory Officer | M | PUR-04 | Todo |
+| PUR-04 | Goods receipt with inspection (accepted/rejected/reasons), posting, average cost; receipt list/details | M | PUR-02, INV-01 | InReview (PR #22) |
+| PUR-04b | Evidence photo upload on receipt lines and rejections | S | PUR-04 | Todo |
+| PUR-05 | Purchase order and receipt lists/details for Manager and Inventory Officer (lists and details exist since PUR-01/PUR-04; remaining: filters by date/status, print) | M | PUR-04 | Todo |
 | SUP-01 | Supplier portal dashboard + PO list/detail (own only) | M | PUR-02 | Done (PR #20) |
-| SUP-02 | Supplier confirm/decline PO (with reason, notifications) | S | SUP-01 | InReview (PR #21) |
+| SUP-02 | Supplier confirm/decline PO (with reason, notifications) | S | SUP-01 | Done (PR #21) |
 | SUP-02b | Supplier shipment submission/updates | M | SUP-02, PUR-03 | Todo |
 | SUP-03 | Supplier receipts, returns, payments and balance views | M | FIN-03 | Todo |
 | SUP-04 | Supplier portal polish (invoice print, filters) | S | SUP-03 | Todo |

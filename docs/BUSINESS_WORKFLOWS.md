@@ -35,6 +35,8 @@ stateDiagram-v2
     Approved --> SupplierRejected: Supplier rejects (reason)
     SupplierConfirmed --> PartiallyReceived: GRN posted, lines outstanding
     SupplierConfirmed --> Received: GRN posted, all lines complete
+    Approved --> PartiallyReceived: GRN posted without online confirmation
+    Approved --> Received: GRN posted without online confirmation
     PartiallyReceived --> Received
     PartiallyReceived --> Closed: Manager short-closes remainder
     Received --> Closed
@@ -51,8 +53,8 @@ stateDiagram-v2
 | 3. Approve / reject | Manager | Approve: `Approved`, supplier users notified. Reject: reason required, back to creator | Optional setting blocks self-approval; RowVersion prevents double approval |
 | 4. Supplier response | Supplier | Confirm, or reject with reason | Only for own supplier's POs in `Approved` |
 | 5. Shipment | Supplier | Adds `SupplierShipment` (reference, carrier, expected arrival); status updates Dispatched → InTransit | Only on `SupplierConfirmed` / `PartiallyReceived` POs |
-| 6. Receive | Inventory Officer | Creates GRN draft against the PO; per line enters **received**, **accepted**, **rejected** + reason + notes; optional evidence photo | `accepted + rejected = received`; cumulative received ≤ ordered (over-delivery refused; surplus must be handled as a new PO) |
-| 7. Post GRN | Inventory Officer | **One transaction**: number GRN; for each line `StockService.Increase(accepted, GoodsReceipt)`; recompute average cost; create `Rejections` rows for rejected qty; update PO line received/accepted totals and PO status; set `AcceptedTotal` (payable) | Posted GRNs are immutable; corrections go through purchase return or adjustment |
+| 6. Receive | Inventory Officer, Manager (`purchasing.receive`) | Opens **Receive goods** on the PO; per line enters **accepted** and **rejected** (received = their sum) + reason + notes, and the supplier's invoice/challan number. Saving posts the receipt (v1 keeps no GRN drafts). Evidence photos come with PUR-04b | Order must be `Approved`, `SupplierConfirmed` or `PartiallyReceived` (goods arriving count as confirmation, so suppliers without a portal login still work); `accepted + rejected = received`; cumulative received ≤ ordered (over-delivery refused; surplus must be handled as a new PO); a rejection needs a reason; an invoice number is received once per supplier; the PO `Version` from the form must still be current |
+| 7. Post GRN | (same step) | **One transaction**: number GRN; for each line `StockService.Increase(accepted, GoodsReceipt)`; recompute average cost; create `Rejections` rows for rejected qty (managers notified); update PO line received/accepted totals and PO status; set `AcceptedTotal` (payable). Any failure rolls everything back | Posted GRNs are immutable; corrections go through purchase return or adjustment |
 | 8. Pay supplier | Manager | `Payment` (Outbound) allocated across one or more posted GRNs | Allocation ≤ outstanding on each GRN; total allocations = payment amount |
 
 Stock effect: **only step 7**, and only the accepted quantity.

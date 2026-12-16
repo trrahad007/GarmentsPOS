@@ -1,0 +1,72 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model GoodsReceiptListViewModel
+@{
+    ViewData["Title"] = "Goods receipts";
+    ViewData["Subtitle"] = "Deliveries received against purchase orders. Accepted goods went into stock; rejected goods are held apart.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Goods receipts") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        @if (q.SupplierId is { } supplierId)
+        {
+            <input type="hidden" name="supplierId" value="@supplierId" />
+        }
+        <label class="gp-visually-hidden" for="grn-search">Search</label>
+        <input class="gp-input gp-filters__search" id="grn-search" type="search" name="q" value="@q.Search" placeholder="GRN, PO, invoice number or supplier" autocomplete="off" />
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No receipts match", "Try another number or supplier.")
+            : new EmptyState("truck", "No goods received yet", "Open an approved purchase order and choose Receive goods when the delivery arrives.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Receipt</th>
+                        <th scope="col">Received</th>
+                        <th scope="col">Supplier</th>
+                        <th scope="col">PO</th>
+                        <th scope="col">Invoice</th>
+                        <th scope="col">Warehouse</th>
+                        <th scope="col" class="gp-num">Accepted</th>
+                        <th scope="col" class="gp-num">Rejected</th>
+                        <th scope="col" class="gp-num">Accepted value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@row.Id"><code>@row.GrnNumber</code></a></td>
+                            <td class="gp-nowrap">@row.ReceivedAtLocal.ToString("d MMM yyyy")</td>
+                            <td>@row.SupplierName</td>
+                            <td><a class="gp-link" asp-controller="Orders" asp-action="Details" asp-route-id="@row.PurchaseOrderId"><code>@row.PoNumber</code></a></td>
+                            <td>@(row.SupplierInvoiceNumber ?? "—")</td>
+                            <td>@row.WarehouseName</td>
+                            <td class="gp-num">@row.UnitsAccepted.ToString("N0")</td>
+                            <td class="gp-num">@if (row.UnitsRejected > 0) { <span class="gp-badge gp-badge--danger">@row.UnitsRejected.ToString("N0")</span> } else { <span>0</span> }</td>
+                            <td class="gp-num">@Money.Format(row.AcceptedTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

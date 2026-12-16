@@ -1,0 +1,98 @@
+@using GarmentsPOS.Application.Features.Purchasing
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model GoodsReceiptDetails
+@{
+    ViewData["Title"] = Model.GrnNumber;
+    ViewData["Subtitle"] = $"{Model.SupplierName} · {Model.PoNumber}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Goods receipts", Url.Action("Index")), new(Model.GrnNumber) };
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--secondary" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.PurchaseOrderId">Open @Model.PoNumber</a>
+}
+
+@if (Model.UnitsRejected > 0)
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        @Model.UnitsRejected.ToString("N0") unit@(Model.UnitsRejected == 1 ? " was" : "s were") rejected. They're held apart from stock and aren't part of the amount owed to the supplier.
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Accepted value</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.AcceptedTotal)</div>
+            <div class="gp-figure__note">Owed to the supplier for this delivery</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Units</div>
+            <div class="gp-figure__value gp-figure__value--text">@Model.UnitsAccepted.ToString("N0") accepted</div>
+            <div class="gp-figure__note">@Model.UnitsReceived.ToString("N0") received, @Model.UnitsRejected.ToString("N0") rejected</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Into stock at</div>
+            <div class="gp-figure__value gp-figure__value--text">@Model.WarehouseName</div>
+            <div class="gp-figure__note">Supplier invoice @(Model.SupplierInvoiceNumber ?? "not given")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Received</div>
+            <div class="gp-figure__value gp-figure__value--text">@Model.ReceivedAtLocal.ToString("d MMM yyyy")</div>
+            <div class="gp-figure__note">@Model.ReceivedAtLocal.ToString("h:mm tt")@(Model.ReceivedBy is null ? "" : $" by {Model.ReceivedBy}")</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="grn-items">
+    <div class="gp-panel__header"><h2 id="grn-items">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour / size</th>
+                    <th scope="col" class="gp-num">Received</th>
+                    <th scope="col" class="gp-num">Accepted</th>
+                    <th scope="col" class="gp-num">Rejected</th>
+                    <th scope="col">Reason / notes</th>
+                    <th scope="col" class="gp-num">Unit cost</th>
+                    <th scope="col" class="gp-num">Accepted value</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td><code>@line.Sku</code><div class="gp-muted gp-cell-note">@line.ProductName</div></td>
+                        <td>@line.ColorName · @line.SizeName</td>
+                        <td class="gp-num">@line.QuantityReceived.ToString("N0")</td>
+                        <td class="gp-num">@line.QuantityAccepted.ToString("N0")</td>
+                        <td class="gp-num">@if (line.QuantityRejected > 0) { <span class="gp-badge gp-badge--danger">@line.QuantityRejected.ToString("N0")</span> } else { <span>0</span> }</td>
+                        <td>@(line.RejectionReason ?? "")@if (line.InspectionNotes is not null) { <div class="gp-muted gp-cell-note">@line.InspectionNotes</div> }</td>
+                        <td class="gp-num">@PurchaseOrderLabels.Cost(line.UnitCost)</td>
+                        <td class="gp-num">@Money.Format(line.AcceptedValue)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="2">Total</th>
+                    <td class="gp-num"><strong>@Model.UnitsReceived.ToString("N0")</strong></td>
+                    <td class="gp-num"><strong>@Model.UnitsAccepted.ToString("N0")</strong></td>
+                    <td class="gp-num"><strong>@Model.UnitsRejected.ToString("N0")</strong></td>
+                    <td colspan="2"></td>
+                    <td class="gp-num"><strong>@Money.Format(Model.AcceptedTotal)</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+@if (Model.Notes is not null)
+{
+    <section class="gp-panel">
+        <div class="gp-panel__header"><h2>Notes</h2></div>
+        <p class="gp-panel__body gp-pre-line">@Model.Notes</p>
+    </section>
+}

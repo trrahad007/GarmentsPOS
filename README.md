@@ -144,6 +144,20 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Purchase order](docs/screenshots/purchase-order.png) | ![Approval](docs/screenshots/purchase-order-approval.png) |
 
+## Goods receiving
+
+When a delivery arrives, an inventory officer or manager opens the purchase order and chooses **Receive goods**. For each item they count what is **accepted** and what is **rejected** (with a reason such as *Damaged* or *Wrong size*), add the supplier's invoice or challan number, and post. Posting is one transaction:
+
+- accepted goods go into the order's warehouse as `GoodsReceipt` stock movements at the order's cost, and the item's weighted average cost is updated;
+- rejected goods are recorded separately (`Rejections`) and never become stock; managers are notified;
+- the order moves to **Partly received** or **Received**, and the receipt (`GRN-yyyy-######`) records the amount owed for the accepted goods.
+
+Over-delivery, a rejection without a reason, a repeated invoice number, or an order someone else just changed are refused, and nothing is saved. Receipts are listed under **Purchasing → Goods receipts** and on each order.
+
+| Receiving a delivery | The posted receipt |
+|---|---|
+| ![Receive goods](docs/screenshots/goods-receiving.png) | ![Goods receipt](docs/screenshots/goods-receipt.png) |
+
 ## Supplier portal
 
 Supplier logins see their own company, open orders (awaiting confirmation, open, units to deliver, value) and **Purchase orders**: every order of *their* supplier from the moment it was approved, with items, barcodes, agreed prices, delivery warehouse and dates, and what has been delivered. Drafts, orders awaiting approval, rejected orders, other suppliers' orders, internal notes, approver names and average costs are never shown; any other id is "not found". Notifications about their orders open the portal page.

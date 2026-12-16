@@ -118,6 +118,56 @@ public sealed class StockDatabaseTests(SqlServerFixture sqlServer)
         }
     }
 
+    [Fact]
+    public async Task Two_people_receiving_the_same_order_at_once_cannot_both_post()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "receiverace");
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
+        var (variantId, warehouseId) = await CreateVariantAsync(provider);
+        int orderId, lineId;
+        Guid version;
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var supplier = new GarmentsPOS.Domain.People.Supplier { SupplierCode = "SUP-9001", SupplierName = "Race supplier" };
+            db.Suppliers.Add(supplier);
+            await db.SaveChangesAsync(_ct);
+            var order = new GarmentsPOS.Domain.Purchasing.PurchaseOrder
+            {
+                PoNumber = "PO-RACE-1", SupplierId = supplier.Id, WarehouseId = warehouseId, OrderDate = new DateOnly(2026, 12, 16),
+                Status = GarmentsPOS.Domain.Purchasing.PurchaseOrderStatus.Approved, ApprovedAt = DateTime.UtcNow, Subtotal = 1000m, TotalAmount = 1000m,
+            };
+            order.Lines.Add(new GarmentsPOS.Domain.Purchasing.PurchaseOrderLine { VariantId = variantId, QuantityOrdered = 10, UnitCost = 100m });
+            db.PurchaseOrders.Add(order);
+            await db.SaveChangesAsync(_ct);
+            (orderId, lineId, version) = (order.Id, order.Lines[0].Id, order.Version);
+        }
+
+        // Five people post 4 units each against the same version of the order: at most one may win.
+        var outcomes = await Task.WhenAll(Enumerable.Range(0, 5).Select(async _ =>
+        {
+            await using var scope = provider.CreateAsyncScope();
+            var receipts = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Purchasing.GoodsReceiptService>();
+            try
+            {
+                var result = await receipts.PostAsync(orderId, new() { Version = version, Lines = [new(lineId, 4, 0)] }, _ct);
+                return result.IsSuccess;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
+        }));
+
+        Assert.Equal(1, outcomes.Count(won => won));
+        await using var check = provider.CreateAsyncScope();
+        var checkDb = check.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(1, await checkDb.GoodsReceipts.CountAsync(g => g.PurchaseOrderId == orderId, _ct));
+        Assert.Equal(4, await checkDb.PurchaseOrderLines.Where(l => l.Id == lineId).Select(l => l.QuantityReceived).SingleAsync(_ct));
+        Assert.Equal(4, await check.ServiceProvider.GetRequiredService<StockService>().GetOnHandAsync(variantId, warehouseId, _ct));
+        Assert.Empty(await check.ServiceProvider.GetRequiredService<StockService>().FindMismatchesAsync(_ct));
+    }
+
     private static StockMovement Opening(int variantId, int warehouseId, int quantity) =>
         new(variantId, warehouseId, quantity, StockTransactionType.OpeningBalance, StockSourceType.OpeningBalance);
 

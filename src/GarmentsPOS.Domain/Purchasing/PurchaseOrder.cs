@@ -30,6 +30,13 @@ public static class PurchaseOrderStatuses
         or PurchaseOrderStatus.PendingApproval or PurchaseOrderStatus.Rejected or PurchaseOrderStatus.Approved
         or PurchaseOrderStatus.SupplierConfirmed or PurchaseOrderStatus.SupplierRejected;
 
+    /// <summary>
+    /// Statuses in which goods can be received. Approved counts too: a supplier without a portal login never confirms
+    /// online, and goods arriving at the door are the confirmation.
+    /// </summary>
+    public static bool IsReceivable(PurchaseOrderStatus status) => status is PurchaseOrderStatus.Approved
+        or PurchaseOrderStatus.SupplierConfirmed or PurchaseOrderStatus.PartiallyReceived;
+
     /// <summary>Statuses in which the supplier can see the order (from approval on, unless it never got there).</summary>
     public static bool IsVisibleToSupplier(PurchaseOrderStatus status) => status is PurchaseOrderStatus.Approved
         or PurchaseOrderStatus.SupplierConfirmed or PurchaseOrderStatus.SupplierRejected or PurchaseOrderStatus.PartiallyReceived

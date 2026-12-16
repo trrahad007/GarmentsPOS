@@ -1,0 +1,121 @@
+@using GarmentsPOS.Application.Features.Purchasing
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ReceiveGoodsViewModel
+@{
+    var f = Model.Form!;
+    ViewData["Title"] = $"Receive goods: {f.PoNumber}";
+    ViewData["Subtitle"] = $"{f.SupplierName} · delivering to {f.WarehouseName}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("Purchasing"), new("Purchase orders", Url.Action("Index", "Orders")), new(f.PoNumber, Url.Action("Details", "Orders", new { id = f.PurchaseOrderId })), new("Receive goods"),
+    };
+    var errors = ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct().ToList();
+    var index = 0;
+}
+
+<form method="post" asp-action="Create" asp-route-orderId="@f.PurchaseOrderId" data-gp-grn
+      data-gp-confirm="Post this receipt? Accepted goods go into @f.WarehouseName stock and can't be edited afterwards." data-gp-confirm-action="Post receipt" data-gp-confirm-tone="primary">
+    <input type="hidden" name="Version" value="@Model.Version" />
+
+    @if (errors.Count > 0)
+    {
+        <div class="gp-alert gp-alert--danger" role="alert">
+            <ul class="gp-alert__list">
+                @foreach (var error in errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <section class="gp-panel" aria-labelledby="grn-delivery">
+        <div class="gp-panel__header"><h2 id="grn-delivery">Delivery</h2></div>
+        <div class="gp-panel__body gp-grn-header">
+            <div class="gp-field">
+                <label class="gp-label" for="grn-invoice">Supplier invoice or challan number <span class="gp-muted">(optional)</span></label>
+                <input class="gp-input" id="grn-invoice" name="SupplierInvoiceNumber" value="@Model.SupplierInvoiceNumber" maxlength="50" autocomplete="off" />
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="grn-notes">Notes <span class="gp-muted">(optional)</span></label>
+                <input class="gp-input" id="grn-notes" name="Notes" value="@Model.Notes" maxlength="1000" placeholder="For example: 2 cartons, driver Karim" />
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="grn-lines">
+        <div class="gp-panel__header">
+            <h2 id="grn-lines">Inspect the items</h2>
+            <button type="button" class="gp-button gp-button--secondary" data-gp-grn-fill>Accept everything outstanding</button>
+        </div>
+        <p class="gp-panel__body gp-muted gp-grn-hint">
+            Count what arrived. Put good items under <strong>Accepted</strong>: they go into stock at the agreed cost.
+            Put faulty items under <strong>Rejected</strong> with a reason: they're recorded separately and never sold. Leave items that didn't arrive empty.
+        </p>
+        <div class="table-responsive">
+            <table class="table gp-table gp-grn-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Colour / size</th>
+                        <th scope="col" class="gp-num">Ordered</th>
+                        <th scope="col" class="gp-num">Still to receive</th>
+                        <th scope="col" class="gp-num">Unit cost</th>
+                        <th scope="col">Accepted</th>
+                        <th scope="col">Rejected</th>
+                        <th scope="col">Reason / notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in f.Lines)
+                    {
+                        var entered = Model.Entered(line.PurchaseOrderLineId);
+                        <tr class="@(line.Outstanding == 0 ? "gp-row--muted" : null)">
+                            <td><code>@line.Sku</code><div class="gp-muted gp-cell-note">@line.ProductName</div></td>
+                            <td>@line.ColorName · @line.SizeName</td>
+                            <td class="gp-num">@line.QuantityOrdered.ToString("N0")</td>
+                            <td class="gp-num">@if (line.Outstanding == 0) { <span class="gp-badge gp-badge--success">Done</span> } else { @line.Outstanding.ToString("N0") }</td>
+                            <td class="gp-num">@PurchaseOrderLabels.Cost(line.UnitCost)</td>
+                            @if (line.Outstanding == 0)
+                            {
+                                <td colspan="3" class="gp-muted">Received in full</td>
+                            }
+                            else
+                            {
+                                var i = index++;
+                                <td>
+                                    <input type="hidden" name="Lines[@i].PurchaseOrderLineId" value="@line.PurchaseOrderLineId" />
+                                    <label class="gp-visually-hidden" for="grn-acc-@i">Accepted @line.Sku</label>
+                                    <input class="gp-input gp-input--cell" id="grn-acc-@i" name="Lines[@i].Accepted" type="number" min="0" max="@line.Outstanding" step="1" inputmode="numeric"
+                                           value="@entered?.Accepted" data-gp-grn-accepted data-outstanding="@line.Outstanding" />
+                                </td>
+                                <td>
+                                    <label class="gp-visually-hidden" for="grn-rej-@i">Rejected @line.Sku</label>
+                                    <input class="gp-input gp-input--cell" id="grn-rej-@i" name="Lines[@i].Rejected" type="number" min="0" max="@line.Outstanding" step="1" inputmode="numeric"
+                                           value="@entered?.Rejected" data-gp-grn-rejected />
+                                </td>
+                                <td class="gp-grn-reason">
+                                    <label class="gp-visually-hidden" for="grn-reason-@i">Rejection reason for @line.Sku</label>
+                                    <select class="gp-input" id="grn-reason-@i" name="Lines[@i].RejectionReasonId">
+                                        <option value="">No rejections</option>
+                                        @foreach (var reason in f.Reasons)
+                                        {
+                                            <option value="@reason.Id" selected="@(entered?.RejectionReasonId == reason.Id)">@reason.Name</option>
+                                        }
+                                    </select>
+                                    <label class="gp-visually-hidden" for="grn-note-@i">Inspection notes for @line.Sku</label>
+                                    <input class="gp-input" id="grn-note-@i" name="Lines[@i].Notes" value="@entered?.Notes" maxlength="500" placeholder="Notes (optional)" />
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer gp-form__actions">
+            <a class="gp-button gp-button--ghost" asp-controller="Orders" asp-action="Details" asp-route-id="@f.PurchaseOrderId">Cancel</a>
+            <button type="submit" class="gp-button gp-button--primary">Post receipt</button>
+        </div>
+    </section>
+</form>
