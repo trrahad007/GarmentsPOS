@@ -68,6 +68,8 @@ public interface IApplicationDbContext
 
     DbSet<Supplier> Suppliers { get; }
 
+    DbSet<Customer> Customers { get; }
+
     /// <summary>Used by services to open a transaction around multi-table stock and money writes.</summary>
     DatabaseFacade Database { get; }
 

@@ -144,6 +144,12 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Purchase order](docs/screenshots/purchase-order.png) | ![Approval](docs/screenshots/purchase-order-approval.png) |
 
+## Customers
+
+Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.
+
+![Customers](docs/screenshots/customers.png)
+
 ## Cash registers
 
 Before selling, a salesperson opens a register (**Sales → Cash register**): they pick a free till (Counter 1, Counter 2) and count the opening float. Each register and each employee can have only one open session; the database enforces it even when two tills race. At the end of the shift they count the drawer and close it: the difference from the expected cash is recorded, and managers are notified when it's over the threshold (৳100 unless set otherwise). Managers see every session under **Sales → Register sessions** and can close one that was left open, with a reason. Payment methods (Cash, Card, bKash, Nagad, Bank transfer) and two registers are created in every new database.

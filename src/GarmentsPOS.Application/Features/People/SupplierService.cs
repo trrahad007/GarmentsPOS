@@ -1,9 +1,9 @@
 using System.Globalization;
-using System.Net.Mail;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Common.Paging;
 using GarmentsPOS.Application.Common.Results;
 using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Application.Common.Validation;
 using GarmentsPOS.Domain.People;
 using Microsoft.EntityFrameworkCore;
 
@@ -217,29 +217,13 @@ public sealed class SupplierService(IApplicationDbContext db, IPortalAccounts po
         && code.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '-')
         && code[0] != '-' && code[^1] != '-';
 
-    /// <summary>Digits with optional leading + and separators (space, hyphen, brackets); 6–15 digits.</summary>
-    public static bool IsValidPhone(string phone)
-    {
-        ArgumentNullException.ThrowIfNull(phone);
-        var digits = phone.Count(char.IsAsciiDigit);
-        return phone.Length <= SupplierLimits.PhoneLength
-            && digits is >= 6 and <= 15
-            && phone.Select((c, i) => char.IsAsciiDigit(c) || c is ' ' or '-' or '(' or ')' || (c == '+' && i == 0)).All(ok => ok);
-    }
+    public static bool IsValidPhone(string phone) => ContactFormat.IsValidPhone(phone);
 
-    public static bool IsValidEmail(string email)
-    {
-        ArgumentNullException.ThrowIfNull(email);
-        return email.Length <= SupplierLimits.EmailLength
-            && MailAddress.TryCreate(email, out var parsed)
-            && string.Equals(parsed.Address, email, StringComparison.OrdinalIgnoreCase)
-            && parsed.Host.Contains('.', StringComparison.Ordinal);
-    }
+    public static bool IsValidEmail(string email) => ContactFormat.IsValidEmail(email);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private static string? CleanPhone(string? value) =>
-        Clean(value) is { } phone ? string.Join(' ', phone.Split(' ', StringSplitOptions.RemoveEmptyEntries)) : null;
+    private static string? CleanPhone(string? value) => ContactFormat.CleanPhone(value);
 
     private static Result<int> Fail(string code, string message) => Result<int>.Fail(code, message);
 

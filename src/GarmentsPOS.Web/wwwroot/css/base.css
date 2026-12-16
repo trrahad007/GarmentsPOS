@@ -60,6 +60,8 @@ a:hover {
 .gp-field {
     display: grid;
     gap: var(--gp-space-2);
+    /* In a row of fields, a taller neighbour (e.g. one with a hint) must not spread this field's label and input apart. */
+    align-content: start;
 }
 
 .gp-label {

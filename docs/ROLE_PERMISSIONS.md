@@ -185,4 +185,4 @@ The matrix above is implemented in code; these files are the source of truth and
 | Inventory | InventoryOfficer, Manager, Admin |
 | Supplier | Supplier |
 | Catalog | Admin, Manager, InventoryOfficer, SalesEmployee (pages then require `catalog.view` or `catalog.manage`) |
-| People | Admin, Manager, InventoryOfficer (suppliers need `suppliers.view`, changes `suppliers.manage`; SalesEmployee joins with customers in PPL-02) |
+| People | Admin, Manager, InventoryOfficer, SalesEmployee (suppliers need `suppliers.view`, changes `suppliers.manage`; customers need `customers.view` / `customers.manage`, so sales staff reach customers only; credit limits need `customers.creditlimit.edit`, checked in `CustomerService`) |

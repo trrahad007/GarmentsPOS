@@ -41,3 +41,23 @@ internal sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.HasIndex(s => s.SupplierName);
     }
 }
+
+internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
+{
+    public void Configure(EntityTypeBuilder<Customer> builder)
+    {
+        builder.ToTable("Customers", t => t.HasCheckConstraint("CK_Customers_CreditLimit", "[CreditLimit] >= 0"));
+
+        builder.Property(c => c.CustomerCode).HasMaxLength(20).IsRequired();
+        builder.Property(c => c.FullName).HasMaxLength(150).IsRequired();
+        builder.Property(c => c.Phone).HasMaxLength(20);
+        builder.Property(c => c.PhoneKey).HasMaxLength(20);
+        builder.Property(c => c.Email).HasMaxLength(256);
+        builder.Property(c => c.Address).HasMaxLength(500);
+
+        builder.HasIndex(c => c.CustomerCode).IsUnique().HasFilter("[IsDeleted] = 0");
+        // One current customer per phone number; removed customers free their number.
+        builder.HasIndex(c => c.PhoneKey).IsUnique().HasFilter("[IsDeleted] = 0 AND [PhoneKey] IS NOT NULL");
+        builder.HasIndex(c => c.FullName);
+    }
+}

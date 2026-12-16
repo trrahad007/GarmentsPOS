@@ -40,7 +40,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-04 | Product images upload | M | CAT-02 | Todo |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
-| PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Todo |
+| PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | InReview (PR #25) |
 | PPL-03 | Employee management | M | UI-04 | Todo |
 | PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Todo |
 
@@ -68,7 +68,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## POS and finance
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| POS-01 | Payment methods; cash registers; open/close session with expected vs counted cash | M | FND-08 | InReview (PR #24) |
+| POS-01 | Payment methods; cash registers; open/close session with expected vs counted cash | M | FND-08 | Done (PR #24) |
 | POS-02 | `PricingCalculator` (line/invoice discounts, proration, VAT, rounding) + unit tests | M | CAT-03 | Done (PR #23) |
 | POS-03 | POS screen: search, barcode, category filter, variant picker, cart, customer, tenders, shortcuts | M | UI-03, POS-01 | Todo |
 | POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | Todo |

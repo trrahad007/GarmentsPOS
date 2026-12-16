@@ -76,6 +76,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Rejection> Rejections => Set<Rejection>();
 
+    public DbSet<Customer> Customers => Set<Customer>();
+
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
 
     public DbSet<CashRegister> CashRegisters => Set<CashRegister>();
