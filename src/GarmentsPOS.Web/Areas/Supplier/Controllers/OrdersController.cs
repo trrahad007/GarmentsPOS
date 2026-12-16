@@ -1,6 +1,8 @@
+using GarmentsPOS.Application.Common.Results;
 using GarmentsPOS.Application.Features.SupplierPortal;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Web.Areas.Supplier.ViewModels;
+using GarmentsPOS.Web.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,4 +27,33 @@ public sealed class OrdersController(SupplierPortalService portal) : Controller
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
         await portal.GetAsync(id, cancellationToken) is { } order ? View(order) : NotFound();
+
+    [HttpPost("{id:int}/confirm")]
+    [Authorize(Policy = Permissions.SupplierPortal.OrdersRespond)]
+    public async Task<IActionResult> Confirm(int id, Guid version, CancellationToken cancellationToken) =>
+        Answered(id, await portal.ConfirmAsync(id, version, cancellationToken), "Order confirmed. The shop has been told.");
+
+    [HttpPost("{id:int}/decline")]
+    [Authorize(Policy = Permissions.SupplierPortal.OrdersRespond)]
+    public async Task<IActionResult> Decline(int id, Guid version, string? reason, CancellationToken cancellationToken) =>
+        Answered(id, await portal.DeclineAsync(id, version, reason, cancellationToken), "Order declined. The shop has been told why.");
+
+    private IActionResult Answered(int id, Result result, string success)
+    {
+        if (result.IsFailure)
+        {
+            if (result.Errors[0].Code == "supplierportal.not_found")
+            {
+                return NotFound();
+            }
+
+            this.ToastError(result.Errors[0].Message);
+        }
+        else
+        {
+            this.ToastSuccess(success);
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
 }

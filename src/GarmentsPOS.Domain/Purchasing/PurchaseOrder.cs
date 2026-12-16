@@ -98,8 +98,13 @@ public sealed class PurchaseOrder : AuditableEntity, IFinancialRecord, IConcurre
 
     public string? CloseReason { get; set; }
 
+    /// <summary>When the supplier confirmed or declined the order in the portal.</summary>
     public DateTime? SupplierRespondedAt { get; set; }
 
+    /// <summary>The supplier's portal login that confirmed or declined the order.</summary>
+    public string? SupplierRespondedById { get; set; }
+
+    /// <summary>The supplier's reason for declining.</summary>
     public string? SupplierRejectionReason { get; set; }
 
     public Guid Version { get; set; }

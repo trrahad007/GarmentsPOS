@@ -73,7 +73,7 @@ public sealed class PurchaseOrderService(
                 p.Subtotal, p.TotalAmount, p.Notes, p.CreatedById, p.CreatedAt, p.SubmittedById, p.SubmittedAt,
                 p.ApprovalNote, p.SupplierRejectionReason, p.Version,
                 p.ApprovedById, p.ApprovedAt, p.RejectedById, p.RejectedAt, p.CancelledById, p.CancelledAt, p.CancellationReason,
-                p.ClosedById, p.ClosedAt, p.CloseReason,
+                p.ClosedById, p.ClosedAt, p.CloseReason, p.SupplierRespondedById, p.SupplierRespondedAt,
             })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (order is null)
@@ -95,7 +95,7 @@ public sealed class PurchaseOrderService(
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-        var userIds = new[] { order.CreatedById, order.SubmittedById, order.ApprovedById, order.RejectedById, order.CancelledById, order.ClosedById }
+        var userIds = new[] { order.CreatedById, order.SubmittedById, order.ApprovedById, order.RejectedById, order.CancelledById, order.ClosedById, order.SupplierRespondedById }
             .OfType<string>().ToList();
         var names = await userNames.GetAsync(userIds, cancellationToken).ConfigureAwait(false);
         string? Name(string? userId) => userId is null ? null : names.GetValueOrDefault(userId);
@@ -109,6 +109,13 @@ public sealed class PurchaseOrderService(
         if (order.RejectedAt is { } rejectedAt)
         {
             history.Add(new OrderEvent("Rejected", calendar.ToLocalTime(rejectedAt), Name(order.RejectedById), order.ApprovalNote));
+        }
+
+        if (order.SupplierRespondedAt is { } respondedAt)
+        {
+            var declined = order.SupplierRejectionReason is not null;
+            history.Add(new OrderEvent(declined ? "Declined by supplier" : "Confirmed by supplier", calendar.ToLocalTime(respondedAt),
+                Name(order.SupplierRespondedById) is { } who ? $"{who} ({order.SupplierName})" : order.SupplierName, order.SupplierRejectionReason));
         }
 
         if (order.CancelledAt is { } cancelledAt)

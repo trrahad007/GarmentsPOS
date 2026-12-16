@@ -1142,7 +1142,8 @@ td.gp-qty--inactive {
 
 /* ---- PO decisions (PUR-02) ---- */
 /* Page-level banners (directly in the page, not inside a form) keep their distance from the next panel. */
-.gp-alert--danger[role="status"] {
+.gp-alert--danger[role="status"],
+.gp-alert--success[role="status"] {
     margin-bottom: var(--gp-space-5);
 }
 
@@ -1370,4 +1371,30 @@ td.gp-qty--inactive {
 
 .gp-notification__actions form {
     margin: 0;
+}
+
+/* ---- Supplier answers (SUP-02): confirm on the left, decline with a reason on the right ---- */
+.gp-decision__choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--gp-space-6);
+}
+
+.gp-decision__choices > .gp-form {
+    padding: 0;
+    align-content: start;
+}
+
+.gp-decision__choices > .gp-form + .gp-form {
+    border-left: 1px solid var(--gp-border);
+    padding-left: var(--gp-space-6);
+}
+
+@media (max-width: 767.98px) {
+    .gp-decision__choices > .gp-form + .gp-form {
+        border-left: 0;
+        padding-left: 0;
+        border-top: 1px solid var(--gp-border);
+        padding-top: var(--gp-space-5);
+    }
 }

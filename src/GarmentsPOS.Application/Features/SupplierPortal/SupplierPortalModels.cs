@@ -56,6 +56,17 @@ public sealed record SupplierOrderDetails(
     string? CloseReason,
     IReadOnlyList<SupplierOrderLine> Lines)
 {
+    /// <summary>When the supplier confirmed or declined the order in the portal.</summary>
+    public DateTime? RespondedAtLocal { get; init; }
+
+    /// <summary>The supplier's own reason for declining.</summary>
+    public string? DeclineReason { get; init; }
+
+    /// <summary>Posted back with an answer so a change made by the shop in between is noticed.</summary>
+    public Guid Version { get; init; }
+
+    public bool CanRespond => Stage == SupplierOrderStage.AwaitingYourConfirmation;
+
     public int Units => Lines.Sum(l => l.QuantityOrdered);
 
     public int UnitsReceived => Lines.Sum(l => l.QuantityReceived);

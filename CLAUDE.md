@@ -66,7 +66,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 
 ## Lists, forms and catalog (CAT-01, UI-04)
 - List pages: `_SearchBar` (GET `q`), `PagedResult` + `_Pager` (`.ToPageInfo()`), `_EmptyState`, row actions in `.gp-row-actions`.
-- Destructive or important POST forms get `data-gp-confirm="Question?"` and optional `data-gp-confirm-action="Remove"`; the shared dialog in `_AppLayout` asks before submitting.
+- Destructive or important POST forms get `data-gp-confirm="Question?"` optional `data-gp-confirm-action="Remove"`, and `data-gp-confirm-tone="primary"` when the action is positive (the button is red otherwise); the shared dialog in `_AppLayout` asks before submitting.
 - View-model properties that come from the route (kind, id) are `[BindNever]`: a URL segment must never bind into the form model.
 - Relationships whose parent is soft-deletable use `DeleteBehavior.ClientNoAction` (the database still refuses real deletes); `Restrict` makes EF touch tracked children when the parent is "removed".
 - Don't put provider-specific SQL (e.g. SQL Server `LIKE '[0-9]'`) in check constraints: tests run on SQLite. Validate formats in the service.
@@ -102,6 +102,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Notifications: `NotificationService.QueueForRole/Supplier/User` only adds rows; save them with the change they report. The actor is never notified; role messages expand to one row per active user (`IUserDirectory`). Don't put links to pages that don't exist yet (supplier messages have none until SUP-01).
 - Reading notifications: `NotificationInbox` (always the current user's rows; someone else's id behaves as missing → 404). Links are followed only if `NotificationInbox.SafeLink` accepts them (app-relative). The bell is the `NotificationBell` view component in `_AppLayout`; `/Notifications/summary` feeds its one-minute refresh.
 - Supplier portal (SUP-01): `SupplierPortalService` — every query starts from `Visible()` (claim `SupplierId`, `ApprovedAt != null`); supplier-facing records (`SupplierOrderDetails`) have no notes, names or average costs. Supplier notifications link to `/Supplier/Orders/{id}`. PO `Notes` are internal (the form says so).
+- Supplier answers (SUP-02): `SupplierPortalService.ConfirmAsync` / `DeclineAsync` (permission `supplierportal.orders.respond`, `Approved` only, version-checked, reason required to decline). They load through the same supplier filter (another supplier's order → `supplierportal.not_found` → 404) and set `SupplierRespondedAt/ById`. Staff are told with `NotificationService.QueueForRolesAndUsersAsync` (one row per person across roles and named users).
 - New icons: add the name in `tools/build-icon-sprite.py`, `npm pack lucide-static`, rebuild; check the sprite diff only adds the new symbol.
 
 ## Naming

@@ -1105,6 +1105,10 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("SupplierRespondedAt")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<string>("SupplierRespondedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<decimal>("TotalAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");

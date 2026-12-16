@@ -111,7 +111,7 @@ public static class PurchaseOrderLabels
         PurchaseOrderStatus.Approved => ("Approved", "gp-badge--info"),
         PurchaseOrderStatus.Rejected => ("Rejected", "gp-badge--danger"),
         PurchaseOrderStatus.SupplierConfirmed => ("Confirmed by supplier", "gp-badge--info"),
-        PurchaseOrderStatus.SupplierRejected => ("Rejected by supplier", "gp-badge--danger"),
+        PurchaseOrderStatus.SupplierRejected => ("Declined by supplier", "gp-badge--danger"),
         PurchaseOrderStatus.PartiallyReceived => ("Partly received", "gp-badge--warning"),
         PurchaseOrderStatus.Received => ("Received", "gp-badge--success"),
         PurchaseOrderStatus.Closed => ("Closed", "gp-badge--neutral"),
