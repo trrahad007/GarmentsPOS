@@ -122,6 +122,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Expected cash comes only from `CashSummaryFor` / `CashSummary`; add cash payments, refunds and cash expenses there when they exist. Payment methods and two registers are seeded by `ReferenceDataSeeder` into empty tables (management UI is SYS-03).
 - Pages: `Sales/Register` (own session, `register.operate`), `Sales/Register/Sessions` (`RegisterSessionsController`, view.all; details allow the opener too). Admin is in the Sales area only for sessions.
 
+## Payments (FIN-01)
+- `PaymentService.PostAsync(PaymentRequest)` (Application/Features/Finance): validates amount (2 dp), active method, reference (required when the method says so; once per method among posted payments), one party at most, register session (only the current employee's open one), and allocations (sum = amount, each ≤ outstanding, target's party and direction must match). Numbers `PAY-yyyy-######`. Joins the caller's transaction if there is one, else opens its own.
+- Documents keep a paid-amount cache plus `Version` (`GoodsReceipt.PaidAmount`): update the cache on the tracked entity so racing payments hit a concurrency conflict. No CK comparing two decimal columns (SQLite stores decimals as text). `FindReceiptMismatchesAsync` checks cache vs allocations.
+- `VoidAsync` (permission `finance.payments.void` in the service, reason required, version-checked) reverses the caches; payments are never deleted. New allocation targets (sale, returns) add a column to `PaymentAllocation`, the CK, `AllocationTarget`, and the validation/caches here.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -40,7 +40,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-04 | Product images upload | M | CAT-02 | Todo |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
-| PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | InReview (PR #25) |
+| PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Done (PR #25) |
 | PPL-03 | Employee management | M | UI-04 | Todo |
 | PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Todo |
 
@@ -76,7 +76,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | POS-06 | Sale cancellation with full reversal | M | POS-04 | Todo |
 | POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Todo |
 | POS-08 | Held/parked sales | S | POS-04 | Todo |
-| FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | Todo |
+| FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | InReview (PR #26) |
 | FIN-02 | Customer due collection + customer statement | M | POS-04 | Todo |
 | FIN-03 | Supplier payments + payables | M | PUR-04, FIN-01 | Todo |
 | FIN-04 | Expenses (categories, void) | M | FIN-01 | Todo |
