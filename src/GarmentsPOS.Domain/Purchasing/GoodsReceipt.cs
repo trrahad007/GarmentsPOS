@@ -11,7 +11,7 @@ namespace GarmentsPOS.Domain.Purchasing;
 /// and never become stock. Posted receipts are immutable and never deleted; corrections go through purchase returns
 /// or stock adjustments. <see cref="AcceptedTotal"/> is what the shop owes the supplier for this delivery.
 /// </summary>
-public sealed class GoodsReceipt : AuditableEntity, IFinancialRecord
+public sealed class GoodsReceipt : AuditableEntity, IFinancialRecord, IConcurrencyVersioned
 {
     public const int InvoiceNumberLength = 50;
     public const int NotesLength = 1000;
@@ -46,6 +46,14 @@ public sealed class GoodsReceipt : AuditableEntity, IFinancialRecord
     public decimal AcceptedTotal { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// Σ posted payment allocations to this receipt: a cache kept by <c>PaymentService</c> (source of truth: the
+    /// allocations). Outstanding = <see cref="AcceptedTotal"/> − this. The version token stops two payments overpaying.
+    /// </summary>
+    public decimal PaidAmount { get; set; }
+
+    public Guid Version { get; set; }
 
     public List<GoodsReceiptLine> Lines { get; } = [];
 }

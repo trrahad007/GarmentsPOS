@@ -60,7 +60,12 @@ internal sealed class GoodsReceiptConfiguration : IEntityTypeConfiguration<Goods
 {
     public void Configure(EntityTypeBuilder<GoodsReceipt> builder)
     {
-        builder.ToTable("GoodsReceipts", t => t.HasCheckConstraint("CK_GoodsReceipts_AcceptedTotal", "[AcceptedTotal] >= 0"));
+        builder.ToTable("GoodsReceipts", t =>
+        {
+            t.HasCheckConstraint("CK_GoodsReceipts_AcceptedTotal", "[AcceptedTotal] >= 0");
+            t.HasCheckConstraint("CK_GoodsReceipts_PaidAmount", "[PaidAmount] >= 0");
+        });
+        builder.Property(g => g.Version).IsConcurrencyToken();
         builder.Property(g => g.GrnNumber).HasMaxLength(30).IsRequired();
         builder.Property(g => g.SupplierInvoiceNumber).HasMaxLength(GoodsReceipt.InvoiceNumberLength);
         builder.Property(g => g.Notes).HasMaxLength(GoodsReceipt.NotesLength);

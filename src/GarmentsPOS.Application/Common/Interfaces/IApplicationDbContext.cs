@@ -1,5 +1,6 @@
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Catalog;
+using GarmentsPOS.Domain.Finance;
 using GarmentsPOS.Domain.Inventory;
 using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.People;
@@ -69,6 +70,10 @@ public interface IApplicationDbContext
     DbSet<Supplier> Suppliers { get; }
 
     DbSet<Customer> Customers { get; }
+
+    DbSet<Payment> Payments { get; }
+
+    DbSet<PaymentAllocation> PaymentAllocations { get; }
 
     /// <summary>Used by services to open a transaction around multi-table stock and money writes.</summary>
     DatabaseFacade Database { get; }

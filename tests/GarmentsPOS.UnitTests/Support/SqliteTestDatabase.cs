@@ -45,7 +45,7 @@ internal sealed class TestAppDbContext(DbContextOptions<TestAppDbContext> option
 {
     public DbSet<TestProduct> TestProducts => Set<TestProduct>();
 
-    public DbSet<TestPayment> Payments => Set<TestPayment>();
+    public DbSet<TestPayment> TestPayments => Set<TestPayment>();
 
     public DbSet<TestNote> Notes => Set<TestNote>();
 

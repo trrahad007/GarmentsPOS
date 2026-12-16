@@ -204,6 +204,62 @@ public sealed class StockDatabaseTests(SqlServerFixture sqlServer)
         Assert.Equal(2, await db.CashRegisterSessions.CountAsync(s => s.Status == GarmentsPOS.Domain.Sales.CashRegisterSessionStatus.Open, _ct));
     }
 
+    [Fact]
+    public async Task Parallel_payments_can_never_overpay_a_goods_receipt()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "paymentrace");
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
+        var (variantId, warehouseId) = await CreateVariantAsync(provider);
+        int supplierId, receiptId, cash;
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var supplier = new GarmentsPOS.Domain.People.Supplier { SupplierCode = "SUP-9100", SupplierName = "Pay race supplier" };
+            db.Suppliers.Add(supplier);
+            await db.SaveChangesAsync(_ct);
+            var order = new GarmentsPOS.Domain.Purchasing.PurchaseOrder
+            {
+                PoNumber = "PO-PAY-1", SupplierId = supplier.Id, WarehouseId = warehouseId, OrderDate = new DateOnly(2026, 12, 16),
+                Status = GarmentsPOS.Domain.Purchasing.PurchaseOrderStatus.Received, ApprovedAt = DateTime.UtcNow,
+            };
+            db.PurchaseOrders.Add(order);
+            await db.SaveChangesAsync(_ct);
+            var receipt = new GarmentsPOS.Domain.Purchasing.GoodsReceipt
+            {
+                GrnNumber = "GRN-PAY-1", PurchaseOrderId = order.Id, SupplierId = supplier.Id, WarehouseId = warehouseId,
+                ReceivedAt = DateTime.UtcNow, ReceivedOn = new DateOnly(2026, 12, 16), AcceptedTotal = 1000m,
+            };
+            db.GoodsReceipts.Add(receipt);
+            await db.SaveChangesAsync(_ct);
+            (supplierId, receiptId) = (supplier.Id, receipt.Id);
+            cash = await db.PaymentMethods.Where(m => m.Code == "CASH").Select(m => m.Id).SingleAsync(_ct);
+        }
+
+        // Eight people pay ৳300 at once against a ৳1,000 receipt: at most three can succeed.
+        var outcomes = await Task.WhenAll(Enumerable.Range(0, 8).Select(async _ =>
+        {
+            await using var scope = provider.CreateAsyncScope();
+            var payments = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Finance.PaymentService>();
+            try
+            {
+                return (await payments.PostAsync(new(GarmentsPOS.Domain.Finance.PaymentDirection.Outbound, cash, 300m,
+                    [new(GarmentsPOS.Application.Features.Finance.AllocationTarget.GoodsReceipt, receiptId, 300m)], SupplierId: supplierId), _ct)).IsSuccess;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
+        }));
+
+        var won = outcomes.Count(o => o);
+        Assert.InRange(won, 1, 3);
+        await using var check = provider.CreateAsyncScope();
+        var paymentsCheck = check.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Finance.PaymentService>();
+        Assert.Equal(1000m - (300m * won), await paymentsCheck.ReceiptOutstandingAsync(receiptId, _ct));
+        Assert.Empty(await paymentsCheck.FindReceiptMismatchesAsync(_ct));
+        Assert.Equal(won, await check.ServiceProvider.GetRequiredService<AppDbContext>().Payments.CountAsync(_ct));
+    }
+
     private static StockMovement Opening(int variantId, int warehouseId, int quantity) =>
         new(variantId, warehouseId, quantity, StockTransactionType.OpeningBalance, StockSourceType.OpeningBalance);
 

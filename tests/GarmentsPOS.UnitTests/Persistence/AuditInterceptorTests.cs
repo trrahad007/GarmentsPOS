@@ -143,19 +143,19 @@ public sealed class AuditInterceptorTests : IDisposable
     {
         await using (var context = _db.CreateContext())
         {
-            context.Payments.Add(new TestPayment { Amount = 500m });
+            context.TestPayments.Add(new TestPayment { Amount = 500m });
             await context.SaveChangesAsync(_ct);
         }
 
         await using (var context = _db.CreateContext())
         {
-            context.Payments.Remove(await context.Payments.SingleAsync(_ct));
+            context.TestPayments.Remove(await context.TestPayments.SingleAsync(_ct));
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync(_ct));
             Assert.Contains("cannot be deleted", error.Message, StringComparison.Ordinal);
         }
 
         await using var verify = _db.CreateContext();
-        Assert.Equal(1, await verify.Payments.CountAsync(_ct));
+        Assert.Equal(1, await verify.TestPayments.CountAsync(_ct));
         Assert.Equal(1, await verify.AuditLogs.CountAsync(_ct));
     }
 

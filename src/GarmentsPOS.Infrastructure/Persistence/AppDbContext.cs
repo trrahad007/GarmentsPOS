@@ -3,6 +3,7 @@ using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Domain.Common;
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Catalog;
+using GarmentsPOS.Domain.Finance;
 using GarmentsPOS.Domain.Inventory;
 using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.People;
@@ -77,6 +78,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Rejection> Rejections => Set<Rejection>();
 
     public DbSet<Customer> Customers => Set<Customer>();
+
+    public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
 
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
 
