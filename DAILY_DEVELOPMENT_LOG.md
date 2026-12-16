@@ -123,3 +123,8 @@
   - **Branch:** `claude/customers` · commit `0ca5850` · PR [#25](https://github.com/trrahad007/GarmentsPOS/pull/25)
   - **Build:** 0 warnings. **Tests:** local 799 passed / 12 skipped; **CI 811/811 passed**.
   - **Next task:** FIN-01 payments and allocations (needed by checkout), then POS-03 POS screen and POS-04 checkout.
+- **14:21:** Owner approved; merged PR #25 (`e67fba0`) after its last CI run. Started FIN-01 on `claude/payments`.
+- **14:46:** Completed **FIN-01** payments and allocations: Payment (PAY numbers, method, reference once per method, one party, own open register session, Posted/Voided) and PaymentAllocation (goods receipts now); allocations add up to the payment and never exceed what is outstanding; receipt `PaidAmount` cache + version token; void with permission and reason; outstanding/payable/mismatch reads. CI's SQL Server race test failed on the first push (8 parallel payments overpaid a receipt: the outstanding check ran before the transaction and the number lock serialised the payments, so no version conflict occurred); fixed by re-checking inside the transaction (`99ebf9b`).
+  - **Branch:** `claude/payments` · commit `99ebf9b` · PR [#26](https://github.com/trrahad007/GarmentsPOS/pull/26)
+  - **Build:** 0 warnings. **Tests:** local 810 passed / 13 skipped; **CI 823/823 passed**.
+  - **Next task:** POS-03 POS screen (product search, barcode, variant picker, cart, customer, tenders, server price preview).

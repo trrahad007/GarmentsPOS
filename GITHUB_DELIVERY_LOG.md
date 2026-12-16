@@ -27,4 +27,5 @@
 | 2026-12-16 | PUR-04 | `claude/goods-receiving` | `8854f9f` | [#22](https://github.com/trrahad007/GarmentsPOS/pull/22) | Pass (0 warnings) | CI 701/701 passed (incl. SQL Server race test) | Merged 2026-12-16 (`7f8eac4`) |
 | 2026-12-16 | POS-02 | `claude/pricing-calculator` | `f61440d` | [#23](https://github.com/trrahad007/GarmentsPOS/pull/23) | Pass (0 warnings) | CI 728/728 passed (incl. SQL Server) | Merged 2026-12-16 (`c597b6a`) |
 | 2026-12-16 | POS-01 | `claude/cash-registers` | `6bce71f` | [#24](https://github.com/trrahad007/GarmentsPOS/pull/24) | Pass (0 warnings) | CI 766/766 passed (incl. SQL Server filtered-index test) | Merged 2026-12-16 (`6059323`) |
-| 2026-12-16 | PPL-02 | `claude/customers` | `0ca5850` | [#25](https://github.com/trrahad007/GarmentsPOS/pull/25) | Pass (0 warnings) | CI 811/811 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-16 | PPL-02 | `claude/customers` | `0ca5850` | [#25](https://github.com/trrahad007/GarmentsPOS/pull/25) | Pass (0 warnings) | CI 811/811 passed (incl. SQL Server) | Merged 2026-12-16 (`e67fba0`) |
+| 2026-12-16 | FIN-01 | `claude/payments` | `99ebf9b` | [#26](https://github.com/trrahad007/GarmentsPOS/pull/26) | Pass (0 warnings) | CI 823/823 passed (first push `ea821cf` failed the SQL Server payment race test; fixed) | Awaiting review |
