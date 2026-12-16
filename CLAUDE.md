@@ -92,6 +92,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 ## People (PPL-01)
 - Area `People` (Admin, Manager, InventoryOfficer). Suppliers: `SupplierService`; codes `SUP-####` from `NextCodeAsync` (highest ever + 1, removed rows included), fixed once created; names unique among current suppliers.
 - A login's usability is `AccountStatus.IsActiveAsync` (user active, and for portal logins the supplier active and not removed); `ApplicationSignInManager` and `AccountService` both use it. Identity data reaches Application through small interfaces (`IUserNames`, `IPortalAccounts`).
+- Customers (PPL-02): `CustomerService` — codes `CUS-####` (like suppliers); phone uniqueness by `Customer.PhoneKey` (`ContactFormat.PhoneKey`: digits, +880 → 0; filtered unique index among current customers); credit-limit changes need `customers.creditlimit.edit`, checked in the service (others keep the current value). `LookupAsync` (active only, exact phone first) feeds `/People/Customers/lookup`. `DeleteAsync` must refuse customers with sales/payments once those exist. Phone/email rules: `Application/Common/Validation/ContactFormat`. Sales staff are in the People area for customers only.
 - Login → Employee/Supplier relationships are `ClientNoAction` (with `Restrict`, EF cleared `SupplierId` on loaded logins when a supplier was soft-deleted).
 
 ## Purchasing (PUR-01)

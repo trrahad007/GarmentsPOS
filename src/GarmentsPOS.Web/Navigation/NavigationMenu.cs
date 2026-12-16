@@ -42,6 +42,7 @@ public static class NavigationMenu
         new("Purchase orders", "file-text", "Purchasing", "Orders", "Index", Permissions.Purchasing.PurchaseOrdersView, PurchasingSection),
         new("Goods receipts", "truck", "Purchasing", "Receipts", "Index", Permissions.Purchasing.PurchaseOrdersView, PurchasingSection),
         new("Purchase orders", "file-text", "Supplier", "Orders", "Index", Permissions.SupplierPortal.OrdersView, SupplierSection),
+        new("Customers", "users", "People", "Customers", "Index", Permissions.Parties.CustomersView, PeopleSection),
         new("Suppliers", "truck", "People", "Suppliers", "Index", Permissions.Parties.SuppliersView, PeopleSection),
     ];
 
