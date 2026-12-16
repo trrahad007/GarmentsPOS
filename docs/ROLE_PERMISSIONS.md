@@ -136,7 +136,7 @@
 | Supplier isolation | `ICurrentUser.SupplierId` from claim; every `SupplierPortal` query starts with `Where(x => x.SupplierId == currentSupplierId)`; mismatches return 404 |
 | Sales employee sees own invoices | `SaleQueryService` adds `SalespersonId == currentEmployeeId` unless the user has `sales.view.all`. Invoice lookup **for a return** is allowed by exact invoice number for any sale |
 | No self-approval of returns / adjustments | Approver ID ≠ requester ID checked in the service |
-| Register session ownership | Only the employee who opened a session can sell through or close it (a Manager may force-close with a reason) |
+| Register session ownership | Only the employee who opened a session can sell through or close it (a Manager may force-close with a reason). `CashRegisterService` checks this from `ICurrentUser.EmployeeId`; someone else's session behaves as missing (404). Admins enter the Sales area only for register sessions (`register.view.all`); they hold no selling permissions |
 | Discount override | Manager credentials re-verified server-side via `SignInManager.CheckPasswordSignInAsync`; never a client flag |
 | Mass assignment | ViewModels expose only editable fields; IDs of related records are re-validated against the current user's scope |
 

@@ -6,6 +6,7 @@ using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.Inventory;
 using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.People;
+using GarmentsPOS.Domain.Sales;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Persistence.Conventions;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -74,6 +75,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<RejectionReason> RejectionReasons => Set<RejectionReason>();
 
     public DbSet<Rejection> Rejections => Set<Rejection>();
+
+    public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
+
+    public DbSet<CashRegister> CashRegisters => Set<CashRegister>();
+
+    public DbSet<CashRegisterSession> CashRegisterSessions => Set<CashRegisterSession>();
 
     public DbSet<Employee> Employees => Set<Employee>();
 

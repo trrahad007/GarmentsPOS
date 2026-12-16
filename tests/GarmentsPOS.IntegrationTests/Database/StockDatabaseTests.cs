@@ -168,6 +168,42 @@ public sealed class StockDatabaseTests(SqlServerFixture sqlServer)
         Assert.Empty(await check.ServiceProvider.GetRequiredService<StockService>().FindMismatchesAsync(_ct));
     }
 
+    [Fact]
+    public async Task SQL_Server_allows_one_open_register_session_per_register_and_per_employee()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "registers");
+        await provider.InitializeDatabaseAsync(cancellationToken: _ct);
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var registers = await db.CashRegisters.OrderBy(r => r.Name).Select(r => r.Id).ToListAsync(_ct);
+        Assert.Equal(2, registers.Count); // seeded in every environment
+        var a = new GarmentsPOS.Domain.People.Employee { EmployeeCode = "EMP-R1", FullName = "Till One", Designation = "Sales" };
+        var b = new GarmentsPOS.Domain.People.Employee { EmployeeCode = "EMP-R2", FullName = "Till Two", Designation = "Sales" };
+        db.Employees.AddRange(a, b);
+        await db.SaveChangesAsync(_ct);
+        GarmentsPOS.Domain.Sales.CashRegisterSession Session(int register, int employee) =>
+            new() { CashRegisterId = register, OpenedByEmployeeId = employee, OpenedAt = DateTime.UtcNow, OpeningFloat = 100m };
+
+        db.CashRegisterSessions.Add(Session(registers[0], a.Id));
+        await db.SaveChangesAsync(_ct);
+
+        db.CashRegisterSessions.Add(Session(registers[0], b.Id)); // same register
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(_ct));
+        db.ChangeTracker.Clear();
+        db.CashRegisterSessions.Add(Session(registers[1], a.Id)); // same employee
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(_ct));
+        db.ChangeTracker.Clear();
+
+        // Closed sessions don't count: after closing, the register and the employee are free again.
+        var open = await db.CashRegisterSessions.SingleAsync(_ct);
+        open.Status = GarmentsPOS.Domain.Sales.CashRegisterSessionStatus.Closed;
+        (open.ClosedAt, open.ExpectedCash, open.CountedCash, open.Variance) = (DateTime.UtcNow, 100m, 100m, 0m);
+        await db.SaveChangesAsync(_ct);
+        db.CashRegisterSessions.AddRange(Session(registers[0], b.Id), Session(registers[1], a.Id));
+        await db.SaveChangesAsync(_ct);
+        Assert.Equal(2, await db.CashRegisterSessions.CountAsync(s => s.Status == GarmentsPOS.Domain.Sales.CashRegisterSessionStatus.Open, _ct));
+    }
+
     private static StockMovement Opening(int variantId, int warehouseId, int quantity) =>
         new(variantId, warehouseId, quantity, StockTransactionType.OpeningBalance, StockSourceType.OpeningBalance);
 

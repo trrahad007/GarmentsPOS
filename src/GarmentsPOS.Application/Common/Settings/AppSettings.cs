@@ -11,11 +11,29 @@ public sealed class AppSettings(IApplicationDbContext db)
     /// <summary>When true, the person who created or submitted a purchase order can't approve it.</summary>
     public const string BlockPurchaseOrderSelfApproval = "Purchasing.BlockSelfApproval";
 
+    /// <summary>Digits with an optional decimal point: no thousands separators ("7,5" is not 75) and no signs.</summary>
+    private const NumberStyles PlainDecimal = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
+
     /// <summary>VAT rate in percent, included in selling prices (0–100; default 0 until the shop sets it).</summary>
     public const string VatRatePercent = "Sales.VatRatePercent";
 
     /// <summary>Largest discount, per line or per invoice, a cashier may give without a manager (0–100; default 10).</summary>
     public const string MaxDiscountPercent = "Sales.MaxDiscountPercent";
+
+    /// <summary>A register closing more than this many taka over or short notifies the managers (default ৳100).</summary>
+    public const string RegisterVarianceThreshold = "Sales.RegisterVarianceThreshold";
+
+    public const decimal DefaultRegisterVarianceThreshold = 100m;
+
+    /// <summary>The variance threshold in taka; a missing, unreadable or negative value falls back to the default.</summary>
+    public async Task<decimal> GetRegisterVarianceThresholdAsync(CancellationToken cancellationToken = default)
+    {
+        var value = await db.Settings.AsNoTracking().Where(s => s.Key == RegisterVarianceThreshold).Select(s => s.Value)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return decimal.TryParse(value, PlainDecimal, CultureInfo.InvariantCulture, out var parsed) && parsed >= 0m
+            ? parsed
+            : DefaultRegisterVarianceThreshold;
+    }
 
     /// <summary>The pricing policy for sales. A missing, unreadable or out-of-range value falls back to its default.</summary>
     public async Task<PricingPolicy> GetPricingPolicyAsync(CancellationToken cancellationToken = default)
@@ -37,7 +55,7 @@ public sealed class AppSettings(IApplicationDbContext db)
     {
         var value = await db.Settings.AsNoTracking().Where(s => s.Key == key).Select(s => s.Value)
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        return decimal.TryParse(value, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var parsed) && parsed is >= 0m and <= 100m
+        return decimal.TryParse(value, PlainDecimal, CultureInfo.InvariantCulture, out var parsed) && parsed is >= 0m and <= 100m
             ? parsed
             : defaultValue;
     }

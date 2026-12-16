@@ -1,5 +1,6 @@
 using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.Inventory;
+using GarmentsPOS.Domain.Sales;
 using GarmentsPOS.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -93,6 +94,30 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
             db.Warehouses.AddRange(
                 new Warehouse { Code = "MAIN", Name = "Main Store", Location = "Shop floor", IsSellable = true, IsDefault = true },
                 new Warehouse { Code = "BACK", Name = "Back Store", Location = "Store room", IsSellable = false });
+        }
+
+        // Payment methods and tills, only into empty lists (the shop's own changes stay as they are).
+        if (!await db.PaymentMethods.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            db.PaymentMethods.AddRange(
+                new PaymentMethod { Name = "Cash", Code = "CASH", IsCash = true, SortOrder = 10 },
+                new PaymentMethod { Name = "Card", Code = "CARD", RequiresReference = true, SortOrder = 20 },
+                new PaymentMethod { Name = "bKash", Code = "BKASH", RequiresReference = true, SortOrder = 30 },
+                new PaymentMethod { Name = "Nagad", Code = "NAGAD", RequiresReference = true, SortOrder = 40 },
+                new PaymentMethod { Name = "Bank transfer", Code = "BANK", RequiresReference = true, SortOrder = 50 });
+        }
+
+        if (!await db.CashRegisters.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            // Warehouses added above in this same run aren't saved yet; save them first so the tills can point at MAIN.
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            var shopFloor = await db.Warehouses.Where(w => w.IsDefault).Select(w => (int?)w.Id).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            if (shopFloor is { } warehouseId)
+            {
+                db.CashRegisters.AddRange(
+                    new CashRegister { Name = "Counter 1", WarehouseId = warehouseId },
+                    new CashRegister { Name = "Counter 2", WarehouseId = warehouseId });
+            }
         }
 
         // Starter rejection reasons, only into an empty list (reasons the shop renames or deactivates stay as they are).

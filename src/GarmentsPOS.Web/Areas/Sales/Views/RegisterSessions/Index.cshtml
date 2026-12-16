@@ -1,0 +1,79 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model RegisterSessionListViewModel
+@{
+    ViewData["Title"] = "Register sessions";
+    ViewData["Subtitle"] = "Every shift on every register, with the cash counted at closing.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Register sessions") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="rs-status">Status</label>
+        <select class="gp-input" id="rs-status" name="status">
+            <option value="">Open and closed</option>
+            <option value="Open" selected="@(q.Status == CashRegisterSessionStatus.Open)">Open</option>
+            <option value="Closed" selected="@(q.Status == CashRegisterSessionStatus.Closed)">Closed</option>
+        </select>
+        <label class="gp-visually-hidden" for="rs-from">From</label>
+        <input class="gp-input" id="rs-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" />
+        <label class="gp-visually-hidden" for="rs-to">To</label>
+        <input class="gp-input" id="rs-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" />
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No sessions match", "Try other dates or statuses.")
+            : new EmptyState("wallet", "No register sessions yet", "Sessions appear here when a salesperson opens a register.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Register</th>
+                        <th scope="col">Opened by</th>
+                        <th scope="col">Opened</th>
+                        <th scope="col">Closed</th>
+                        <th scope="col" class="gp-num">Float</th>
+                        <th scope="col" class="gp-num">Expected</th>
+                        <th scope="col" class="gp-num">Counted</th>
+                        <th scope="col">Difference</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        var (statusText, statusBadge) = RegisterLabels.Status(row.Status);
+                        var (varianceText, varianceBadge) = RegisterLabels.Variance(row.Variance);
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@row.Id">@row.RegisterName</a></td>
+                            <td>@(row.OpenedBy ?? "—")</td>
+                            <td class="gp-nowrap">@row.OpenedAtLocal.ToString("d MMM, h:mm tt")</td>
+                            <td class="gp-nowrap">@(row.ClosedAtLocal?.ToString("d MMM, h:mm tt") ?? "—")</td>
+                            <td class="gp-num">@Money.Format(row.OpeningFloat)</td>
+                            <td class="gp-num">@(row.ExpectedCash is { } e ? Money.Format(e) : "—")</td>
+                            <td class="gp-num">@(row.CountedCash is { } c ? Money.Format(c) : "—")</td>
+                            <td>@if (row.Variance is null) { <span class="gp-muted">—</span> } else { <span class="gp-badge @varianceBadge">@varianceText</span> }</td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span>@if (row.ForceClosed) { <span class="gp-muted gp-cell-note">by a manager</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

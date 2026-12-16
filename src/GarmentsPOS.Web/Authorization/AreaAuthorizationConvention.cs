@@ -15,7 +15,7 @@ internal sealed class AreaAuthorizationConvention : IControllerModelConvention
     {
         ["Admin"] = [Roles.Admin],
         ["Manager"] = [Roles.Manager, Roles.Admin],
-        ["Sales"] = [Roles.SalesEmployee, Roles.Manager],
+        ["Sales"] = [Roles.SalesEmployee, Roles.Manager, Roles.Admin], // Admin: register sessions only (register.view.all); no selling permissions
         ["Inventory"] = [Roles.InventoryOfficer, Roles.Manager, Roles.Admin],
         ["Supplier"] = [Roles.Supplier],
         ["Catalog"] = [Roles.Admin, Roles.Manager, Roles.InventoryOfficer, Roles.SalesEmployee],

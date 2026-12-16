@@ -1,0 +1,110 @@
+@using GarmentsPOS.Application.Features.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model RegisterPageViewModel
+@{
+    var s = Model.Session;
+    ViewData["Title"] = "Cash register";
+    ViewData["Subtitle"] = s is null ? "Open a register to start selling." : $"{s.RegisterName} · open since {s.OpenedAtLocal:h:mm tt}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Cash register") };
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (s is null)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="reg-open">
+        <div class="gp-panel__header"><h2 id="reg-open">Open a register</h2></div>
+        @if (Model.Registers.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("wallet", "No registers set up", "Ask a manager to add a register before you start selling.")' />
+        }
+        else
+        {
+            <form class="gp-form" method="post" asp-action="Open">
+                <fieldset class="gp-field">
+                    <legend class="gp-label">Register</legend>
+                    <div class="gp-choice-list">
+                        @foreach (var r in Model.Registers)
+                        {
+                            <label class="gp-choice @(r.IsFree ? null : "gp-choice--disabled")">
+                                <input type="radio" name="Open.RegisterId" value="@r.Id" disabled="@(!r.IsFree)" checked="@(Model.Open.RegisterId == r.Id)" />
+                                <span class="gp-choice__title">@r.Name</span>
+                                <span class="gp-choice__note">@(r.IsFree ? $"Sells from {r.WarehouseName}" : $"In use by {r.OpenedBy} since {r.OpenedAtLocal:h:mm tt}")</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="gp-field gp-field--narrow">
+                    <label class="gp-label" for="reg-float">Opening float (৳)</label>
+                    <input class="gp-input" id="reg-float" name="Open.OpeningFloat" type="number" min="0" step="0.01" inputmode="decimal" value="@Model.Open.OpeningFloat" required />
+                    <p class="gp-hint">Count the cash in the drawer before the first sale. Enter 0 if it's empty.</p>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" for="reg-open-notes">Notes <span class="gp-muted">(optional)</span></label>
+                    <input class="gp-input" id="reg-open-notes" name="Open.Notes" value="@Model.Open.Notes" maxlength="500" />
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--primary">Open register</button>
+                </div>
+            </form>
+        }
+    </section>
+}
+else
+{
+    <section class="gp-panel">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Register</div>
+                <div class="gp-figure__value gp-figure__value--text">@s.RegisterName</div>
+                <div class="gp-figure__note">Sells from @s.WarehouseName</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Opened</div>
+                <div class="gp-figure__value gp-figure__value--text">@s.OpenedAtLocal.ToString("h:mm tt")</div>
+                <div class="gp-figure__note">@s.OpenedAtLocal.ToString("ddd, d MMM yyyy")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Opening float</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.OpeningFloat)</div>
+                <div class="gp-figure__note">Counted at opening</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Expected in drawer</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.Cash.ExpectedCash)</div>
+                <div class="gp-figure__note">No cash sales yet</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel gp-form-panel" aria-labelledby="reg-close">
+        <div class="gp-panel__header"><h2 id="reg-close">Close the register</h2></div>
+        <form class="gp-form" method="post" asp-action="Close" asp-route-id="@s.Id"
+              data-gp-confirm="Close @s.RegisterName? You'll need to open a register again before the next sale." data-gp-confirm-action="Close register">
+            <input type="hidden" name="Close.Version" value="@Model.Close.Version" />
+            <p class="gp-muted">Count every note and coin in the drawer at the end of your shift. The difference from the expected amount is recorded, and managers are told when it's large.</p>
+            <div class="gp-field gp-field--narrow">
+                <label class="gp-label" for="reg-counted">Cash counted (৳)</label>
+                <input class="gp-input" id="reg-counted" name="Close.CountedCash" type="number" min="0" step="0.01" inputmode="decimal" value="@Model.Close.CountedCash" required />
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="reg-close-notes">Notes <span class="gp-muted">(optional)</span></label>
+                <input class="gp-input" id="reg-close-notes" name="Close.Notes" value="@Model.Close.Notes" maxlength="500" placeholder="For example: ৳500 handed to the manager" />
+            </div>
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--danger">Close register</button>
+            </div>
+        </form>
+    </section>
+}

@@ -3,6 +3,7 @@ using GarmentsPOS.Domain.Catalog;
 using GarmentsPOS.Domain.Inventory;
 using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.People;
+using GarmentsPOS.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
@@ -56,6 +57,12 @@ public interface IApplicationDbContext
     DbSet<RejectionReason> RejectionReasons { get; }
 
     DbSet<Rejection> Rejections { get; }
+
+    DbSet<PaymentMethod> PaymentMethods { get; }
+
+    DbSet<CashRegister> CashRegisters { get; }
+
+    DbSet<CashRegisterSession> CashRegisterSessions { get; }
 
     DbSet<Employee> Employees { get; }
 

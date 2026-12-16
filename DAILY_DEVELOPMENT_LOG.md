@@ -113,3 +113,8 @@
   - **Branch:** `claude/pricing-calculator` · commit `f61440d` · PR [#23](https://github.com/trrahad007/GarmentsPOS/pull/23)
   - **Build:** 0 warnings. **Tests:** local 717 passed / 11 skipped; **CI 728/728 passed**.
   - **Next task:** POS-01 payment methods and cash register sessions (then PPL-02 customers, FIN-01 payments, POS-03 screen, POS-04 checkout).
+- **13:30:** Owner approved; merged PR #23 (`c597b6a`) after its last CI run. Started POS-01 on `claude/cash-registers`.
+- **13:49:** Completed **POS-01**: payment methods and two registers seeded in every environment; register sessions with opening float, closing count, variance and manager notification over a threshold; one open session per register and per employee enforced by filtered unique indexes (race turned into a friendly message); force close with a reason for managers; Cash register and Register sessions pages. Admin admitted to the Sales area for sessions only. Expected cash is the float until payments exist.
+  - **Branch:** `claude/cash-registers` · commit `6bce71f` · PR [#24](https://github.com/trrahad007/GarmentsPOS/pull/24)
+  - **Build:** 0 warnings. **Tests:** local 754 passed / 11 skipped; **CI 766/766 passed**.
+  - **Next task:** PPL-02 customer management (needed for credit sales at checkout), then FIN-01 payments, POS-03 screen, POS-04 checkout.
