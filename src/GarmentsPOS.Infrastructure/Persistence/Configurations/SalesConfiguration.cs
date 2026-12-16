@@ -54,3 +54,52 @@ internal sealed class CashRegisterSessionConfiguration : IEntityTypeConfiguratio
         builder.HasIndex(s => new { s.BusinessDate, s.Status });
     }
 }
+
+internal sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
+{
+    public void Configure(EntityTypeBuilder<Sale> builder)
+    {
+        builder.ToTable("Sales", t =>
+        {
+            t.HasCheckConstraint("CK_Sales_GrandTotal", "[GrandTotal] >= 0");
+            t.HasCheckConstraint("CK_Sales_PaidAmount", "[PaidAmount] >= 0");
+            t.HasCheckConstraint("CK_Sales_DueAmount", "[DueAmount] >= 0");
+        });
+        builder.Property(s => s.InvoiceNumber).HasMaxLength(30).IsRequired();
+        builder.Property(s => s.Notes).HasMaxLength(Sale.NotesLength);
+        builder.Property(s => s.CancellationReason).HasMaxLength(Sale.NotesLength);
+        builder.Property(s => s.DiscountApprovedById).HasMaxLength(450);
+        builder.Property(s => s.CancelledById).HasMaxLength(450);
+        builder.Property(s => s.Version).IsConcurrencyToken();
+
+        // Customers and employees are soft-deletable: optional navigations keep their sales visible.
+        builder.HasOne(s => s.Customer).WithMany().HasForeignKey(s => s.CustomerId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(s => s.Salesperson).WithMany().HasForeignKey(s => s.SalespersonId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(s => s.CashRegisterSession).WithMany().HasForeignKey(s => s.CashRegisterSessionId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(s => s.Warehouse).WithMany().HasForeignKey(s => s.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasMany(s => s.Lines).WithOne(l => l.Sale).HasForeignKey(l => l.SaleId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(s => s.InvoiceNumber).IsUnique();
+        builder.HasIndex(s => s.IdempotencyKey).IsUnique();
+        builder.HasIndex(s => new { s.BusinessDate, s.Status });
+        builder.HasIndex(s => new { s.SalespersonId, s.BusinessDate });
+        builder.HasIndex(s => new { s.CustomerId, s.DueAmount });
+        builder.HasIndex(s => s.CashRegisterSessionId);
+    }
+}
+
+internal sealed class SaleLineConfiguration : IEntityTypeConfiguration<SaleLine>
+{
+    public void Configure(EntityTypeBuilder<SaleLine> builder)
+    {
+        builder.ToTable("SaleLines", t =>
+        {
+            t.HasCheckConstraint("CK_SaleLines_Quantity", "[Quantity] > 0");
+            t.HasCheckConstraint("CK_SaleLines_Returned", "[QuantityReturned] >= 0 AND [QuantityReturned] <= [Quantity]");
+        });
+        builder.Property(l => l.NetUnitPrice).HasPrecision(18, 4);
+        builder.Property(l => l.UnitCost).HasPrecision(18, 4);
+        builder.HasOne(l => l.Variant).WithMany().HasForeignKey(l => l.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => l.VariantId);
+    }
+}

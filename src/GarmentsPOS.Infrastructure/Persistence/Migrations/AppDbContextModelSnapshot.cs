@@ -814,17 +814,22 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Property<int>("PaymentId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SaleId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GoodsReceiptId");
 
                     b.HasIndex("PaymentId");
 
+                    b.HasIndex("SaleId");
+
                     b.ToTable("PaymentAllocations", null, t =>
                         {
                             t.HasCheckConstraint("CK_PaymentAllocations_Amount", "[Amount] > 0");
 
-                            t.HasCheckConstraint("CK_PaymentAllocations_OneTarget", "[GoodsReceiptId] IS NOT NULL");
+                            t.HasCheckConstraint("CK_PaymentAllocations_OneTarget", "(CASE WHEN [GoodsReceiptId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SaleId] IS NULL THEN 0 ELSE 1 END) = 1");
                         });
                 });
 
@@ -1841,6 +1846,200 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.ToTable("PaymentMethods", (string)null);
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.Sale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CancelledById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("CashRegisterSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CreatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DiscountApprovedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("DueAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("GrandTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("InvoiceDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("LineDiscountTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("SaleAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("SalespersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TaxTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("UpdatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashRegisterSessionId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("BusinessDate", "Status");
+
+                    b.HasIndex("CustomerId", "DueAmount");
+
+                    b.HasIndex("SalespersonId", "BusinessDate");
+
+                    b.ToTable("Sales", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Sales_DueAmount", "[DueAmount] >= 0");
+
+                            t.HasCheckConstraint("CK_Sales_GrandTotal", "[GrandTotal] >= 0");
+
+                            t.HasCheckConstraint("CK_Sales_PaidAmount", "[PaidAmount] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SaleLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("InvoiceDiscountShare")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LineDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("NetUnitPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuantityReturned")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SaleId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("VariantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SaleId");
+
+                    b.HasIndex("VariantId");
+
+                    b.ToTable("SaleLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleLines_Quantity", "[Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_SaleLines_Returned", "[QuantityReturned] >= 0 AND [QuantityReturned] <= [Quantity]");
+                        });
+                });
+
             modelBuilder.Entity("GarmentsPOS.Infrastructure.Identity.ApplicationRole", b =>
                 {
                     b.Property<string>("Id")
@@ -2187,9 +2386,16 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("GarmentsPOS.Domain.Sales.Sale", "Sale")
+                        .WithMany()
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
                     b.Navigation("GoodsReceipt");
 
                     b.Navigation("Payment");
+
+                    b.Navigation("Sale");
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.Rejection", b =>
@@ -2378,6 +2584,57 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Navigation("OpenedByEmployee");
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.Sale", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Sales.CashRegisterSession", "CashRegisterSession")
+                        .WithMany()
+                        .HasForeignKey("CashRegisterSessionId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.People.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.People.Employee", "Salesperson")
+                        .WithMany()
+                        .HasForeignKey("SalespersonId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.Inventory.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("CashRegisterSession");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Salesperson");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SaleLine", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Sales.Sale", "Sale")
+                        .WithMany("Lines")
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.Navigation("Sale");
+
+                    b.Navigation("Variant");
+                });
+
             modelBuilder.Entity("GarmentsPOS.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.HasOne("GarmentsPOS.Domain.People.Employee", "Employee")
@@ -2467,6 +2724,11 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Purchasing.PurchaseOrder", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.Sale", b =>
                 {
                     b.Navigation("Lines");
                 });

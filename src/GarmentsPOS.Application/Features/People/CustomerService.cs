@@ -188,16 +188,20 @@ public sealed class CustomerService(IApplicationDbContext db, ICurrentUser curre
         return Result.Success();
     }
 
-    /// <summary>
-    /// Removes a customer (soft delete). Nothing refers to customers yet; when sales, returns and payments exist (POS-04,
-    /// FIN-01) a customer with any of them must be deactivated instead, and this method checks for them.
-    /// </summary>
+    /// <summary>Removes a customer (soft delete) with no sales or payments; otherwise they must be deactivated.</summary>
     public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var customer = await db.Customers.SingleOrDefaultAsync(c => c.Id == id, cancellationToken).ConfigureAwait(false);
         if (customer is null)
         {
             return Result.Fail(NotFound);
+        }
+
+        if (await db.Sales.AnyAsync(x => x.CustomerId == id, cancellationToken).ConfigureAwait(false)
+            || await db.Payments.AnyAsync(x => x.CustomerId == id, cancellationToken).ConfigureAwait(false))
+        {
+            return Result.Fail("customer.has_history",
+                $"{customer.FullName} has sales or payments, so they can't be removed. Deactivate them instead; their history stays.");
         }
 
         db.Customers.Remove(customer);

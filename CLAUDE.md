@@ -127,6 +127,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Documents keep a paid-amount cache plus `Version` (`GoodsReceipt.PaidAmount`): update the cache on the tracked entity so racing payments hit a concurrency conflict. No CK comparing two decimal columns (SQLite stores decimals as text). `FindReceiptMismatchesAsync` checks cache vs allocations.
 - `VoidAsync` (permission `finance.payments.void` in the service, reason required, version-checked) reverses the caches; payments are never deleted. New allocation targets (sale, returns) add a column to `PaymentAllocation`, the CK, `AllocationTarget`, and the validation/caches here.
 
+## Checkout and POS (POS-03/04)
+- `CheckoutService` (Application/Features/Sales): `PreviewAsync` (display only) and `CheckoutAsync` both price with `PricingCalculator` from current `SellingPrice`. Checkout needs the cashier's open session (warehouse = register's), refuses duplicate lines/inactive items, discount override = holder of `sales.discount.override` or `IManagerApproval.VerifyAsync` (Identity, lockout on failure), tenders (only cash gives change), due → active customer within `CreditLimit` (Σ completed `DueAmount`). One transaction: `INV-` number, `Sale` + `SaleLine` (`UnitCost` = `AverageCost` snapshot), `StockService.DecreaseAsync` per line by `VariantId`, `PaymentService.PostAsync` per tender (target `Sale`). `IdempotencyKey` (unique) makes repeats return the first sale.
+- `Sale.PaidAmount`/`DueAmount` are caches with `Version`, kept by `PaymentService`; `FindReceiptMismatchesAsync` also checks sales. Customers with sales/payments can't be removed.
+- POS page: `Sales/Pos` (`sales.pos`; "no register" page when none is open), JSON endpoints `products`, `scan`, `preview`, `checkout`; script `wwwroot/js/pos.js` sends no prices and the antiforgery token in the `RequestVerificationToken` header; styles in `wwwroot/css/pos.css` (loaded via `@section Styles`). Write server data with `textContent` only.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -56,30 +56,29 @@ public sealed class PaymentService(
                 ReceivedOrPaidById = currentUser.UserId,
             };
 
-            // Documents in id order, like stock lines, so concurrent payments touch rows in the same order.
-            var receiptIds = request.Allocations.Where(a => a.Target == AllocationTarget.GoodsReceipt).Select(a => a.TargetId).ToList();
-            var receipts = await db.GoodsReceipts.Where(g => receiptIds.Contains(g.Id)).OrderBy(g => g.Id)
-                .ToDictionaryAsync(g => g.Id, cancellationToken).ConfigureAwait(false);
-            // Check again on the rows just loaded inside the transaction: payments that queued behind this one (the
-            // document-number lock serialises them) see the amounts the earlier ones settled. The version token then
-            // catches any payment that loaded the same row at the same time.
+            // Load every settled document inside the transaction, in id order like stock lines, then check again on
+            // these rows: payments that queued behind this one (the document-number lock serialises them) see what the
+            // earlier ones settled, and the version token catches any payment that loaded the same row at once.
+            var documents = await LoadDocumentsAsync(request.Allocations, tracked: true, cancellationToken).ConfigureAwait(false);
             foreach (var allocation in request.Allocations)
             {
-                var receipt = receipts[allocation.TargetId];
-                var outstanding = receipt.AcceptedTotal - receipt.PaidAmount;
-                if (allocation.Amount > outstanding)
+                var document = documents[(allocation.Target, allocation.TargetId)];
+                if (allocation.Amount > document.Outstanding)
                 {
-                    return Result<PostedPayment>.Fail("payment.over_settled", outstanding == 0m
-                        ? $"{receipt.GrnNumber} has just been paid in full by someone else."
-                        : $"Only ৳{outstanding:N2} is still owed on {receipt.GrnNumber} now (someone else just paid part of it).");
+                    return Result<PostedPayment>.Fail("payment.over_settled", document.Outstanding == 0m
+                        ? $"{document.Number} has just been settled in full by someone else."
+                        : $"Only ৳{document.Outstanding:N2} is still outstanding on {document.Number} now (someone else just paid part of it).");
                 }
             }
 
             foreach (var allocation in request.Allocations.OrderBy(a => a.Target).ThenBy(a => a.TargetId))
             {
-                var receipt = receipts[allocation.TargetId];
-                receipt.PaidAmount += allocation.Amount;
-                payment.Allocations.Add(new PaymentAllocation { GoodsReceiptId = receipt.Id, Amount = allocation.Amount });
+                documents[(allocation.Target, allocation.TargetId)].Apply(allocation.Amount);
+                payment.Allocations.Add(allocation.Target switch
+                {
+                    AllocationTarget.Sale => new PaymentAllocation { SaleId = allocation.TargetId, Amount = allocation.Amount },
+                    _ => new PaymentAllocation { GoodsReceiptId = allocation.TargetId, Amount = allocation.Amount },
+                });
             }
 
             db.Payments.Add(payment);
@@ -128,11 +127,13 @@ public sealed class PaymentService(
             return Result.Fail("payment.changed", "This payment changed while you were looking at it. Check it and try again.");
         }
 
-        var receiptIds = payment.Allocations.Where(a => a.GoodsReceiptId is not null).Select(a => a.GoodsReceiptId!.Value).ToList();
-        var receipts = await db.GoodsReceipts.Where(g => receiptIds.Contains(g.Id)).ToDictionaryAsync(g => g.Id, cancellationToken).ConfigureAwait(false);
-        foreach (var allocation in payment.Allocations.Where(a => a.GoodsReceiptId is not null))
+        var allocations = payment.Allocations.Select(a => a.SaleId is { } saleId
+            ? new AllocationRequest(AllocationTarget.Sale, saleId, a.Amount)
+            : new AllocationRequest(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Amount)).ToList();
+        var documents = await LoadDocumentsAsync(allocations, tracked: true, cancellationToken).ConfigureAwait(false);
+        foreach (var allocation in allocations)
         {
-            receipts[allocation.GoodsReceiptId!.Value].PaidAmount -= allocation.Amount;
+            documents[(allocation.Target, allocation.TargetId)].Apply(-allocation.Amount);
         }
 
         payment.Status = PaymentStatus.Voided;
@@ -153,7 +154,12 @@ public sealed class PaymentService(
                 PartyName = x.Customer != null ? x.Customer.FullName : x.Supplier != null ? x.Supplier.SupplierName : null,
                 x.CashRegisterSessionId, x.Notes, x.Status, x.ReceivedOrPaidById, x.VoidedAt, x.VoidedById, x.VoidReason, x.Version,
                 Allocations = x.Allocations.OrderBy(a => a.Id)
-                    .Select(a => new { a.GoodsReceiptId, Number = a.GoodsReceipt == null ? null : a.GoodsReceipt.GrnNumber, a.Amount }).ToList(),
+                    .Select(a => new
+                    {
+                        a.GoodsReceiptId, a.SaleId,
+                        Number = a.GoodsReceipt != null ? a.GoodsReceipt.GrnNumber : a.Sale != null ? a.Sale.InvoiceNumber : null,
+                        a.Amount,
+                    }).ToList(),
             })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (p is null)
@@ -166,7 +172,9 @@ public sealed class PaymentService(
         return new PaymentDetails(p.Id, p.PaymentNumber, p.Direction, p.MethodName, p.IsCash, p.Amount, calendar.ToLocalTime(p.PaidAt),
             p.TransactionReference, p.PartyName, p.CashRegisterSessionId, p.Notes, p.Status, Name(p.ReceivedOrPaidById),
             p.VoidedAt is { } voided ? calendar.ToLocalTime(voided) : null, Name(p.VoidedById), p.VoidReason, p.Version,
-            p.Allocations.Select(a => new PaymentAllocationView(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Number ?? "—", a.Amount)).ToList());
+            p.Allocations.Select(a => a.SaleId is { } saleId
+                ? new PaymentAllocationView(AllocationTarget.Sale, saleId, a.Number ?? "—", a.Amount)
+                : new PaymentAllocationView(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Number ?? "—", a.Amount)).ToList());
     }
 
     /// <summary>What is still owed on a goods receipt (accepted value − posted payments).</summary>
@@ -186,17 +194,21 @@ public sealed class PaymentService(
         return receipts.Sum(r => r.AcceptedTotal - r.PaidAmount);
     }
 
-    /// <summary>Receipts whose paid-amount cache differs from their posted allocations (for the health check).</summary>
+    /// <summary>Documents whose paid-amount cache differs from their posted allocations (for the health check).</summary>
     public async Task<IReadOnlyList<PaidAmountMismatch>> FindReceiptMismatchesAsync(CancellationToken cancellationToken = default)
     {
-        var cached = await db.GoodsReceipts.AsNoTracking().Select(g => new { g.Id, g.PaidAmount })
-            .ToDictionaryAsync(g => g.Id, g => g.PaidAmount, cancellationToken).ConfigureAwait(false);
-        var allocated = (await db.PaymentAllocations.AsNoTracking()
-                .Where(a => a.GoodsReceiptId != null && a.Payment!.Status == PaymentStatus.Posted)
-                .Select(a => new { a.GoodsReceiptId, a.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false))
-            .GroupBy(a => a.GoodsReceiptId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
-        return cached.Where(c => c.Value != allocated.GetValueOrDefault(c.Key))
-            .Select(c => new PaidAmountMismatch(c.Key, c.Value, allocated.GetValueOrDefault(c.Key))).ToList();
+        var posted = await db.PaymentAllocations.AsNoTracking().Where(a => a.Payment!.Status == PaymentStatus.Posted)
+            .Select(a => new { a.GoodsReceiptId, a.SaleId, a.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var toReceipts = posted.Where(a => a.GoodsReceiptId is not null).GroupBy(a => a.GoodsReceiptId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
+        var toSales = posted.Where(a => a.SaleId is not null).GroupBy(a => a.SaleId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
+
+        var receipts = await db.GoodsReceipts.AsNoTracking().Select(g => new { g.Id, g.PaidAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var sales = await db.Sales.AsNoTracking().Select(s => new { s.Id, s.PaidAmount, s.DueAmount, s.GrandTotal }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return receipts.Where(r => r.PaidAmount != toReceipts.GetValueOrDefault(r.Id))
+            .Select(r => new PaidAmountMismatch(AllocationTarget.GoodsReceipt, r.Id, r.PaidAmount, toReceipts.GetValueOrDefault(r.Id)))
+            .Concat(sales.Where(x => x.PaidAmount != toSales.GetValueOrDefault(x.Id) || x.DueAmount != x.GrandTotal - x.PaidAmount)
+                .Select(x => new PaidAmountMismatch(AllocationTarget.Sale, x.Id, x.PaidAmount, toSales.GetValueOrDefault(x.Id))))
+            .ToList();
     }
 
     private async Task<Error?> ValidateAsync(PaymentRequest request, CancellationToken cancellationToken)
@@ -286,33 +298,73 @@ public sealed class PaymentService(
             return new Error("payment.allocations", $"The amounts settled (৳{allocations.Sum(a => a.Amount):N2}) must add up to the payment (৳{request.Amount:N2}).");
         }
 
-        var receiptIds = allocations.Where(a => a.Target == AllocationTarget.GoodsReceipt).Select(a => a.TargetId).ToList();
-        var receipts = await db.GoodsReceipts.AsNoTracking().Where(g => receiptIds.Contains(g.Id))
-            .Select(g => new { g.Id, g.GrnNumber, g.SupplierId, g.AcceptedTotal, g.PaidAmount })
-            .ToDictionaryAsync(g => g.Id, cancellationToken).ConfigureAwait(false);
+        var documents = await LoadDocumentsAsync(allocations, tracked: false, cancellationToken).ConfigureAwait(false);
         foreach (var allocation in allocations)
         {
-            if (!receipts.TryGetValue(allocation.TargetId, out var receipt))
+            if (!documents.TryGetValue((allocation.Target, allocation.TargetId), out var document))
             {
                 return new Error("payment.allocations", "One of the documents doesn't exist.");
             }
 
-            if (request.Direction != PaymentDirection.Outbound || request.SupplierId != receipt.SupplierId)
+            if (document.PartyError(request) is { } partyError)
             {
-                return new Error("payment.allocations", $"{receipt.GrnNumber} can only be settled by a payment to its own supplier.");
+                return partyError;
             }
 
-            var outstanding = receipt.AcceptedTotal - receipt.PaidAmount;
-            if (allocation.Amount > outstanding)
+            if (allocation.Amount > document.Outstanding)
             {
-                return new Error("payment.over_settled", outstanding == 0m
-                    ? $"{receipt.GrnNumber} is already paid in full."
-                    : $"Only ৳{outstanding:N2} is still owed on {receipt.GrnNumber}, but ৳{allocation.Amount:N2} was entered.");
+                return new Error("payment.over_settled", document.Outstanding == 0m
+                    ? $"{document.Number} is already settled in full."
+                    : $"Only ৳{document.Outstanding:N2} is still outstanding on {document.Number}, but ৳{allocation.Amount:N2} was entered.");
             }
         }
 
         return null;
     }
+
+    /// <summary>The documents being settled, keyed by target and id; tracked ones can have their caches updated.</summary>
+    private async Task<Dictionary<(AllocationTarget, int), SettledDocument>> LoadDocumentsAsync(
+        IReadOnlyList<AllocationRequest> allocations, bool tracked, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<(AllocationTarget, int), SettledDocument>();
+        var receiptIds = allocations.Where(a => a.Target == AllocationTarget.GoodsReceipt).Select(a => a.TargetId).ToList();
+        if (receiptIds.Count > 0)
+        {
+            var receipts = tracked ? db.GoodsReceipts : db.GoodsReceipts.AsNoTracking();
+            foreach (var receipt in await receipts.Where(g => receiptIds.Contains(g.Id)).OrderBy(g => g.Id).ToListAsync(cancellationToken).ConfigureAwait(false))
+            {
+                result[(AllocationTarget.GoodsReceipt, receipt.Id)] = new SettledDocument(
+                    receipt.GrnNumber, receipt.AcceptedTotal - receipt.PaidAmount, amount => receipt.PaidAmount += amount,
+                    request => request.Direction != PaymentDirection.Outbound || request.SupplierId != receipt.SupplierId
+                        ? new Error("payment.allocations", $"{receipt.GrnNumber} can only be settled by a payment to its own supplier.")
+                        : null);
+            }
+        }
+
+        var saleIds = allocations.Where(a => a.Target == AllocationTarget.Sale).Select(a => a.TargetId).ToList();
+        if (saleIds.Count > 0)
+        {
+            var sales = tracked ? db.Sales : db.Sales.AsNoTracking();
+            foreach (var sale in await sales.Where(s => saleIds.Contains(s.Id)).OrderBy(s => s.Id).ToListAsync(cancellationToken).ConfigureAwait(false))
+            {
+                result[(AllocationTarget.Sale, sale.Id)] = new SettledDocument(
+                    sale.InvoiceNumber, sale.Status == SaleStatus.Completed ? sale.DueAmount : 0m,
+                    amount =>
+                    {
+                        sale.PaidAmount += amount;
+                        sale.DueAmount -= amount;
+                    },
+                    request => request.Direction != PaymentDirection.Inbound || request.CustomerId != sale.CustomerId || request.SupplierId is not null
+                        ? new Error("payment.allocations", $"{sale.InvoiceNumber} can only be settled by money received from its own customer.")
+                        : null);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>A document being settled: its number, what is outstanding, how to update its cache, and who may settle it.</summary>
+    private sealed record SettledDocument(string Number, decimal Outstanding, Action<decimal> Apply, Func<PaymentRequest, Error?> PartyError);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

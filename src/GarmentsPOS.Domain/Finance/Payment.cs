@@ -79,8 +79,8 @@ public sealed class Payment : AuditableEntity, IFinancialRecord, IConcurrencyVer
 }
 
 /// <summary>
-/// The part of a payment applied to one document. Exactly one target is set (check constraint). Goods receipts are
-/// the only target today; sales, sales returns and purchase returns add theirs when they exist (POS-04, RET-01, RET-02).
+/// The part of a payment applied to one document. Exactly one target is set (check constraint). Targets: goods
+/// receipts and sales; sales returns and purchase returns add theirs when they exist (RET-01, RET-02).
 /// </summary>
 public sealed class PaymentAllocation : Entity
 {
@@ -91,6 +91,10 @@ public sealed class PaymentAllocation : Entity
     public int? GoodsReceiptId { get; set; }
 
     public GoodsReceipt? GoodsReceipt { get; set; }
+
+    public int? SaleId { get; set; }
+
+    public Sale? Sale { get; set; }
 
     public decimal Amount { get; set; }
 }

@@ -83,7 +83,7 @@ else
             <div class="gp-figure">
                 <div class="gp-figure__label">Expected in drawer</div>
                 <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.Cash.ExpectedCash)</div>
-                <div class="gp-figure__note">No cash sales yet</div>
+                <div class="gp-figure__note">Float @Money.Format(s.Cash.OpeningFloat) + cash taken @Money.Format(s.Cash.CashIn)@(s.Cash.CashOut > 0m ? $" − paid out {Money.Format(s.Cash.CashOut)}" : "")</div>
             </div>
         </div>
     </section>

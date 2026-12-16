@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Point of sale";
+    ViewData["Subtitle"] = "No register is open in your name.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Point of sale") };
+}
+
+<section class="gp-panel gp-form-panel">
+    <partial name="_EmptyState" model='new EmptyState("wallet", "Open a register to start selling", "Count the cash in the drawer and open a register. Sales and the cash you take are recorded against it.")' />
+    <div class="gp-panel__body gp-form__actions">
+        <a class="gp-button gp-button--primary" asp-area="Sales" asp-controller="Register" asp-action="Index">Open a register</a>
+    </div>
+</section>
