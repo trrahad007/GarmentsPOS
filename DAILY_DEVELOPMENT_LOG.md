@@ -99,7 +99,7 @@
 
 ## 2026-12-16 (Asia/Dhaka)
 - **12:00:** Started SUP-02. Checked: develop at `e156778`, CI green, no open PRs.
-- **12:20:** Completed **SUP-02** (part 1): suppliers confirm or decline (with reason) approved orders in the portal; same supplier filter as the read side (others' orders 404), Approved only, version-checked, separate `supplierportal.orders.respond` permission; responder and time stored (migration `SupplierOrderResponse`); creator, managers and inventory officers notified once each; staff order history and banners show the answer. Shipments split out as SUP-02b (needs PUR-03).
+- **12:15:** Completed **SUP-02** (part 1): suppliers confirm or decline (with reason) approved orders in the portal; same supplier filter as the read side (others' orders 404), Approved only, version-checked, separate `supplierportal.orders.respond` permission; responder and time stored (migration `SupplierOrderResponse`); creator, managers and inventory officers notified once each; staff order history and banners show the answer. Shipments split out as SUP-02b (needs PUR-03).
   - **Branch:** `claude/supplier-response` · commit `360e133` · PR [#21](https://github.com/trrahad007/GarmentsPOS/pull/21)
   - **Build:** 0 warnings. **Tests:** local 662 passed / 10 skipped; **CI 672/672 passed**.
   - **Next task:** PUR-04 goods receiving with inspection (accepted goods increase stock, rejected goods recorded separately).
