@@ -56,7 +56,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
 | PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Done (PR #18) |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
-| PUR-04 | Goods receipt with inspection (accepted/rejected/reasons), posting, average cost; receipt list/details | M | PUR-02, INV-01 | InReview (PR #22) |
+| PUR-04 | Goods receipt with inspection (accepted/rejected/reasons), posting, average cost; receipt list/details | M | PUR-02, INV-01 | Done (PR #22) |
 | PUR-04b | Evidence photo upload on receipt lines and rejections | S | PUR-04 | Todo |
 | PUR-05 | Purchase order and receipt lists/details for Manager and Inventory Officer (lists and details exist since PUR-01/PUR-04; remaining: filters by date/status, print) | M | PUR-04 | Todo |
 | SUP-01 | Supplier portal dashboard + PO list/detail (own only) | M | PUR-02 | Done (PR #20) |
@@ -69,7 +69,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
 | POS-01 | Payment methods; cash registers; open/close session with expected vs counted cash | M | FND-08 | Todo |
-| POS-02 | `PricingCalculator` (line/invoice discounts, proration, VAT, rounding) + unit tests | M | CAT-03 | Todo |
+| POS-02 | `PricingCalculator` (line/invoice discounts, proration, VAT, rounding) + unit tests | M | CAT-03 | InReview (PR #23) |
 | POS-03 | POS screen: search, barcode, category filter, variant picker, cart, customer, tenders, shortcuts | M | UI-03, POS-01 | Todo |
 | POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | Todo |
 | POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Todo |

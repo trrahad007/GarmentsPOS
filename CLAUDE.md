@@ -111,6 +111,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `GoodsReceipt` is `IFinancialRecord` and never edited after posting; corrections come with purchase returns (RET-02) and adjustments (INV-05). Rejection reasons are seeded by `ReferenceDataSeeder` into an empty list.
 - Permissions: `purchasing.receive` to post (Manager, InventoryOfficer); `purchasing.po.view` to see receipts (`/Purchasing/Receipts`).
 
+## Sale pricing (POS-02)
+- All sale money comes from `PricingCalculator.Calculate(lines, invoiceDiscount, policy)` (Application/Features/Sales): pure, no database. Callers pass prices loaded on the server (`PricingLine.UnitPrice` = current selling price), never client values. Preview and checkout must use the same call.
+- Rules: 2 dp, `MidpointRounding.AwayFromZero` (`PricingCalculator.Round`); VAT-inclusive prices; invoice discount shared by line amount after line discounts; rounding differences to the largest line (first of equals); shares and line VAT always add up (randomised invariant test). `NetUnitPrice` 4 dp (refund basis).
+- `RequiresDiscountOverride` compares in taka (`Round(amount × limit / 100)`), not rounded percentages. Policy from `AppSettings.GetPricingPolicyAsync` (`Sales.VatRatePercent` default 0, `Sales.MaxDiscountPercent` default 10; bad values fall back to defaults).
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

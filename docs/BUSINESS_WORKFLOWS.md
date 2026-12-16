@@ -77,7 +77,7 @@ Stock effect: **only step 7**, and only the accepted quantity.
 
 1. Re-load variants, current `SellingPrice` and `AverageCost`; reject inactive items.
 2. Validate discounts against the employee's limit (setting); above limit requires a manager override (manager credentials entered in a modal, verified server-side, stored as `DiscountApprovedById`).
-3. Compute lines → `LineTotal`, prorate invoice discount into `InvoiceDiscountShare` by line value, compute VAT, `NetUnitPrice`, `GrandTotal` (rounded to 2 dp; final rounding difference absorbed by the largest line).
+3. Compute lines → `LineTotal`, prorate invoice discount into `InvoiceDiscountShare` by line value, compute VAT, `NetUnitPrice`, `GrandTotal` (rounded to 2 dp; final rounding difference absorbed by the largest line). All of this is `PricingCalculator` (POS-02): prices are VAT-inclusive, VAT = total × rate / (100 + rate); a line discount is an amount or a % of the line's gross, the invoice discount an amount or a % of the total after line discounts, shared in proportion to each line's amount after its own discount; rounding differences go to the largest line (first of equals), so shares and line VAT always add up exactly; `NetUnitPrice` = line total / quantity to 4 dp. The discount limit (step 2) is compared in taka — limit × amount rounded to the paisa — never with rounded percentages.
 4. Validate due: if paid < total → customer must be a registered customer, and (existing due + new due) ≤ `CreditLimit`.
 5. Generate `InvoiceNumber`.
 6. Insert `Sale` + `SaleLines` (with `UnitCost` snapshot).

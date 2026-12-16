@@ -108,3 +108,8 @@
   - **Branch:** `claude/goods-receiving` · commit `8854f9f` · PR [#22](https://github.com/trrahad007/GarmentsPOS/pull/22)
   - **Build:** 0 warnings. **Tests:** local 690 passed / 11 skipped; **CI 701/701 passed** (incl. SQL Server parallel-receipt race test).
   - **Next task:** INV-04 rejections register and dispositions, or INV-05 stock adjustments.
+- **13:08:** Owner approved; merged PR #22 (`7f8eac4`) after its last CI run finished. Started POS-02 on `claude/pricing-calculator`.
+- **13:25:** Completed **POS-02** pricing calculator: line and invoice discounts (amount or %), proportional invoice-discount shares, VAT-inclusive VAT, 2 dp half-away-from-zero rounding with differences to the largest line, net unit price (4 dp), discount-limit flag compared in taka; pricing policy settings with safe defaults. Tests caught two bugs before review (limit compared on rounded percentages; "7,5" read as 75), both fixed. A stray `cat` in a shell command stalled one test run for ~8 minutes; no code impact.
+  - **Branch:** `claude/pricing-calculator` · commit `f61440d` · PR [#23](https://github.com/trrahad007/GarmentsPOS/pull/23)
+  - **Build:** 0 warnings. **Tests:** local 717 passed / 11 skipped; **CI 728/728 passed**.
+  - **Next task:** POS-01 payment methods and cash register sessions (then PPL-02 customers, FIN-01 payments, POS-03 screen, POS-04 checkout).
