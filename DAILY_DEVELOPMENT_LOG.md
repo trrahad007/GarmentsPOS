@@ -118,3 +118,8 @@
   - **Branch:** `claude/cash-registers` · commit `6bce71f` · PR [#24](https://github.com/trrahad007/GarmentsPOS/pull/24)
   - **Build:** 0 warnings. **Tests:** local 754 passed / 11 skipped; **CI 766/766 passed**.
   - **Next task:** PPL-02 customer management (needed for credit sales at checkout), then FIN-01 payments, POS-03 screen, POS-04 checkout.
+- **14:06:** Owner approved; merged PR #24 (`6059323`) after its last CI run. Started PPL-02 on `claude/customers`.
+- **14:19:** Completed **PPL-02** customers: CUS-#### codes, one current customer per mobile number compared by digits (+880 → 0) with a filtered unique index, credit limits changeable only with `customers.creditlimit.edit` (checked in the service), POS lookup endpoint, list/details/form pages; sales staff admitted to People for customers only. Shared `ContactFormat`; `.gp-field` top alignment fix found in the browser.
+  - **Branch:** `claude/customers` · commit `0ca5850` · PR [#25](https://github.com/trrahad007/GarmentsPOS/pull/25)
+  - **Build:** 0 warnings. **Tests:** local 799 passed / 12 skipped; **CI 811/811 passed**.
+  - **Next task:** FIN-01 payments and allocations (needed by checkout), then POS-03 POS screen and POS-04 checkout.
