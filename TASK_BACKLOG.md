@@ -68,8 +68,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## POS and finance
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| POS-01 | Payment methods; cash registers; open/close session with expected vs counted cash | M | FND-08 | Todo |
-| POS-02 | `PricingCalculator` (line/invoice discounts, proration, VAT, rounding) + unit tests | M | CAT-03 | InReview (PR #23) |
+| POS-01 | Payment methods; cash registers; open/close session with expected vs counted cash | M | FND-08 | InReview (PR #24) |
+| POS-02 | `PricingCalculator` (line/invoice discounts, proration, VAT, rounding) + unit tests | M | CAT-03 | Done (PR #23) |
 | POS-03 | POS screen: search, barcode, category filter, variant picker, cart, customer, tenders, shortcuts | M | UI-03, POS-01 | Todo |
 | POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | Todo |
 | POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Todo |
@@ -104,7 +104,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
 | SYS-01 | Audit log viewer | M | FND-03 | Todo |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
-| SYS-03 | Settings page + health check (ledger reconciliation) | M | INV-01 | Todo |
+| SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Todo |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |
 | AI-01 | AI assistant tool layer (read-only business queries, role-filtered) | S | RPT-04 | Todo |
 | AI-02 | AI assistant UI + `AIQueryLogs` | S | AI-01 | Todo |

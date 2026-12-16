@@ -1435,3 +1435,51 @@ td.gp-qty--inactive {
 .gp-row--muted > td {
     color: var(--gp-text-muted);
 }
+
+/* ---- Cash register (POS-01): pick a till as a card; busy tills show who has them ---- */
+.gp-choice-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--gp-space-3);
+}
+
+.gp-choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--gp-space-3);
+    row-gap: var(--gp-space-1);
+    align-items: center;
+    padding: var(--gp-space-3) var(--gp-space-4);
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius);
+    background: var(--gp-surface);
+    cursor: pointer;
+}
+
+.gp-choice:has(input:checked) {
+    border-color: var(--gp-blue);
+    box-shadow: 0 0 0 1px var(--gp-blue);
+}
+
+.gp-choice:has(input:focus-visible) {
+    box-shadow: var(--gp-focus-ring);
+}
+
+.gp-choice__title {
+    font-weight: 600;
+}
+
+.gp-choice__note {
+    grid-column: 2;
+    color: var(--gp-text-muted);
+    font-size: var(--gp-text-sm);
+}
+
+.gp-choice--disabled {
+    cursor: not-allowed;
+    background: var(--gp-bg);
+}
+
+.gp-choice--disabled .gp-choice__title {
+    color: var(--gp-text-muted);
+}

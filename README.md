@@ -144,6 +144,16 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Purchase order](docs/screenshots/purchase-order.png) | ![Approval](docs/screenshots/purchase-order-approval.png) |
 
+## Cash registers
+
+Before selling, a salesperson opens a register (**Sales → Cash register**): they pick a free till (Counter 1, Counter 2) and count the opening float. Each register and each employee can have only one open session; the database enforces it even when two tills race. At the end of the shift they count the drawer and close it: the difference from the expected cash is recorded, and managers are notified when it's over the threshold (৳100 unless set otherwise). Managers see every session under **Sales → Register sessions** and can close one that was left open, with a reason. Payment methods (Cash, Card, bKash, Nagad, Bank transfer) and two registers are created in every new database.
+
+Expected cash is the opening float for now; cash sales, refunds and cash expenses are added when checkout and payments exist (POS-04, FIN-01).
+
+| Opening a register | Register sessions |
+|---|---|
+| ![Open a register](docs/screenshots/cash-register-open.png) | ![Register sessions](docs/screenshots/register-sessions.png) |
+
 ## Goods receiving
 
 When a delivery arrives, an inventory officer or manager opens the purchase order and chooses **Receive goods**. For each item they count what is **accepted** and what is **rejected** (with a reason such as *Damaged* or *Wrong size*), add the supplier's invoice or challan number, and post. Posting is one transaction:

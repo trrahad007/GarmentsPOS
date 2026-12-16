@@ -116,6 +116,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Rules: 2 dp, `MidpointRounding.AwayFromZero` (`PricingCalculator.Round`); VAT-inclusive prices; invoice discount shared by line amount after line discounts; rounding differences to the largest line (first of equals); shares and line VAT always add up (randomised invariant test). `NetUnitPrice` 4 dp (refund basis).
 - `RequiresDiscountOverride` compares in taka (`Round(amount × limit / 100)`), not rounded percentages. Policy from `AppSettings.GetPricingPolicyAsync` (`Sales.VatRatePercent` default 0, `Sales.MaxDiscountPercent` default 10; bad values fall back to defaults).
 
+## Cash registers (POS-01)
+- `CashRegisterService` (Application/Features/Sales): `OpenAsync` (needs `ICurrentUser.EmployeeId`; one open session per register and per employee — filtered unique indexes `UX_CashRegisterSessions_Open*`, and a racing insert's `DbUpdateException` is turned back into the friendly message), `CloseAsync` (opener, or `register.view.all` + reason = force close; version-checked; variance = counted − expected; managers notified over `Sales.RegisterVarianceThreshold`), `GetAsync` (opener or view.all, else null → 404), `ListAsync`.
+- Expected cash comes only from `CashSummaryFor` / `CashSummary`; add cash payments, refunds and cash expenses there when they exist. Payment methods and two registers are seeded by `ReferenceDataSeeder` into empty tables (management UI is SYS-03).
+- Pages: `Sales/Register` (own session, `register.operate`), `Sales/Register/Sessions` (`RegisterSessionsController`, view.all; details allow the opener too). Admin is in the Sales area only for sessions.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -21,6 +21,7 @@ public static class NavigationMenu
     public const string InventorySection = "Inventory";
     public const string PeopleSection = "People";
     public const string PurchasingSection = "Purchasing";
+    public const string SalesSection = "Sales";
     public const string SupplierSection = "Your orders";
 
     public static IReadOnlyList<NavItem> Items { get; } =
@@ -30,6 +31,8 @@ public static class NavigationMenu
         new("Dashboard", "layout-dashboard", "Inventory", "Dashboard", "Index", Permissions.Dashboards.Inventory, Overview) { DistinctTitle = "Inventory dashboard" },
         new("Dashboard", "layout-dashboard", "Sales", "Dashboard", "Index", Permissions.Dashboards.Sales, Overview) { DistinctTitle = "Sales dashboard" },
         new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
+        new("Cash register", "wallet", "Sales", "Register", "Index", Permissions.Sales.RegisterOperate, SalesSection),
+        new("Register sessions", "receipt", "Sales", "RegisterSessions", "Index", Permissions.Sales.RegisterViewAll, SalesSection),
         new("Products", "package", "Catalog", "Products", "Index", Permissions.Catalog.View, CatalogSection),
         new("Catalog setup", "settings", "Catalog", "Setup", "Index", Permissions.Catalog.Manage, CatalogSection),
         new("Stock", "clipboard-list", "Inventory", "Stock", "Index", Permissions.Inventory.View, InventorySection),
