@@ -1,4 +1,6 @@
+using System.Globalization;
 using GarmentsPOS.Application.Common.Interfaces;
+using GarmentsPOS.Application.Features.Sales;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarmentsPOS.Application.Common.Settings;
@@ -9,10 +11,34 @@ public sealed class AppSettings(IApplicationDbContext db)
     /// <summary>When true, the person who created or submitted a purchase order can't approve it.</summary>
     public const string BlockPurchaseOrderSelfApproval = "Purchasing.BlockSelfApproval";
 
+    /// <summary>VAT rate in percent, included in selling prices (0–100; default 0 until the shop sets it).</summary>
+    public const string VatRatePercent = "Sales.VatRatePercent";
+
+    /// <summary>Largest discount, per line or per invoice, a cashier may give without a manager (0–100; default 10).</summary>
+    public const string MaxDiscountPercent = "Sales.MaxDiscountPercent";
+
+    /// <summary>The pricing policy for sales. A missing, unreadable or out-of-range value falls back to its default.</summary>
+    public async Task<PricingPolicy> GetPricingPolicyAsync(CancellationToken cancellationToken = default)
+    {
+        var defaults = PricingPolicy.Default;
+        return new PricingPolicy(
+            await GetPercentAsync(VatRatePercent, defaults.VatRatePercent, cancellationToken).ConfigureAwait(false),
+            await GetPercentAsync(MaxDiscountPercent, defaults.MaxDiscountPercent, cancellationToken).ConfigureAwait(false));
+    }
+
     public async Task<bool> GetBoolAsync(string key, bool defaultValue, CancellationToken cancellationToken = default)
     {
         var value = await db.Settings.AsNoTracking().Where(s => s.Key == key).Select(s => s.Value)
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return bool.TryParse(value, out var parsed) ? parsed : defaultValue;
+    }
+
+    private async Task<decimal> GetPercentAsync(string key, decimal defaultValue, CancellationToken cancellationToken)
+    {
+        var value = await db.Settings.AsNoTracking().Where(s => s.Key == key).Select(s => s.Value)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return decimal.TryParse(value, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var parsed) && parsed is >= 0m and <= 100m
+            ? parsed
+            : defaultValue;
     }
 }
