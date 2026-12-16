@@ -103,3 +103,8 @@
   - **Branch:** `claude/supplier-response` · commit `360e133` · PR [#21](https://github.com/trrahad007/GarmentsPOS/pull/21)
   - **Build:** 0 warnings. **Tests:** local 662 passed / 10 skipped; **CI 672/672 passed**.
   - **Next task:** PUR-04 goods receiving with inspection (accepted goods increase stock, rejected goods recorded separately).
+- **12:49:** Owner approved; merged PR #21 (`2451ca5`). Started PUR-04 on `claude/goods-receiving`.
+- **13:07:** Completed **PUR-04** goods receiving: receive form per PO (accepted/rejected + reason + notes, supplier invoice), posting in one transaction (GRN number, stock in via `StockService` at PO cost, weighted average cost, `Rejections` for rejected goods, PO line totals and status, amount owed, manager notification on rejections, full rollback on failure); receipts list/details and order-page panel. Approved orders are receivable too (documented). Evidence photos split out as PUR-04b.
+  - **Branch:** `claude/goods-receiving` · commit `8854f9f` · PR [#22](https://github.com/trrahad007/GarmentsPOS/pull/22)
+  - **Build:** 0 warnings. **Tests:** local 690 passed / 11 skipped; **CI 701/701 passed** (incl. SQL Server parallel-receipt race test).
+  - **Next task:** INV-04 rejections register and dispositions, or INV-05 stock adjustments.
