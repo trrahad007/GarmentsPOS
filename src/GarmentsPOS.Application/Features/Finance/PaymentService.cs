@@ -60,6 +60,21 @@ public sealed class PaymentService(
             var receiptIds = request.Allocations.Where(a => a.Target == AllocationTarget.GoodsReceipt).Select(a => a.TargetId).ToList();
             var receipts = await db.GoodsReceipts.Where(g => receiptIds.Contains(g.Id)).OrderBy(g => g.Id)
                 .ToDictionaryAsync(g => g.Id, cancellationToken).ConfigureAwait(false);
+            // Check again on the rows just loaded inside the transaction: payments that queued behind this one (the
+            // document-number lock serialises them) see the amounts the earlier ones settled. The version token then
+            // catches any payment that loaded the same row at the same time.
+            foreach (var allocation in request.Allocations)
+            {
+                var receipt = receipts[allocation.TargetId];
+                var outstanding = receipt.AcceptedTotal - receipt.PaidAmount;
+                if (allocation.Amount > outstanding)
+                {
+                    return Result<PostedPayment>.Fail("payment.over_settled", outstanding == 0m
+                        ? $"{receipt.GrnNumber} has just been paid in full by someone else."
+                        : $"Only ৳{outstanding:N2} is still owed on {receipt.GrnNumber} now (someone else just paid part of it).");
+                }
+            }
+
             foreach (var allocation in request.Allocations.OrderBy(a => a.Target).ThenBy(a => a.TargetId))
             {
                 var receipt = receipts[allocation.TargetId];
