@@ -1,21 +1,29 @@
 @using GarmentsPOS.Application.Features.SupplierPortal
 @using GarmentsPOS.Web.Areas.Purchasing.ViewModels
 @using GarmentsPOS.Web.Areas.Supplier.ViewModels
+@using GarmentsPOS.Application.Security
 @using GarmentsPOS.Web.Formatting
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model SupplierOrderDetails
 @{
     var (stageText, stageBadge) = SupplierStageLabels.Of(Model.Stage);
     ViewData["Title"] = Model.PoNumber;
     ViewData["Subtitle"] = stageText;
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchase orders", Url.Action("Index")), new(Model.PoNumber) };
+    var canRespond = Model.CanRespond && (await AuthorizationService.AuthorizeAsync(User, Permissions.SupplierPortal.OrdersRespond)).Succeeded;
 }
 
 @switch (Model.Stage)
 {
-    case SupplierOrderStage.AwaitingYourConfirmation:
-        <div class="gp-alert gp-alert--warning" role="status">
-            The shop is waiting for you to confirm this order. Until online confirmation is available, please confirm it with the shop directly.
-        </div>
+    case SupplierOrderStage.AwaitingYourConfirmation when !canRespond:
+        <div class="gp-alert gp-alert--warning" role="status">The shop is waiting for your company to confirm this order.</div>
+        break;
+    case SupplierOrderStage.Confirmed:
+        <div class="gp-alert gp-alert--success" role="status">You confirmed this order@(Model.RespondedAtLocal is { } at ? $" on {at:d MMM yyyy}" : ""). Deliver it to @Model.DeliverTo@(Model.ExpectedDeliveryDate is { } due ? $" by {due:d MMM yyyy}" : "").</div>
+        break;
+    case SupplierOrderStage.Declined:
+        <div class="gp-alert gp-alert--danger" role="status">You declined this order@(Model.DeclineReason is null ? "." : $": {Model.DeclineReason}.") The shop will cancel it or send a new one.</div>
         break;
     case SupplierOrderStage.Cancelled:
         <div class="gp-alert gp-alert--danger" role="status">This order was cancelled. Please don't send these goods.@(Model.CancellationReason is null ? "" : $" Reason: {Model.CancellationReason}")</div>
@@ -49,6 +57,38 @@
         </div>
     </div>
 </section>
+
+@if (canRespond)
+{
+    <section class="gp-panel gp-decision" aria-labelledby="so-answer">
+        <div class="gp-panel__header"><h2 id="so-answer">Can you deliver this order?</h2></div>
+        <div class="gp-panel__body gp-decision__choices">
+            <form class="gp-form" method="post" asp-action="Confirm" asp-route-id="@Model.Id"
+                  data-gp-confirm="Confirm @Model.PoNumber for @Money.Format(Model.TotalAmount)?" data-gp-confirm-action="Confirm order" data-gp-confirm-tone="primary">
+                <input type="hidden" name="version" value="@Model.Version" />
+                <p class="gp-muted">
+                    Confirm if you can supply every item below at the agreed prices@(Model.ExpectedDeliveryDate is { } due ? $" by {due:d MMM yyyy}" : "").
+                    The shop is told straight away.
+                </p>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--primary">Confirm order</button>
+                </div>
+            </form>
+            <form class="gp-form" method="post" asp-action="Decline" asp-route-id="@Model.Id"
+                  data-gp-confirm="Decline @Model.PoNumber? The shop will have to cancel it." data-gp-confirm-action="Decline order">
+                <input type="hidden" name="version" value="@Model.Version" />
+                <div class="gp-field">
+                    <label class="gp-label" for="so-reason">Reason for declining</label>
+                    <textarea class="gp-input gp-textarea" id="so-reason" name="reason" rows="2" maxlength="@SupplierPortalService.ReasonLength" required
+                              placeholder="For example: Fabric out of stock until March"></textarea>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--danger">Decline order</button>
+                </div>
+            </form>
+        </div>
+    </section>
+}
 
 <section class="gp-panel" aria-labelledby="so-items">
     <div class="gp-panel__header"><h2 id="so-items">Items</h2></div>

@@ -42,7 +42,17 @@ else if (o.Status == PurchaseOrderStatus.Rejected && o.ApprovalNote is not null)
 }
 else if (o.Status == PurchaseOrderStatus.Approved)
 {
-    <div class="gp-alert gp-alert--info" role="status">Approved. Waiting for @o.SupplierName to confirm the order.</div>
+    <div class="gp-alert gp-alert--info" role="status">Approved. Waiting for @o.SupplierName to confirm the order in the supplier portal.</div>
+}
+else if (o.Status == PurchaseOrderStatus.SupplierConfirmed)
+{
+    <div class="gp-alert gp-alert--success" role="status">@o.SupplierName confirmed this order. Receive the goods when they arrive.</div>
+}
+else if (o.Status == PurchaseOrderStatus.SupplierRejected)
+{
+    <div class="gp-alert gp-alert--danger" role="status">
+        @o.SupplierName declined this order@(o.SupplierRejectionReason is null ? "." : $": {o.SupplierRejectionReason}.") A manager can cancel it; raise a new order if you still need the goods.
+    </div>
 }
 
 @if (Model.ShowDecision)

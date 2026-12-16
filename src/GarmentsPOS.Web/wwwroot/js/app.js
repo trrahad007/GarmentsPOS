@@ -112,6 +112,10 @@
             pending = form;
             text.textContent = form.dataset.gpConfirm;
             ok.textContent = form.dataset.gpConfirmAction || "Confirm";
+            // Destructive by default; data-gp-confirm-tone="primary" for a positive action such as confirming an order.
+            const primary = form.dataset.gpConfirmTone === "primary";
+            ok.classList.toggle("gp-button--primary", primary);
+            ok.classList.toggle("gp-button--danger", !primary);
             dialog.show();
         });
 

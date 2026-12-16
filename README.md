@@ -146,11 +146,13 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 
 ## Supplier portal
 
-Supplier logins see their own company, open orders (awaiting confirmation, open, units to deliver, value) and **Purchase orders**: every order of *their* supplier from the moment it was approved, with items, barcodes, agreed prices, delivery warehouse and dates, and what has been delivered. Drafts, orders awaiting approval, rejected orders, other suppliers' orders, internal notes, approver names and average costs are never shown; any other id is "not found". Notifications about their orders open the portal page. Confirming or declining orders and shipments come with SUP-02.
+Supplier logins see their own company, open orders (awaiting confirmation, open, units to deliver, value) and **Purchase orders**: every order of *their* supplier from the moment it was approved, with items, barcodes, agreed prices, delivery warehouse and dates, and what has been delivered. Drafts, orders awaiting approval, rejected orders, other suppliers' orders, internal notes, approver names and average costs are never shown; any other id is "not found". Notifications about their orders open the portal page.
 
-| Supplier dashboard | Order in the portal |
-|---|---|
-| ![Supplier dashboard](docs/screenshots/supplier-dashboard.png) | ![Portal order](docs/screenshots/supplier-portal-order.png) |
+A newly approved order asks **"Can you deliver this order?"**: the supplier confirms it or declines it with a reason. The answer is checked on the server (own supplier, still waiting for an answer, latest version), stored with who answered and when, shown in the staff order's history, and sent once to the order's creator, managers and inventory officers. A declined order shows the reason to staff, who can cancel it. Shipment details come once shipments exist (PUR-03).
+
+| Supplier dashboard | Answering an order | What staff see after a decline |
+|---|---|---|
+| ![Supplier dashboard](docs/screenshots/supplier-dashboard.png) | ![Confirm or decline](docs/screenshots/supplier-confirm-order.png) | ![Declined order](docs/screenshots/purchase-order-declined.png) |
 
 ## Notifications
 

@@ -127,6 +127,91 @@ public sealed class SupplierPortalPageTests(SqliteWebApplicationFactory factory)
         }
     }
 
+    [Fact]
+    public async Task A_supplier_confirms_its_order_from_the_page()
+    {
+        var supplier = await SupplierAsync();
+        var id = await OrderAsync(supplier, PurchaseOrderStatus.Approved, approved: true);
+        using var client = await SupplierClientAsync(supplier);
+        var page = await client.GetStringAsync(new Uri($"/Supplier/Orders/{id}", UriKind.Relative), _ct);
+        Assert.Contains("Can you deliver this order?", page, StringComparison.Ordinal);
+
+        var response = await client.SubmitAsync($"/Supplier/Orders/{id}", $"/Supplier/Orders/{id}/confirm",
+            new Dictionary<string, string> { ["version"] = (await VersionAsync(id)).ToString() });
+
+        Assert.Equal($"/Supplier/Orders/{id}", response.Headers.Location?.OriginalString);
+        Assert.Equal(PurchaseOrderStatus.SupplierConfirmed, await StatusAsync(id));
+        var after = await client.GetStringAsync(new Uri($"/Supplier/Orders/{id}", UriKind.Relative), _ct);
+        Assert.Contains("You confirmed this order", after, StringComparison.Ordinal);
+        Assert.DoesNotContain("Can you deliver this order?", after, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_supplier_declines_with_a_reason_the_page_then_shows()
+    {
+        var supplier = await SupplierAsync();
+        var id = await OrderAsync(supplier, PurchaseOrderStatus.Approved, approved: true);
+        using var client = await SupplierClientAsync(supplier);
+
+        await client.SubmitAsync($"/Supplier/Orders/{id}", $"/Supplier/Orders/{id}/decline",
+            new Dictionary<string, string> { ["version"] = (await VersionAsync(id)).ToString(), ["reason"] = "Fabric out of stock" });
+
+        Assert.Equal(PurchaseOrderStatus.SupplierRejected, await StatusAsync(id));
+        Assert.Contains("You declined this order: Fabric out of stock.", await client.GetStringAsync(new Uri($"/Supplier/Orders/{id}", UriKind.Relative), _ct), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Answering_another_suppliers_order_is_404_and_changes_nothing()
+    {
+        var mine = await SupplierAsync();
+        var theirs = await SupplierAsync();
+        var myOrder = await OrderAsync(mine, PurchaseOrderStatus.Approved, approved: true);
+        var theirOrder = await OrderAsync(theirs, PurchaseOrderStatus.Approved, approved: true);
+        using var client = await SupplierClientAsync(mine);
+
+        // A valid antiforgery token from the supplier's own page, posted at the other supplier's order.
+        var response = await client.SubmitAsync($"/Supplier/Orders/{myOrder}", $"/Supplier/Orders/{theirOrder}/confirm",
+            new Dictionary<string, string> { ["version"] = (await VersionAsync(theirOrder)).ToString() });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(PurchaseOrderStatus.Approved, await StatusAsync(theirOrder));
+    }
+
+    [Fact]
+    public async Task An_answer_without_the_antiforgery_token_is_refused()
+    {
+        var supplier = await SupplierAsync();
+        var id = await OrderAsync(supplier, PurchaseOrderStatus.Approved, approved: true);
+        using var client = await SupplierClientAsync(supplier);
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string> { ["version"] = (await VersionAsync(id)).ToString() });
+
+        var response = await client.PostAsync(new Uri($"/Supplier/Orders/{id}/confirm", UriKind.Relative), content, _ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(PurchaseOrderStatus.Approved, await StatusAsync(id));
+    }
+
+    [Fact]
+    public async Task Staff_cannot_answer_for_a_supplier()
+    {
+        var supplier = await SupplierAsync();
+        var id = await OrderAsync(supplier, PurchaseOrderStatus.Approved, approved: true);
+        var userName = $"stf{Guid.NewGuid():N}"[..12];
+        await factory.CreateUserAsync(userName, Roles.Manager);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await client.SignInAsync(userName, SqliteWebApplicationFactory.Password);
+
+        var response = await client.SubmitAsync("/Notifications", $"/Supplier/Orders/{id}/confirm",
+            new Dictionary<string, string> { ["version"] = (await VersionAsync(id)).ToString() });
+
+        Assert.StartsWith("http://localhost/Account/AccessDenied", response.Headers.Location?.ToString(), StringComparison.Ordinal);
+        Assert.Equal(PurchaseOrderStatus.Approved, await StatusAsync(id));
+    }
+
+    private Task<Guid> VersionAsync(int id) => factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.Id == id).Select(p => p.Version).SingleAsync(_ct));
+
+    private Task<PurchaseOrderStatus> StatusAsync(int id) => factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.Id == id).Select(p => p.Status).SingleAsync(_ct));
+
     private Task<int> SupplierAsync() => factory.QueryAsync(async db =>
     {
         var code = "S" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();

@@ -18,6 +18,7 @@ internal sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purc
         builder.Property(p => p.ApprovalNote).HasMaxLength(PurchaseOrder.ReasonLength);
         builder.Property(p => p.SupplierRejectionReason).HasMaxLength(PurchaseOrder.ReasonLength);
         builder.Property(p => p.SubmittedById).HasMaxLength(450);
+        builder.Property(p => p.SupplierRespondedById).HasMaxLength(450);
         builder.Property(p => p.ApprovedById).HasMaxLength(450);
         builder.Property(p => p.RejectedById).HasMaxLength(450);
         builder.Property(p => p.CancelledById).HasMaxLength(450);

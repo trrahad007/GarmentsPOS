@@ -24,6 +24,20 @@ public sealed class NotificationService(IApplicationDbContext db, IUserDirectory
         Queue(userIds, message, role: null);
     }
 
+    /// <summary>One row per person across several roles and named users (someone in two of them gets one message).</summary>
+    public async Task QueueForRolesAndUsersAsync(IEnumerable<string> roles, IEnumerable<string?> userIds, NotificationMessage message, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(roles);
+        ArgumentNullException.ThrowIfNull(userIds);
+        var recipients = userIds.OfType<string>().ToList();
+        foreach (var role in roles)
+        {
+            recipients.AddRange(await directory.ActiveUserIdsInRoleAsync(role, cancellationToken).ConfigureAwait(false));
+        }
+
+        Queue(recipients, message, role: null);
+    }
+
     public void QueueForUser(string? userId, NotificationMessage message)
     {
         if (userId is not null)
