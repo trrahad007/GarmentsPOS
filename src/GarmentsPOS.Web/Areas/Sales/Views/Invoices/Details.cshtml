@@ -1,0 +1,149 @@
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model InvoiceDetailsViewModel
+@{
+    var s = Model.Sale;
+    var (statusText, statusBadge) = InvoiceLabels.Status(s.Status);
+    var (balanceText, balanceBadge) = InvoiceLabels.Balance(s.Status, s.DueAmount);
+    ViewData["Title"] = s.InvoiceNumber;
+    ViewData["Subtitle"] = $"{s.SaleAtLocal:d MMM yyyy, h:mm tt} · {s.Customer?.Name ?? "Walk-in customer"}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Invoices", Url.Action("Index")), new(s.InvoiceNumber) };
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--secondary" asp-action="Print" asp-route-id="@s.Id" asp-route-paper="A4" target="_blank" rel="noopener">Print A4</a>
+    <a class="gp-button gp-button--primary" asp-action="Print" asp-route-id="@s.Id" asp-route-paper="Receipt" target="_blank" rel="noopener">Print receipt</a>
+}
+
+@if (s.Status == SaleStatus.Cancelled)
+{
+    <div class="gp-alert gp-alert--danger" role="status">
+        Cancelled@(s.CancelledAtLocal is { } at ? $" on {at:d MMM yyyy, h:mm tt}" : "")@(s.CancelledBy is null ? "" : $" by {s.CancelledBy}")@(s.CancellationReason is null ? "." : $": {s.CancellationReason}")
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Total</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.GrandTotal)</div>
+            <div class="gp-figure__note">@s.Quantity item@(s.Quantity == 1 ? "" : "s")@(s.DiscountTotal > 0 ? $", {Money.Format(s.DiscountTotal)} off" : "")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Paid</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.PaidAmount)</div>
+            <div class="gp-figure__note"><span class="gp-badge @balanceBadge">@balanceText</span></div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Customer</div>
+            <div class="gp-figure__value gp-figure__value--text">@(s.Customer?.Name ?? "Walk-in")</div>
+            <div class="gp-figure__note">@(s.Customer is { } c ? $"{c.Code}{(c.Phone is null ? "" : $" · {c.Phone}")}" : "Not registered")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text"><span class="gp-badge @statusBadge">@statusText</span></div>
+            <div class="gp-figure__note">Sold by @(s.Salesperson ?? "—") at @s.RegisterName</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="inv-items">
+    <div class="gp-panel__header"><h2 id="inv-items">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour / size</th>
+                    <th scope="col" class="gp-num">Qty</th>
+                    <th scope="col" class="gp-num">Price</th>
+                    <th scope="col" class="gp-num">Discount</th>
+                    <th scope="col" class="gp-num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in s.Lines)
+                {
+                    <tr>
+                        <td>@line.ProductName <span class="gp-muted gp-cell-note">@line.Sku</span></td>
+                        <td>@InvoiceLabels.Variant(line)</td>
+                        <td class="gp-num">@line.Quantity@if (line.QuantityReturned > 0) { <span class="gp-muted gp-cell-note">@line.QuantityReturned returned</span> }</td>
+                        <td class="gp-num">@Money.Format(line.UnitPrice)</td>
+                        <td class="gp-num">@(line.LineDiscount + line.InvoiceDiscountShare > 0 ? Money.Format(line.LineDiscount + line.InvoiceDiscountShare) : "—")</td>
+                        <td class="gp-num">@Money.Format(line.LineTotal)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="5">Subtotal</th>
+                    <td class="gp-num">@Money.Format(s.Subtotal)</td>
+                </tr>
+                @if (s.LineDiscountTotal > 0)
+                {
+                    <tr><th scope="row" colspan="5">Item discounts</th><td class="gp-num">−@Money.Format(s.LineDiscountTotal)</td></tr>
+                }
+                @if (s.InvoiceDiscount > 0)
+                {
+                    <tr><th scope="row" colspan="5">Invoice discount</th><td class="gp-num">−@Money.Format(s.InvoiceDiscount)</td></tr>
+                }
+                <tr>
+                    <th scope="row" colspan="5">Total@(s.TaxTotal > 0 ? $" (includes VAT {Money.Format(s.TaxTotal)})" : "")</th>
+                    <td class="gp-num"><strong>@Money.Format(s.GrandTotal)</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="inv-payments">
+    <div class="gp-panel__header"><h2 id="inv-payments">Payments</h2></div>
+    @if (s.Payments.Count == 0)
+    {
+        <div class="gp-panel__body"><p class="gp-muted">Nothing paid yet. The whole amount is the customer's due.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Method</th>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Received</th>
+                        <th scope="col" class="gp-num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in s.Payments)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@p.PaymentNumber@if (InvoiceLabels.Voided(p)) { <span class="gp-badge gp-badge--danger">Voided</span> }</td>
+                            <td>@p.Method</td>
+                            <td>@(p.Reference ?? "—")</td>
+                            <td class="gp-nowrap">@p.PaidAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td class="gp-num">@Money.Format(p.Amount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            @if (s.ChangeGiven > 0)
+            {
+                <dt>Cash received</dt><dd>@Money.Format(s.CashTendered) (change given @Money.Format(s.ChangeGiven))</dd>
+            }
+            <dt>Still due</dt><dd>@(s.DueAmount > 0 ? Money.Format(s.DueAmount) : "Nothing")</dd>
+            @if (s.DiscountApprovedBy is not null)
+            {
+                <dt>Discount approved by</dt><dd>@s.DiscountApprovedBy</dd>
+            }
+            <dt>Business date</dt><dd>@s.BusinessDate.ToString("ddd, d MMM yyyy")</dd>
+            <dt>Notes</dt><dd class="gp-pre-line">@(s.Notes ?? "—")</dd>
+        </dl>
+    </div>
+</section>

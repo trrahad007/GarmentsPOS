@@ -1,0 +1,144 @@
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model InvoicePrintViewModel
+@{
+    Layout = "_PrintLayout";
+    var s = Model.Sale;
+    var shop = Model.Shop;
+    ViewData["Title"] = s.InvoiceNumber;
+    ViewData["AutoPrint"] = Model.AutoPrint;
+    var otherPaper = Model.IsReceipt ? InvoicePaper.A4 : InvoicePaper.Receipt;
+}
+
+@section Styles {
+    @if (Model.IsReceipt)
+    {
+        <link rel="stylesheet" href="~/css/print-receipt.css" asp-append-version="true" data-gp-page-size />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/css/print-a4.css" asp-append-version="true" />
+    }
+}
+
+<nav class="gp-print-toolbar" aria-label="Print">
+    <button type="button" class="gp-button gp-button--primary" data-gp-print>Print</button>
+    <a class="gp-button gp-button--secondary" asp-action="Print" asp-route-id="@s.Id" asp-route-paper="@otherPaper">@(Model.IsReceipt ? "A4 page instead" : "Receipt instead")</a>
+    <a class="gp-button gp-button--ghost" asp-action="Details" asp-route-id="@s.Id">Back to invoice</a>
+</nav>
+
+<article class="gp-invoice @(Model.IsReceipt ? "gp-invoice--receipt" : "gp-invoice--a4")" aria-label="Invoice @s.InvoiceNumber">
+    @if (s.Status == SaleStatus.Cancelled)
+    {
+        <p class="gp-invoice__void">Cancelled: not a valid invoice</p>
+    }
+
+    <header class="gp-invoice__head">
+        <div class="gp-invoice__shop">
+            <h1 class="gp-invoice__shop-name">@shop.Name</h1>
+            @if (shop.Address is not null) { <p class="gp-pre-line">@shop.Address</p> }
+            @if (shop.Phone is not null) { <p>Phone @shop.Phone</p> }
+            @if (shop.VatRegistration is not null) { <p>BIN @shop.VatRegistration</p> }
+        </div>
+        <dl class="gp-invoice__meta">
+            <dt>Invoice</dt><dd class="gp-invoice__number">@s.InvoiceNumber</dd>
+            <dt>Date</dt><dd>@s.SaleAtLocal.ToString("d MMM yyyy, h:mm tt")</dd>
+            <dt>Served by</dt><dd>@(s.Salesperson ?? "—")</dd>
+            <dt>Counter</dt><dd>@s.RegisterName</dd>
+            <dt>Customer</dt>
+            <dd>@(s.Customer is { } c ? $"{c.Name} ({c.Code})" : "Walk-in customer")@if (s.Customer?.Phone is { } phone) { <br />@phone }</dd>
+        </dl>
+    </header>
+
+    @if (Model.IsReceipt)
+    {
+        <table class="gp-invoice__lines">
+            <thead>
+                <tr><th scope="col">Item</th><th scope="col" class="gp-num">Amount</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var line in s.Lines)
+                {
+                    <tr>
+                        <td>
+                            <span class="gp-invoice__item">@line.ProductName</span>
+                            <span class="gp-invoice__sub">@InvoiceLabels.Variant(line) · @line.Sku</span>
+                            <span class="gp-invoice__sub">@line.Quantity × @Money.Format(line.UnitPrice)@(line.LineDiscount > 0 ? $" − {Money.Format(line.LineDiscount)}" : "")</span>
+                        </td>
+                        <td class="gp-num">@Money.Format(line.Quantity * line.UnitPrice - line.LineDiscount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <table class="gp-invoice__lines">
+            <thead>
+                <tr>
+                    <th scope="col" class="gp-num">#</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour / size</th>
+                    <th scope="col" class="gp-num">Qty</th>
+                    <th scope="col" class="gp-num">Price</th>
+                    <th scope="col" class="gp-num">Discount</th>
+                    <th scope="col" class="gp-num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < s.Lines.Count; i++)
+                {
+                    var line = s.Lines[i];
+                    <tr>
+                        <td class="gp-num">@(i + 1)</td>
+                        <td>@line.ProductName <span class="gp-invoice__sub">@line.Sku</span></td>
+                        <td>@InvoiceLabels.Variant(line)</td>
+                        <td class="gp-num">@line.Quantity</td>
+                        <td class="gp-num">@Money.Format(line.UnitPrice)</td>
+                        <td class="gp-num">@(line.LineDiscount > 0 ? Money.Format(line.LineDiscount) : "—")</td>
+                        <td class="gp-num">@Money.Format(line.Quantity * line.UnitPrice - line.LineDiscount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <dl class="gp-invoice__totals">
+        <dt>Subtotal (@s.Quantity item@(s.Quantity == 1 ? "" : "s"))</dt><dd>@Money.Format(s.Subtotal - s.LineDiscountTotal)</dd>
+        @if (s.InvoiceDiscount > 0)
+        {
+            <dt>Invoice discount</dt><dd>−@Money.Format(s.InvoiceDiscount)</dd>
+        }
+        <dt class="gp-invoice__grand">Total</dt><dd class="gp-invoice__grand">@Money.Format(s.GrandTotal)</dd>
+        @if (s.TaxTotal > 0)
+        {
+            <dt>Includes VAT</dt><dd>@Money.Format(s.TaxTotal)</dd>
+        }
+        @foreach (var p in s.Payments.Where(p => !p.IsCash && !InvoiceLabels.Voided(p)))
+        {
+            <dt>@p.Method@(p.Reference is null ? "" : $" ({p.Reference})")</dt><dd>@Money.Format(p.Amount)</dd>
+        }
+        @if (s.CashTendered > 0)
+        {
+            <dt>Cash</dt><dd>@Money.Format(s.CashTendered)</dd>
+        }
+        @if (s.ChangeGiven > 0)
+        {
+            <dt>Change</dt><dd>@Money.Format(s.ChangeGiven)</dd>
+        }
+        @if (s.DueAmount > 0)
+        {
+            <dt class="gp-invoice__grand">Due</dt><dd class="gp-invoice__grand">@Money.Format(s.DueAmount)</dd>
+        }
+    </dl>
+
+    @if (s.DiscountTotal > 0)
+    {
+        <p class="gp-invoice__note">You saved @Money.Format(s.DiscountTotal).</p>
+    }
+
+    <footer class="gp-invoice__foot">
+        <p class="gp-pre-line">@(shop.InvoiceFooter ?? "Thank you for shopping with us.")</p>
+    </footer>
+</article>

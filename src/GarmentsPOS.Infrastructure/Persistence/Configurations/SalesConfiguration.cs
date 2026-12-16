@@ -64,6 +64,7 @@ internal sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
             t.HasCheckConstraint("CK_Sales_GrandTotal", "[GrandTotal] >= 0");
             t.HasCheckConstraint("CK_Sales_PaidAmount", "[PaidAmount] >= 0");
             t.HasCheckConstraint("CK_Sales_DueAmount", "[DueAmount] >= 0");
+            t.HasCheckConstraint("CK_Sales_ChangeGiven", "[ChangeGiven] >= 0");
         });
         builder.Property(s => s.InvoiceNumber).HasMaxLength(30).IsRequired();
         builder.Property(s => s.Notes).HasMaxLength(Sale.NotesLength);

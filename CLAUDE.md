@@ -132,6 +132,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `Sale.PaidAmount`/`DueAmount` are caches with `Version`, kept by `PaymentService`; `FindReceiptMismatchesAsync` also checks sales. Customers with sales/payments can't be removed.
 - POS page: `Sales/Pos` (`sales.pos`; "no register" page when none is open), JSON endpoints `products`, `scan`, `preview`, `checkout`; script `wwwroot/js/pos.js` sends no prices and the antiforgery token in the `RequestVerificationToken` header; styles in `wwwroot/css/pos.css` (loaded via `@section Styles`). Write server data with `textContent` only.
 
+## Invoices (POS-05)
+- `SaleQueryService` (list, details): every query starts from `Visible()` (`sales.view.all` = all; `sales.view.own` = `SalespersonId == EmployeeId`; otherwise none). It ignores query filters so invoices keep removed names. Pages use `[Authorize(Policy = AnyPermissionPolicies.SalesHistory)]`; add other any-of policies to `AnyPermissionPolicies` (Web/Authorization), which nav items may also name.
+- Printable documents use `_PrintLayout` (no app chrome, `print.css` + `print.js`, `@section Styles` for the page size: `print-receipt.css` or `print-a4.css`). Razor always renders `data-*` attributes (even null), so auto-print is the class `gp-print-page--autoprint`. Shop details: `AppSettings.GetShopProfileAsync`.
+- `Sale.ChangeGiven` stores cash handed back; receipts show cash tendered = cash payments + change.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

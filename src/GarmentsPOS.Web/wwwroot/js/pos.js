@@ -319,6 +319,7 @@
         root.querySelector('[data-done="paid"]').textContent = taka(sale.paid);
         root.querySelector('[data-done="due"]').textContent = taka(sale.due);
         root.querySelector('[data-done="change"]').textContent = taka(sale.change);
+        root.querySelector('[data-done="print"]').href = `${root.dataset.invoicesUrl}/${encodeURIComponent(sale.saleId)}/print?paper=Receipt&auto=true`;
         done.hidden = false;
         $("[data-gp-pos-new]").focus();
     }

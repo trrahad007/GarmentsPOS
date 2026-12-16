@@ -123,6 +123,7 @@ public sealed class CheckoutServiceTests : IAsyncLifetime
         Assert.Equal((8, 1), (await OnHandAsync(_tshirt), await OnHandAsync(_polo)));
         var sale = await _host.Db.Sales.AsNoTracking().Include(s => s.Lines).SingleAsync(_ct);
         Assert.Equal((_employee, _session, _main, (int?)null), (sale.SalespersonId, sale.CashRegisterSessionId, sale.WarehouseId, sale.CustomerId));
+        Assert.Equal(200m, sale.ChangeGiven); // kept for the receipt; the cash payment records only the ৳1,800 kept
         Assert.Equal(300m, sale.Lines.Single(l => l.VariantId == _tshirt).UnitCost);
         var ledger = await _host.Db.StockTransactions.AsNoTracking().Where(t => t.TransactionType == StockTransactionType.Sale).ToListAsync(_ct);
         Assert.Equal(2, ledger.Count);

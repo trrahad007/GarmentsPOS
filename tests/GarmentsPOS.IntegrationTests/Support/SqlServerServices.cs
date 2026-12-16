@@ -59,6 +59,7 @@ internal static class SqlServerServices
         services.AddScoped<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderService>();
         services.AddScoped<GarmentsPOS.Application.Features.Purchasing.GoodsReceiptService>();
         services.AddScoped<GarmentsPOS.Application.Features.Sales.CashRegisterService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Sales.SaleQueryService>();
         services.AddScoped<GarmentsPOS.Application.Features.People.CustomerService>();
         services.AddScoped<GarmentsPOS.Application.Features.Finance.PaymentService>();
         services.AddScoped<GarmentsPOS.Application.Features.Sales.CheckoutService>();

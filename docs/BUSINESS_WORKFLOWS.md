@@ -71,7 +71,7 @@ Stock effect: **only step 7**, and only the accepted quantity.
 | 4. Price preview | Optional `POST /Sales/Pos/Preview` returns server-calculated totals for display | Same `PricingCalculator` as checkout |
 | 5. Payment | One or more tenders (e.g. 2,000 cash + 1,500 bKash with TrxID). Change is computed for cash | Card/MFS require reference. Paid > total only with cash (change returned) |
 | 6. Checkout | `POST /Sales/Pos/Checkout` (antiforgery + idempotency key) | See transaction below |
-| 7. Invoice | Redirect/open printable invoice (80 mm thermal and A4 print styles) | Re-print available from invoice history |
+| 7. Invoice | Redirect/open printable invoice (80 mm thermal and A4 print styles) | Re-print available from invoice history. *POS-05:* the sale-complete panel opens `/Sales/Invoices/{id}/print?paper=Receipt&auto=true` (prints on load); history at Sales → Invoices. Receipts show cash handed over and change (`Sale.ChangeGiven`) |
 
 **Checkout transaction (single DB transaction):**
 

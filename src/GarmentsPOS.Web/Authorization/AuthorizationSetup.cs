@@ -32,6 +32,13 @@ internal static class AuthorizationSetup
                 .RequireClaim(AppClaimTypes.Permission, permission));
         }
 
+        foreach (var (name, anyOf) in AnyPermissionPolicies.All)
+        {
+            builder.AddPolicy(name, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(AppClaimTypes.Permission, anyOf));
+        }
+
         return builder;
     }
 }

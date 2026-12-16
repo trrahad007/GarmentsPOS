@@ -18,6 +18,7 @@
      data-scan-url="@Url.Action("Scan")"
      data-preview-url="@Url.Action("Preview")"
      data-checkout-url="@Url.Action("Checkout")"
+     data-invoices-url="@Url.Action("Index", "Invoices", new { area = "Sales" })"
      data-customers-url="@Url.Action("Lookup", "Customers", new { area = "People" })"
      data-max-discount="@Model.MaxDiscountPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
      data-may-discount="@(Model.CashierMayDiscount ? "true" : "false")">
@@ -115,7 +116,10 @@
                     <dt>Due</dt><dd data-done="due"></dd>
                     <dt class="gp-pos__grand">Change to give</dt><dd class="gp-pos__grand" data-done="change"></dd>
                 </dl>
-                <button type="button" class="gp-button gp-button--primary" data-gp-pos-new>New sale (Enter)</button>
+                <div class="gp-pos__done-actions">
+                    <a class="gp-button gp-button--secondary" data-done="print" href="#" target="_blank" rel="noopener">Print receipt</a>
+                    <button type="button" class="gp-button gp-button--primary" data-gp-pos-new>New sale (Enter)</button>
+                </div>
             </div>
         </div>
     </div>

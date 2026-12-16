@@ -1,0 +1,5 @@
+/* 80 mm roll. The length is a fallback: print.js replaces it with the receipt's own length so the printer doesn't feed blank paper. */
+@page {
+    size: 80mm 297mm;
+    margin: 0;
+}

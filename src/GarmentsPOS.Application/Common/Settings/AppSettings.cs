@@ -25,6 +25,31 @@ public sealed class AppSettings(IApplicationDbContext db)
 
     public const decimal DefaultRegisterVarianceThreshold = 100m;
 
+    /// <summary>Shop details printed on invoices. Only the name has a default; empty values are left off the invoice.</summary>
+    public const string ShopName = "Shop.Name";
+
+    public const string ShopAddress = "Shop.Address";
+
+    public const string ShopPhone = "Shop.Phone";
+
+    /// <summary>The shop's VAT business identification number (BIN), printed when set.</summary>
+    public const string ShopVatRegistration = "Shop.VatRegistration";
+
+    /// <summary>A closing line on invoices, e.g. the exchange policy.</summary>
+    public const string InvoiceFooter = "Sales.InvoiceFooter";
+
+    public const string DefaultShopName = "GarmentsPOS";
+
+    /// <summary>The shop's details for invoice headers.</summary>
+    public async Task<ShopProfile> GetShopProfileAsync(CancellationToken cancellationToken = default)
+    {
+        string[] keys = [ShopName, ShopAddress, ShopPhone, ShopVatRegistration, InvoiceFooter];
+        var values = await db.Settings.AsNoTracking().Where(s => keys.Contains(s.Key))
+            .ToDictionaryAsync(s => s.Key, s => s.Value, cancellationToken).ConfigureAwait(false);
+        string? Text(string key) => values.GetValueOrDefault(key) is { } v && !string.IsNullOrWhiteSpace(v) ? v.Trim() : null;
+        return new ShopProfile(Text(ShopName) ?? DefaultShopName, Text(ShopAddress), Text(ShopPhone), Text(ShopVatRegistration), Text(InvoiceFooter));
+    }
+
     /// <summary>The variance threshold in taka; a missing, unreadable or negative value falls back to the default.</summary>
     public async Task<decimal> GetRegisterVarianceThresholdAsync(CancellationToken cancellationToken = default)
     {
@@ -60,3 +85,6 @@ public sealed class AppSettings(IApplicationDbContext db)
             : defaultValue;
     }
 }
+
+/// <summary>The shop as printed on invoices.</summary>
+public sealed record ShopProfile(string Name, string? Address, string? Phone, string? VatRegistration, string? InvoiceFooter);
