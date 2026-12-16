@@ -133,3 +133,8 @@
   - **Branch:** `claude/checkout` · commit `3805943` · PR [#27](https://github.com/trrahad007/GarmentsPOS/pull/27)
   - **Build:** 0 warnings. **Tests:** local 840 passed / 13 skipped; **CI 853/853 passed**.
   - **Next task:** POS-05 invoice print and sales history, then POS-06 cancellation, FIN-02 due collection, RET-01 sales returns.
+- **15:57:** Owner approved; merged PR #27 (`aed3263`) after its last CI run. Started POS-05 on `claude/sales-history`.
+- **~16:55:** Completed **POS-05** invoice history and printable invoices: `SaleQueryService` (own sales for `sales.view.own`, all for `sales.view.all`, 404 otherwise; search by invoice, name, code or reformatted mobile; date/status filters; removed names kept), Sales → Invoices list/details, any-of policy `AnyPermissionPolicies.SalesHistory` shared by pages and menu, `_PrintLayout` with 80 mm receipt (page length fitted to the receipt by `print.js`) and A4, "Print receipt" on the POS sale-complete panel, `Sale.ChangeGiven` stored (migration `AddSaleChangeGiven`), shop details from settings. Issues met: Razor renders `data-*` attributes even when null (auto-print switched to a class); in the preview browser, stylesheets only load with `Accept-Encoding: identity` (a preview-host quirk, not an app issue), which first made the A4 PDF come out Letter-sized.
+  - **Branch:** `claude/sales-history` · commit `4235627` · PR [#28](https://github.com/trrahad007/GarmentsPOS/pull/28)
+  - **Build:** 0 warnings. **Tests:** local 858 passed / 13 skipped; **CI 871/871 passed**.
+  - **Session end 17:14** (after the 5 PM window; no new task started). **Next task:** POS-06 sale cancellation with full reversal, then FIN-02 due collection, RET-01 sales returns.
