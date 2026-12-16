@@ -67,6 +67,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
 
+    public DbSet<GoodsReceipt> GoodsReceipts => Set<GoodsReceipt>();
+
+    public DbSet<GoodsReceiptLine> GoodsReceiptLines => Set<GoodsReceiptLine>();
+
+    public DbSet<RejectionReason> RejectionReasons => Set<RejectionReason>();
+
+    public DbSet<Rejection> Rejections => Set<Rejection>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<Supplier> Suppliers => Set<Supplier>();

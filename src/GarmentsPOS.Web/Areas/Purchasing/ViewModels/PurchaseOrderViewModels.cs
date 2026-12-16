@@ -17,8 +17,12 @@ public sealed record PurchaseOrderDetailsViewModel(
     bool CanApprove = false,
     bool CanCancel = false,
     bool SelfApprovalBlocked = false,
-    string? CurrentUserId = null)
+    string? CurrentUserId = null,
+    bool CanReceive = false,
+    IReadOnlyList<GoodsReceiptRow>? Receipts = null)
 {
+    public bool ShowReceive => CanReceive && PurchaseOrderStatuses.IsReceivable(Order.Status) && Order.UnitsReceived < Order.Units;
+
     public bool IsEditable => CanEdit && PurchaseOrderStatuses.IsEditable(Order.Status);
 
     public bool CanSubmit => CanEdit && Order.Status == PurchaseOrderStatus.Draft && Order.Lines.Count > 0;

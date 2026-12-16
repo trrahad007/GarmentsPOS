@@ -11,6 +11,10 @@
 }
 
 @section PageActions {
+    @if (Model.ShowReceive)
+    {
+        <a class="gp-button gp-button--primary" asp-controller="Receipts" asp-action="Create" asp-route-orderId="@o.Id"><icon name="truck" /> Receive goods</a>
+    }
     @if (Model.IsEditable)
     {
         <a class="gp-button gp-button--secondary" asp-action="Edit" asp-route-id="@o.Id">Edit</a>
@@ -161,6 +165,40 @@ else if (o.Status == PurchaseOrderStatus.SupplierRejected)
         </div>
     }
 </section>
+
+@if (Model.Receipts is { Count: > 0 } receiptRows)
+{
+    <section class="gp-panel" aria-labelledby="po-receipts">
+        <div class="gp-panel__header"><h2 id="po-receipts">Goods received</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Receipt</th>
+                        <th scope="col">Received</th>
+                        <th scope="col">Supplier invoice</th>
+                        <th scope="col" class="gp-num">Accepted</th>
+                        <th scope="col" class="gp-num">Rejected</th>
+                        <th scope="col" class="gp-num">Accepted value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in receiptRows)
+                    {
+                        <tr>
+                            <td><a class="gp-link" asp-controller="Receipts" asp-action="Details" asp-route-id="@r.Id"><code>@r.GrnNumber</code></a></td>
+                            <td>@r.ReceivedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td>@(r.SupplierInvoiceNumber ?? "—")</td>
+                            <td class="gp-num">@r.UnitsAccepted.ToString("N0")</td>
+                            <td class="gp-num">@if (r.UnitsRejected > 0) { <span class="gp-badge gp-badge--danger">@r.UnitsRejected.ToString("N0")</span> } else { <span>0</span> }</td>
+                            <td class="gp-num">@Money.Format(r.AcceptedTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
 
 <section class="gp-panel">
     <div class="gp-panel__header"><h2>Details</h2></div>

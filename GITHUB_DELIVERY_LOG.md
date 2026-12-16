@@ -23,4 +23,5 @@
 | 2026-12-15 | PUR-02 | `claude/po-approval` | `de83d73` | [#18](https://github.com/trrahad007/GarmentsPOS/pull/18) | Pass (0 warnings) | CI 598/598 passed (incl. SQL Server) | Merged 2026-12-15 (`1b0c98d`) |
 | 2026-12-15 | SYS-02 | `claude/notifications` | `ceb09f4` | [#19](https://github.com/trrahad007/GarmentsPOS/pull/19) | Pass (0 warnings) | CI 630/630 passed (incl. SQL Server) | Merged 2026-12-15 (`69a8a91`) |
 | 2026-12-15 | SUP-01 | `claude/supplier-portal` | `773e2ef` | [#20](https://github.com/trrahad007/GarmentsPOS/pull/20) | Pass (0 warnings) | CI 654/654 passed (incl. SQL Server) | Merged 2026-12-15 (`e156778`) |
-| 2026-12-16 | SUP-02 | `claude/supplier-response` | `360e133` | [#21](https://github.com/trrahad007/GarmentsPOS/pull/21) | Pass (0 warnings) | CI 672/672 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-16 | SUP-02 | `claude/supplier-response` | `360e133` | [#21](https://github.com/trrahad007/GarmentsPOS/pull/21) | Pass (0 warnings) | CI 672/672 passed (incl. SQL Server) | Merged 2026-12-16 (`2451ca5`) |
+| 2026-12-16 | PUR-04 | `claude/goods-receiving` | `8854f9f` | [#22](https://github.com/trrahad007/GarmentsPOS/pull/22) | Pass (0 warnings) | CI 701/701 passed (incl. SQL Server race test) | Awaiting review |

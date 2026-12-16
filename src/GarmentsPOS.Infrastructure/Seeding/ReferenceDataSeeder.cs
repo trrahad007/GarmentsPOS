@@ -43,6 +43,9 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
             ("Belts", SizeGroup.Waist), ("Caps", SizeGroup.Free), ("Scarves", SizeGroup.Free)]),
     ];
 
+    private static readonly string[] RejectionReasons =
+        ["Damaged", "Stained or dirty", "Wrong size", "Wrong colour", "Wrong item", "Poor stitching", "Fabric defect", "Other"];
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         foreach (var (group, names) in SizeScales)
@@ -90,6 +93,12 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
             db.Warehouses.AddRange(
                 new Warehouse { Code = "MAIN", Name = "Main Store", Location = "Shop floor", IsSellable = true, IsDefault = true },
                 new Warehouse { Code = "BACK", Name = "Back Store", Location = "Store room", IsSellable = false });
+        }
+
+        // Starter rejection reasons, only into an empty list (reasons the shop renames or deactivates stay as they are).
+        if (!await db.RejectionReasons.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            db.RejectionReasons.AddRange(RejectionReasons.Select((name, i) => new RejectionReason { Name = name, SortOrder = (i + 1) * 10 }));
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

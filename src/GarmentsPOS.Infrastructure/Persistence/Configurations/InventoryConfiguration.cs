@@ -43,3 +43,32 @@ internal sealed class StockTransactionConfiguration : IEntityTypeConfiguration<S
         builder.HasIndex(t => new { t.SourceType, t.SourceId });
     }
 }
+
+internal sealed class RejectionReasonConfiguration : IEntityTypeConfiguration<RejectionReason>
+{
+    public void Configure(EntityTypeBuilder<RejectionReason> builder)
+    {
+        builder.ToTable("RejectionReasons");
+        builder.Property(r => r.Name).HasMaxLength(RejectionReason.NameLength).IsRequired();
+        builder.HasIndex(r => r.Name).IsUnique();
+    }
+}
+
+internal sealed class RejectionConfiguration : IEntityTypeConfiguration<Rejection>
+{
+    public void Configure(EntityTypeBuilder<Rejection> builder)
+    {
+        builder.ToTable("Rejections", t =>
+        {
+            t.HasCheckConstraint("CK_Rejections_Quantity", "[Quantity] > 0");
+            t.HasCheckConstraint("CK_Rejections_Resolved", "[QuantityResolved] >= 0 AND [QuantityResolved] <= [Quantity]");
+        });
+        builder.Property(r => r.Notes).HasMaxLength(Rejection.NotesLength);
+        builder.HasOne(r => r.Variant).WithMany().HasForeignKey(r => r.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(r => r.Warehouse).WithMany().HasForeignKey(r => r.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(r => r.RejectionReason).WithMany().HasForeignKey(r => r.RejectionReasonId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(r => r.Disposition);
+        builder.HasIndex(r => new { r.SourceType, r.SourceId });
+        builder.HasIndex(r => r.VariantId);
+    }
+}

@@ -1398,3 +1398,40 @@ td.gp-qty--inactive {
         padding-top: var(--gp-space-5);
     }
 }
+
+/* ---- Goods receiving (PUR-04) ---- */
+.gp-grn-header {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--gp-space-5);
+}
+
+.gp-grn-hint {
+    margin: 0;
+    padding-top: 0;
+}
+
+.gp-grn-table .gp-input--cell {
+    width: 6.5rem;
+}
+
+.gp-grn-reason {
+    min-width: 200px;
+}
+
+/* Reason above notes, each the cell's full width, so the table stays narrow enough to show every column. */
+.gp-grn-reason > .gp-input {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    padding-top: var(--gp-space-1);
+    padding-bottom: var(--gp-space-1);
+}
+
+.gp-grn-reason > .gp-input + .gp-visually-hidden + .gp-input {
+    margin-top: var(--gp-space-2);
+}
+
+.gp-row--muted > td {
+    color: var(--gp-text-muted);
+}

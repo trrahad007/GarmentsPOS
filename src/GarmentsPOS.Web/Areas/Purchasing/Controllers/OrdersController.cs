@@ -12,7 +12,7 @@ namespace GarmentsPOS.Web.Areas.Purchasing.Controllers;
 
 [Area("Purchasing")]
 [Route("Purchasing/Orders")]
-public sealed class OrdersController(PurchaseOrderService orders) : Controller
+public sealed class OrdersController(PurchaseOrderService orders, GoodsReceiptService receipts) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
@@ -32,7 +32,9 @@ public sealed class OrdersController(PurchaseOrderService orders) : Controller
                 Has(Permissions.Purchasing.PurchaseOrdersApprove),
                 Has(Permissions.Purchasing.PurchaseOrdersCancel),
                 await orders.IsSelfApprovalBlockedAsync(cancellationToken),
-                User.FindFirstValue(ClaimTypes.NameIdentifier)))
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                Has(Permissions.Purchasing.Receive),
+                await receipts.ForOrderAsync(id, cancellationToken)))
             : NotFound();
 
     [HttpGet("new")]

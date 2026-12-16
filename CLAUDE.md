@@ -105,6 +105,12 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Supplier answers (SUP-02): `SupplierPortalService.ConfirmAsync` / `DeclineAsync` (permission `supplierportal.orders.respond`, `Approved` only, version-checked, reason required to decline). They load through the same supplier filter (another supplier's order → `supplierportal.not_found` → 404) and set `SupplierRespondedAt/ById`. Staff are told with `NotificationService.QueueForRolesAndUsersAsync` (one row per person across roles and named users).
 - New icons: add the name in `tools/build-icon-sprite.py`, `npm pack lucide-static`, rebuild; check the sprite diff only adds the new symbol.
 
+## Goods receiving (PUR-04)
+- `GoodsReceiptService.PostAsync(orderId, GoodsReceiptInput)` posts on save (no drafts): GRN number, accepted → `StockService.IncreaseAsync(GoodsReceipt)` at the PO line's `UnitCost` with `AverageCost.Blend`, rejected → `Rejections` (never stock), PO lines/status, `AcceptedTotal`, manager notification, all in one transaction (rolls back on any stock failure). The form sends only accepted/rejected per PO line; everything else comes from the order.
+- Receivable statuses: `PurchaseOrderStatuses.IsReceivable` (Approved, SupplierConfirmed, PartiallyReceived). Over-delivery refused; reason required for rejections; supplier invoice number unique per supplier; PO `Version` must match (concurrent receipts: only one wins, tested on SQL Server).
+- `GoodsReceipt` is `IFinancialRecord` and never edited after posting; corrections come with purchase returns (RET-02) and adjustments (INV-05). Rejection reasons are seeded by `ReferenceDataSeeder` into an empty list.
+- Permissions: `purchasing.receive` to post (Manager, InventoryOfficer); `purchasing.po.view` to see receipts (`/Purchasing/Receipts`).
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

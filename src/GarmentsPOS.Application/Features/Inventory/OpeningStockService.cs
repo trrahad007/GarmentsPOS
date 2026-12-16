@@ -134,7 +134,8 @@ public sealed class OpeningStockService(IApplicationDbContext db, StockService s
         {
             if (line.UnitCost is { } cost)
             {
-                UpdateAverageCost(variants[line.VariantId], onHandAll.GetValueOrDefault(line.VariantId), line.Quantity, cost);
+                var variant = variants[line.VariantId];
+                variant.AverageCost = AverageCost.Blend(onHandAll.GetValueOrDefault(line.VariantId), variant.AverageCost, line.Quantity, cost);
             }
 
             var result = await stock.IncreaseAsync(
@@ -150,13 +151,6 @@ public sealed class OpeningStockService(IApplicationDbContext db, StockService s
 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return Result<OpeningStockPosted>.Success(new OpeningStockPosted(lines.Count, lines.Sum(l => l.Quantity)));
-    }
-
-    /// <summary>Weighted average across all warehouses: (onHand × oldAvg + qty × cost) / (onHand + qty).</summary>
-    private static void UpdateAverageCost(ProductVariant variant, int onHandAllWarehouses, int quantity, decimal unitCost)
-    {
-        var onHand = Math.Max(onHandAllWarehouses, 0);
-        variant.AverageCost = decimal.Round((onHand * variant.AverageCost + quantity * unitCost) / (onHand + quantity), 4, MidpointRounding.AwayFromZero);
     }
 
     private static Result<OpeningStockPosted> Fail(string code, string message) => Result<OpeningStockPosted>.Fail(code, message);
