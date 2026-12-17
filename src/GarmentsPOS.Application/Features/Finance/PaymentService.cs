@@ -59,7 +59,7 @@ public sealed class PaymentService(
             // Load every settled document inside the transaction, in id order like stock lines, then check again on
             // these rows: payments that queued behind this one (the document-number lock serialises them) see what the
             // earlier ones settled, and the version token catches any payment that loaded the same row at once.
-            var documents = await LoadDocumentsAsync(request.Allocations, tracked: true, cancellationToken).ConfigureAwait(false);
+            var documents = await LoadDocumentsAsync(request.Allocations, request.Direction, tracked: true, cancellationToken).ConfigureAwait(false);
             foreach (var allocation in request.Allocations)
             {
                 var document = documents[(allocation.Target, allocation.TargetId)];
@@ -130,7 +130,12 @@ public sealed class PaymentService(
         var allocations = payment.Allocations.Select(a => a.SaleId is { } saleId
             ? new AllocationRequest(AllocationTarget.Sale, saleId, a.Amount)
             : new AllocationRequest(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Amount)).ToList();
-        var documents = await LoadDocumentsAsync(allocations, tracked: true, cancellationToken).ConfigureAwait(false);
+        var documents = await LoadDocumentsAsync(allocations, payment.Direction, tracked: true, cancellationToken).ConfigureAwait(false);
+        if (documents.Values.FirstOrDefault(d => d.IsCancelledSale) is { } cancelled)
+        {
+            return Result.Fail("payment.sale_cancelled", $"{cancelled.Number} was cancelled and its payments refunded, so this payment can't be voided.");
+        }
+
         foreach (var allocation in allocations)
         {
             documents[(allocation.Target, allocation.TargetId)].Apply(-allocation.Amount);
@@ -197,16 +202,22 @@ public sealed class PaymentService(
     /// <summary>Documents whose paid-amount cache differs from their posted allocations (for the health check).</summary>
     public async Task<IReadOnlyList<PaidAmountMismatch>> FindReceiptMismatchesAsync(CancellationToken cancellationToken = default)
     {
+        // Refunds (money out against a sale) count negative: a sale's paid amount is what it kept.
         var posted = await db.PaymentAllocations.AsNoTracking().Where(a => a.Payment!.Status == PaymentStatus.Posted)
-            .Select(a => new { a.GoodsReceiptId, a.SaleId, a.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(a => new
+            {
+                a.GoodsReceiptId, a.SaleId,
+                Amount = a.SaleId != null && a.Payment!.Direction == PaymentDirection.Outbound ? -a.Amount : a.Amount,
+            })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
         var toReceipts = posted.Where(a => a.GoodsReceiptId is not null).GroupBy(a => a.GoodsReceiptId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
         var toSales = posted.Where(a => a.SaleId is not null).GroupBy(a => a.SaleId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
 
         var receipts = await db.GoodsReceipts.AsNoTracking().Select(g => new { g.Id, g.PaidAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var sales = await db.Sales.AsNoTracking().Select(s => new { s.Id, s.PaidAmount, s.DueAmount, s.GrandTotal }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var sales = await db.Sales.AsNoTracking().Select(s => new { s.Id, s.PaidAmount, s.DueAmount, s.GrandTotal, s.Status }).ToListAsync(cancellationToken).ConfigureAwait(false);
         return receipts.Where(r => r.PaidAmount != toReceipts.GetValueOrDefault(r.Id))
             .Select(r => new PaidAmountMismatch(AllocationTarget.GoodsReceipt, r.Id, r.PaidAmount, toReceipts.GetValueOrDefault(r.Id)))
-            .Concat(sales.Where(x => x.PaidAmount != toSales.GetValueOrDefault(x.Id) || x.DueAmount != x.GrandTotal - x.PaidAmount)
+            .Concat(sales.Where(x => x.PaidAmount != toSales.GetValueOrDefault(x.Id) || x.DueAmount != (x.Status == SaleStatus.Cancelled ? 0m : x.GrandTotal - x.PaidAmount))
                 .Select(x => new PaidAmountMismatch(AllocationTarget.Sale, x.Id, x.PaidAmount, toSales.GetValueOrDefault(x.Id))))
             .ToList();
     }
@@ -266,7 +277,11 @@ public sealed class PaymentService(
         {
             var session = await db.CashRegisterSessions.AsNoTracking().Where(s => s.Id == sessionId)
                 .Select(s => new { s.Status, s.OpenedByEmployeeId }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            if (session is not { Status: CashRegisterSessionStatus.Open } || session.OpenedByEmployeeId != currentUser.EmployeeId)
+            var refundThroughOthers = request.RefundThroughSaleRegister && request.Direction == PaymentDirection.Outbound
+                && currentUser.HasPermission(Permissions.Sales.Cancel)
+                && request.Allocations.All(a => a.Target == AllocationTarget.Sale)
+                && await db.Sales.AnyAsync(s => request.Allocations.Select(a => a.TargetId).Contains(s.Id) && s.CashRegisterSessionId == sessionId, cancellationToken).ConfigureAwait(false);
+            if (session is not { Status: CashRegisterSessionStatus.Open } || (session.OpenedByEmployeeId != currentUser.EmployeeId && !refundThroughOthers))
             {
                 return new Error("payment.session", "Money can only go through your own open register. Open a register first.");
             }
@@ -298,7 +313,7 @@ public sealed class PaymentService(
             return new Error("payment.allocations", $"The amounts settled (৳{allocations.Sum(a => a.Amount):N2}) must add up to the payment (৳{request.Amount:N2}).");
         }
 
-        var documents = await LoadDocumentsAsync(allocations, tracked: false, cancellationToken).ConfigureAwait(false);
+        var documents = await LoadDocumentsAsync(allocations, request.Direction, tracked: false, cancellationToken).ConfigureAwait(false);
         foreach (var allocation in allocations)
         {
             if (!documents.TryGetValue((allocation.Target, allocation.TargetId), out var document))
@@ -324,7 +339,7 @@ public sealed class PaymentService(
 
     /// <summary>The documents being settled, keyed by target and id; tracked ones can have their caches updated.</summary>
     private async Task<Dictionary<(AllocationTarget, int), SettledDocument>> LoadDocumentsAsync(
-        IReadOnlyList<AllocationRequest> allocations, bool tracked, CancellationToken cancellationToken)
+        IReadOnlyList<AllocationRequest> allocations, PaymentDirection direction, bool tracked, CancellationToken cancellationToken)
     {
         var result = new Dictionary<(AllocationTarget, int), SettledDocument>();
         var receiptIds = allocations.Where(a => a.Target == AllocationTarget.GoodsReceipt).Select(a => a.TargetId).ToList();
@@ -347,16 +362,29 @@ public sealed class PaymentService(
             var sales = tracked ? db.Sales : db.Sales.AsNoTracking();
             foreach (var sale in await sales.Where(s => saleIds.Contains(s.Id)).OrderBy(s => s.Id).ToListAsync(cancellationToken).ConfigureAwait(false))
             {
-                result[(AllocationTarget.Sale, sale.Id)] = new SettledDocument(
-                    sale.InvoiceNumber, sale.Status == SaleStatus.Completed ? sale.DueAmount : 0m,
-                    amount =>
-                    {
-                        sale.PaidAmount += amount;
-                        sale.DueAmount -= amount;
-                    },
-                    request => request.Direction != PaymentDirection.Inbound || request.CustomerId != sale.CustomerId || request.SupplierId is not null
-                        ? new Error("payment.allocations", $"{sale.InvoiceNumber} can only be settled by money received from its own customer.")
-                        : null);
+                // Money in settles what is due on a completed sale. Money out refunds a cancelled sale (POS-06): it may
+                // return up to what was paid, and the due stays 0 because nothing is owed on a cancelled sale.
+                result[(AllocationTarget.Sale, sale.Id)] = direction == PaymentDirection.Inbound
+                    ? new SettledDocument(
+                        sale.InvoiceNumber, sale.Status == SaleStatus.Completed ? sale.DueAmount : 0m,
+                        amount =>
+                        {
+                            sale.PaidAmount += amount;
+                            sale.DueAmount -= amount;
+                        },
+                        request => request.CustomerId != sale.CustomerId || request.SupplierId is not null
+                            ? new Error("payment.allocations", $"{sale.InvoiceNumber} can only be settled by money received from its own customer.")
+                            : null,
+                        sale.Status == SaleStatus.Cancelled)
+                    : new SettledDocument(
+                        sale.InvoiceNumber, sale.Status == SaleStatus.Cancelled ? sale.PaidAmount : 0m,
+                        amount => sale.PaidAmount -= amount,
+                        request => request.CustomerId != sale.CustomerId || request.SupplierId is not null
+                            ? new Error("payment.allocations", $"A refund for {sale.InvoiceNumber} goes back to its own customer.")
+                            : sale.Status != SaleStatus.Cancelled
+                                ? new Error("payment.allocations", $"{sale.InvoiceNumber} isn't cancelled. Money goes back to a customer through a return.")
+                                : null,
+                        sale.Status == SaleStatus.Cancelled);
             }
         }
 
@@ -364,7 +392,7 @@ public sealed class PaymentService(
     }
 
     /// <summary>A document being settled: its number, what is outstanding, how to update its cache, and who may settle it.</summary>
-    private sealed record SettledDocument(string Number, decimal Outstanding, Action<decimal> Apply, Func<PaymentRequest, Error?> PartyError);
+    private sealed record SettledDocument(string Number, decimal Outstanding, Action<decimal> Apply, Func<PaymentRequest, Error?> PartyError, bool IsCancelledSale = false);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

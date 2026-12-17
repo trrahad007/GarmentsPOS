@@ -115,7 +115,7 @@
         {
             <dt>Includes VAT</dt><dd>@Money.Format(s.TaxTotal)</dd>
         }
-        @foreach (var p in s.Payments.Where(p => !p.IsCash && !InvoiceLabels.Voided(p)))
+        @foreach (var p in s.Payments.Where(p => !p.IsCash && !p.IsRefund && !InvoiceLabels.Voided(p)))
         {
             <dt>@p.Method@(p.Reference is null ? "" : $" ({p.Reference})")</dt><dd>@Money.Format(p.Amount)</dd>
         }
@@ -126,6 +126,10 @@
         @if (s.ChangeGiven > 0)
         {
             <dt>Change</dt><dd>@Money.Format(s.ChangeGiven)</dd>
+        }
+        @if (s.Refunded > 0)
+        {
+            <dt>Refunded</dt><dd>@Money.Format(s.Refunded)</dd>
         }
         @if (s.DueAmount > 0)
         {

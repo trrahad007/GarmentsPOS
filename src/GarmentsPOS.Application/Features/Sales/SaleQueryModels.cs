@@ -39,7 +39,8 @@ public sealed record SalePaymentDetails(
     decimal Amount,
     string? Reference,
     DateTime PaidAtLocal,
-    PaymentStatus Status);
+    PaymentStatus Status,
+    bool IsRefund = false);
 
 public sealed record SaleCustomer(int Id, string Code, string Name, string? Phone);
 
@@ -67,7 +68,8 @@ public sealed record SaleDetails(
     string? CancelledBy,
     string? CancellationReason,
     IReadOnlyList<SaleLineDetails> Lines,
-    IReadOnlyList<SalePaymentDetails> Payments)
+    IReadOnlyList<SalePaymentDetails> Payments,
+    Guid Version = default)
 {
     public int Quantity => Lines.Sum(l => l.Quantity);
 
@@ -75,5 +77,8 @@ public sealed record SaleDetails(
     public decimal DiscountTotal => LineDiscountTotal + InvoiceDiscount;
 
     /// <summary>Cash handed over at the till: the cash kept plus the change given back.</summary>
-    public decimal CashTendered => Payments.Where(p => p.IsCash && p.Status == PaymentStatus.Posted).Sum(p => p.Amount) + ChangeGiven;
+    public decimal CashTendered => Payments.Where(p => p.IsCash && !p.IsRefund && p.Status == PaymentStatus.Posted).Sum(p => p.Amount) + ChangeGiven;
+
+    /// <summary>Money paid back to the customer (a cancelled sale's refunds).</summary>
+    public decimal Refunded => Payments.Where(p => p.IsRefund && p.Status == PaymentStatus.Posted).Sum(p => p.Amount);
 }

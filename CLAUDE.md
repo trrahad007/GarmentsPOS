@@ -137,6 +137,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Printable documents use `_PrintLayout` (no app chrome, `print.css` + `print.js`, `@section Styles` for the page size: `print-receipt.css` or `print-a4.css`). Razor always renders `data-*` attributes (even null), so auto-print is the class `gp-print-page--autoprint`. Shop details: `AppSettings.GetShopProfileAsync`.
 - `Sale.ChangeGiven` stores cash handed back; receipts show cash tendered = cash payments + change.
 
+## Sale cancellation (POS-06)
+- `SaleCancellationService.PlanAsync` (what would be refunded / why not; null without `sales.cancel`) and `CancelAsync(id, version, reason)`: one transaction — sale `Cancelled` (Due 0, saved first to claim the version), `StockService.IncreaseAsync(SaleCancellation)` per line by `VariantId` with `AverageCost.Blend`, then one Outbound refund per posted inbound payment via `PaymentService.PostAsync` (target `Sale`). Same-day rule: setting `Sales.CancelSameDayOnly` (default true).
+- Refunds: `PaymentService` accepts Outbound → `Sale` only for cancelled sales (outstanding = `PaidAmount`); `RefundThroughSaleRegister` lets a `sales.cancel` holder pay cash through the sale's own still-open session; `CashRegisterService.ExpectedCashInOpenSessionAsync` guards the drawer. Voiding payments of a cancelled sale is refused.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 
