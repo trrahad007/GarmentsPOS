@@ -1,6 +1,6 @@
 namespace GarmentsPOS.Application.Features.People;
 
-public sealed record CustomerQuery(string? Search = null, ActiveFilter Status = ActiveFilter.All, int? Page = null, int? PageSize = null);
+public sealed record CustomerQuery(string? Search = null, ActiveFilter Status = ActiveFilter.All, int? Page = null, int? PageSize = null, bool WithDue = false);
 
 public sealed record CustomerRow(int Id, string Code, string Name, string? Phone, string? Email, decimal CreditLimit, bool IsActive);
 

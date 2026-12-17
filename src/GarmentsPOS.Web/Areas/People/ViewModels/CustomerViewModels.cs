@@ -1,17 +1,25 @@
 using System.ComponentModel.DataAnnotations;
 using GarmentsPOS.Application.Common.Paging;
 using GarmentsPOS.Application.Common.Validation;
+using GarmentsPOS.Application.Features.Finance;
 using GarmentsPOS.Application.Features.People;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GarmentsPOS.Web.Areas.People.ViewModels;
 
-public sealed record CustomerListViewModel(PagedResult<CustomerRow> Rows, CustomerQuery Query, bool CanManage)
+public sealed record CustomerListViewModel(PagedResult<CustomerRow> Rows, CustomerQuery Query, bool CanManage, IReadOnlyDictionary<int, decimal> Dues)
 {
-    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status != ActiveFilter.All;
+    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status != ActiveFilter.All || Query.WithDue;
+
+    public decimal DueOf(int customerId) => Dues.GetValueOrDefault(customerId);
 }
 
-public sealed record CustomerDetailsViewModel(CustomerDetails Customer, bool CanManage);
+public sealed record CustomerDetailsViewModel(
+    CustomerDetails Customer, bool CanManage, CustomerAccount? Account = null, bool CanCollect = false, int? ReceivedPaymentId = null)
+{
+    /// <summary>The payment just collected, when it belongs to this customer (offers its receipt).</summary>
+    public ReceivedPayment? JustReceived => ReceivedPaymentId is { } id ? Account?.RecentPayments.FirstOrDefault(p => p.PaymentId == id) : null;
+}
 
 public sealed class CustomerFormViewModel
 {
@@ -69,3 +77,32 @@ public static class CustomerLabels
 {
     public static string Credit(decimal limit) => limit == 0m ? "Cash only" : Formatting.Money.Format(limit);
 }
+
+/// <summary>The due collection form. Only the method, amount, reference and notes come from the user.</summary>
+public sealed class CollectDueInput
+{
+    public int? PaymentMethodId { get; set; }
+
+    public decimal? Amount { get; set; }
+
+    public string? Reference { get; set; }
+
+    public string? Notes { get; set; }
+
+    /// <summary>Set when collecting for one invoice (from the invoice page); otherwise the oldest invoices are settled first.</summary>
+    public int? SaleId { get; set; }
+}
+
+public sealed record CollectDueViewModel(
+    CustomerAccount Account,
+    IReadOnlyList<GarmentsPOS.Application.Features.Sales.PosPaymentMethod> Methods,
+    CollectDueInput Input,
+    IReadOnlyList<string> Errors)
+{
+    public OpenInvoice? ChosenInvoice => Input.SaleId is { } id ? Account.OpenInvoices.FirstOrDefault(i => i.SaleId == id) : null;
+
+    /// <summary>The amount the form suggests: everything due (on the chosen invoice, or in total).</summary>
+    public decimal SuggestedAmount => Input.Amount ?? ChosenInvoice?.DueAmount ?? Account.TotalDue;
+}
+
+public sealed record DueReceiptViewModel(DueReceipt Receipt, int CustomerId, bool AutoPrint);

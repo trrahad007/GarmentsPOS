@@ -1,4 +1,5 @@
 using GarmentsPOS.Application.Common.Results;
+using GarmentsPOS.Application.Features.Finance;
 using GarmentsPOS.Application.Features.People;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Web.Areas.People.ViewModels;
@@ -11,14 +12,16 @@ namespace GarmentsPOS.Web.Areas.People.Controllers;
 /// <summary>Customer records (PPL-02). Credit limits are guarded in <see cref="CustomerService"/>, not only by the form.</summary>
 [Area("People")]
 [Route("People/Customers")]
-public sealed class CustomersController(CustomerService customers) : Controller
+public sealed class CustomersController(CustomerService customers, CustomerAccountService accounts) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Parties.CustomersView)]
-    public async Task<IActionResult> Index(string? q, ActiveFilter status, int? page, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, ActiveFilter status, bool due, int? page, CancellationToken cancellationToken)
     {
-        var query = new CustomerQuery(q, status, page);
-        return View(new CustomerListViewModel(await customers.ListAsync(query, cancellationToken), query, Has(Permissions.Parties.CustomersManage)));
+        var query = new CustomerQuery(q, status, page, WithDue: due);
+        var rows = await customers.ListAsync(query, cancellationToken);
+        var dues = await accounts.DuesAsync(rows.Items.Select(r => r.Id).ToList(), cancellationToken);
+        return View(new CustomerListViewModel(rows, query, Has(Permissions.Parties.CustomersManage), dues));
     }
 
     /// <summary>Active customers by name, code or phone, for the POS customer search (JSON).</summary>
@@ -29,9 +32,10 @@ public sealed class CustomersController(CustomerService customers) : Controller
 
     [HttpGet("{id:int}")]
     [Authorize(Policy = Permissions.Parties.CustomersView)]
-    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Details(int id, int? received, CancellationToken cancellationToken) =>
         await customers.GetDetailsAsync(id, cancellationToken) is { } customer
-            ? View(new CustomerDetailsViewModel(customer, Has(Permissions.Parties.CustomersManage)))
+            ? View(new CustomerDetailsViewModel(customer, Has(Permissions.Parties.CustomersManage),
+                await accounts.GetAccountAsync(id, cancellationToken), Has(Permissions.Sales.DuesCollect), received))
             : NotFound();
 
     [HttpGet("new")]

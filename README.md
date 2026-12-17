@@ -172,6 +172,18 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 |---|---|
 | ![Cancel a sale](docs/screenshots/cancel-sale.png) | ![Cancelled sale](docs/screenshots/sale-cancelled.png) |
 
+## Customer dues
+
+A customer's page shows what they owe, how much more they can buy on credit, their unpaid invoices and the payments received. **Collect payment** takes cash, card or mobile money against the oldest invoices first (or one invoice, from its invoice page), never more than is due; cash goes into the collector's open register. Each payment has a printable **money receipt**, and the **statement** lists sales, payments, cancellations and refunds with a running balance for any period. The customer list can show only customers who owe money.
+
+| Account | Collect payment |
+|---|---|
+| ![Customer account](docs/screenshots/customer-account.png) | ![Collect payment](docs/screenshots/collect-due.png) |
+
+| Statement | Money receipt |
+|---|---|
+| ![Statement](docs/screenshots/customer-statement.png) | ![Money receipt](docs/screenshots/money-receipt.png) |
+
 ## Customers
 
 Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.

@@ -89,6 +89,8 @@ Stock effect: **only step 7**, and only the accepted quantity.
 
 **Collecting a due later:** Inbound payment allocated to one or more of the customer's sales with due > 0 (oldest first by default).
 
+*Implementation (FIN-02):* `CustomerAccountService.CollectAsync` (permission `customers.dues.collect`): amount ≤ total due (or the chosen invoice's due), oldest invoices first, one payment through `PaymentService`; cash goes into the collector's own open register (refused without one), card/mobile need their reference. Pages: customer → Account panel → **Collect payment**, the invoice page's **Collect due** (that invoice only), money receipt (80 mm), and **Statement** (sales and refunds as debits; payments and cancellations as credits; running balance that ends at what the customer owes).
+
 **Sale cancellation** (Manager, permission `Sales.Cancel`; same business day by default):
 1. Sale must be `Completed` with no returns.
 2. One transaction: stock `Increase(SaleCancellation)` for every line; for each payment allocation create an Outbound refund payment (cash refunds hit the current open session); sale → `Cancelled` with reason. Nothing is deleted.

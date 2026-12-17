@@ -57,7 +57,8 @@ public sealed class InvoicesController(SaleQueryService sales, SaleCancellationS
         }
 
         var plan = sale.Status == SaleStatus.Completed ? await cancellations.PlanAsync(id, cancellationToken) : null;
-        return View(nameof(Details), new InvoiceDetailsViewModel(sale, sales.SeesAllSales, plan, errors, reason));
+        return View(nameof(Details), new InvoiceDetailsViewModel(sale, sales.SeesAllSales, plan, errors, reason,
+            User.HasClaim(AppClaimTypes.Permission, Permissions.Sales.DuesCollect)));
     }
 
     /// <summary>The printable invoice. <paramref name="auto"/> opens the print dialog on load (used right after a sale).</summary>

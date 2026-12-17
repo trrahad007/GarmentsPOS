@@ -88,9 +88,10 @@ internal sealed partial class SalesTestData(SqliteWebApplicationFactory factory,
         WebUtility.HtmlDecode(TokenPattern().Match(await client.GetStringAsync(new Uri("/Sales/Pos", UriKind.Relative), ct)).Groups[1].Value);
 
     /// <summary>Sells through the POS endpoint (cash) and returns the sale id and invoice number.</summary>
-    public async Task<(int SaleId, string InvoiceNumber)> SellAsync(HttpClient client, int variantId, int quantity, decimal cash)
+    public async Task<(int SaleId, string InvoiceNumber)> SellAsync(HttpClient client, int variantId, int quantity, decimal cash, int? customerId = null)
     {
-        var cart = new { key = Guid.NewGuid(), lines = new[] { new { variantId, quantity } }, tenders = new[] { new { methodId = await CashAsync(), amount = cash } } };
+        var tenders = cash > 0 ? new[] { new { methodId = await CashAsync(), amount = cash } } : [];
+        var cart = new { key = Guid.NewGuid(), lines = new[] { new { variantId, quantity } }, tenders, customerId };
         var response = await PostAsync(client, "/Sales/Pos/checkout", cart, await PosTokenAsync(client));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(ct);
