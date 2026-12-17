@@ -138,3 +138,11 @@
   - **Branch:** `claude/sales-history` · commit `4235627` · PR [#28](https://github.com/trrahad007/GarmentsPOS/pull/28)
   - **Build:** 0 warnings. **Tests:** local 858 passed / 13 skipped; **CI 871/871 passed**.
   - **Session end 17:14** (after the 5 PM window; no new task started). **Next task:** POS-06 sale cancellation with full reversal, then FIN-02 due collection, RET-01 sales returns.
+
+## 2026-12-17 (Asia/Dhaka)
+
+- **13:40:** Owner approved; merged PR #28 (`6cc2757`) after its last CI run. Started POS-06 on `claude/sale-cancellation`.
+- **13:56:** Completed **POS-06** sale cancellation: `SaleCancellationService` (manager only, reason, version check, same day unless `Sales.CancelSameDayOnly` is false, no returns): sale Cancelled with due 0, `SaleCancellation` stock movements at line cost, one refund per posted payment by its own method. Cash refunds go through the register that took the sale while it is open (else the manager's own) and never exceed what the drawer should hold. `PaymentService` accepts refunds of cancelled sales only; their payments can't be voided. Invoice page cancel panel. Found in the browser: the first version paid cash out of the manager's own drawer, leaving it at −৳780 while the cash sat in the cashier's drawer; changed to the sale's register plus a drawer guard.
+  - **Branch:** `claude/sale-cancellation` · commit `1b457e3` · PR [#29](https://github.com/trrahad007/GarmentsPOS/pull/29)
+  - **Build:** 0 warnings. **Tests:** local 872 passed / 13 skipped; **CI 885/885 passed**.
+  - **Next task:** FIN-02 customer due collection and statement, then RET-01 sales returns.
