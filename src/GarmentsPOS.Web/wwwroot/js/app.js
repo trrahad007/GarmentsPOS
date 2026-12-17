@@ -102,18 +102,22 @@
         const text = confirmElement.querySelector("[data-gp-confirm-text]");
         const ok = confirmElement.querySelector("[data-gp-confirm-ok]");
         let pending = null;
+        let pendingSubmitter = null;
 
         document.addEventListener("submit", (event) => {
             const form = event.target;
-            if (!(form instanceof HTMLFormElement) || !form.dataset.gpConfirm || form.dataset.gpConfirmed === "1") {
+            // The question can sit on the form or on the button pressed (forms with several actions, each with formaction).
+            const source = event.submitter?.dataset.gpConfirm ? event.submitter : form;
+            if (!(form instanceof HTMLFormElement) || !source.dataset.gpConfirm || form.dataset.gpConfirmed === "1") {
                 return;
             }
             event.preventDefault();
             pending = form;
-            text.textContent = form.dataset.gpConfirm;
-            ok.textContent = form.dataset.gpConfirmAction || "Confirm";
+            pendingSubmitter = event.submitter ?? null;
+            text.textContent = source.dataset.gpConfirm;
+            ok.textContent = source.dataset.gpConfirmAction || "Confirm";
             // Destructive by default; data-gp-confirm-tone="primary" for a positive action such as confirming an order.
-            const primary = form.dataset.gpConfirmTone === "primary";
+            const primary = source.dataset.gpConfirmTone === "primary";
             ok.classList.toggle("gp-button--primary", primary);
             ok.classList.toggle("gp-button--danger", !primary);
             dialog.show();
@@ -123,7 +127,7 @@
             if (!pending) { return; }
             pending.dataset.gpConfirmed = "1";
             dialog.hide();
-            pending.requestSubmit();
+            pending.requestSubmit(pendingSubmitter);
         });
 
         confirmElement.addEventListener("hidden.bs.modal", () => {

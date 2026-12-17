@@ -895,6 +895,10 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Property<int>("VariantId")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("WarehouseId")
                         .HasColumnType("int");
 
@@ -943,6 +947,68 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("RejectionReasons", (string)null);
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.RejectionResolution", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CreatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Disposition")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RejectionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ResolvedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ResolvedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("UpdatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RejectionId");
+
+                    b.HasIndex("Disposition", "ResolvedAt");
+
+                    b.ToTable("RejectionResolutions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RejectionResolutions_Disposition", "[Disposition] <> 'Pending'");
+
+                            t.HasCheckConstraint("CK_RejectionResolutions_Quantity", "[Quantity] > 0");
+                        });
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockBalance", b =>
@@ -2632,6 +2698,17 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Navigation("Warehouse");
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.RejectionResolution", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Inventory.Rejection", "Rejection")
+                        .WithMany("Resolutions")
+                        .HasForeignKey("RejectionId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("Rejection");
+                });
+
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockBalance", b =>
                 {
                     b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
@@ -2984,6 +3061,11 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("GarmentsPOS.Domain.Finance.Payment", b =>
                 {
                     b.Navigation("Allocations");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.Rejection", b =>
+                {
+                    b.Navigation("Resolutions");
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Purchasing.GoodsReceipt", b =>

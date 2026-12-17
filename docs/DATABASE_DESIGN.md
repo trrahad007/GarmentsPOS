@@ -100,6 +100,7 @@ SKU format (generated, editable): `{StyleCode}-{ColorCode}-{SizeName}`, e.g. `TS
 | **StockTransfers** *(stretch)* | `Id`, `TransferNumber`, `FromWarehouseId`, `ToWarehouseId`, `Status` (Draft, Completed, Cancelled), `CompletedAt` | CK From ≠ To |
 | **StockTransferLines** *(stretch)* | `Id`, `StockTransferId`, `VariantId`, `Quantity` | CK `Quantity > 0` |
 | **RejectionReasons** | `Id`, `Name`, `IsActive` | UQ `Name` |
+| **RejectionResolutions** *(INV-04)* | `Id`, `RejectionId`, `Disposition` (not Pending), `Quantity`, `UnitCost` (average cost when resolved), `Notes`, `ResolvedAt`, `ResolvedById` — added only | CK `Quantity > 0`; IX `(Disposition, ResolvedAt)` |
 | **Rejections** | `Id`, `VariantId`, `WarehouseId` (where the goods are held), `SourceType` (GoodsReceipt, SalesReturn, StockAdjustment), `SourceId`, `SourceLineId`, `Quantity`, `RejectionReasonId`, `Notes`, `Disposition` (Pending, ReturnToSupplier, Scrapped, RepairedAndRestocked), `QuantityResolved`, `EvidenceFilePath`, `RejectedAt`, `CreatedById` | CK `Quantity > 0`; CK `QuantityResolved BETWEEN 0 AND Quantity`; IX `(Disposition)` |
 
 `TransactionType` values: `OpeningBalance`, `GoodsReceipt`, `Sale`, `SaleCancellation`, `SalesReturn`, `PurchaseReturn`, `AdjustmentIn`, `AdjustmentOut`, `TransferIn`, `TransferOut`, `RejectionRestock`.

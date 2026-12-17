@@ -1,0 +1,80 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.Inventory
+@using GarmentsPOS.Domain.Inventory
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model RejectionListViewModel
+@{
+    ViewData["Title"] = "Rejections";
+    ViewData["Subtitle"] = "Goods held apart from stock: refused at receiving or brought back damaged.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Rejections") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="rej-q">Product or SKU</label>
+        <input class="gp-input" id="rej-q" type="search" name="q" value="@q.Search" placeholder="Product or SKU" autocomplete="off" />
+        <label class="gp-visually-hidden" for="rej-status">Status</label>
+        <select class="gp-input" id="rej-status" name="status">
+            <option value="Pending" selected="@(q.Status == RejectionFilter.Pending)">Waiting to be dealt with</option>
+            <option value="Resolved" selected="@(q.Status == RejectionFilter.Resolved)">Dealt with</option>
+            <option value="All" selected="@(q.Status == RejectionFilter.All)">All</option>
+        </select>
+        <label class="gp-visually-hidden" for="rej-source">Where from</label>
+        <select class="gp-input" id="rej-source" name="source">
+            <option value="">From anywhere</option>
+            <option value="GoodsReceipt" selected="@(q.Source == RejectionSource.GoodsReceipt)">Refused at receiving</option>
+            <option value="SalesReturn" selected="@(q.Source == RejectionSource.SalesReturn)">Customer returns</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No rejections match", "Try another status, source or product.")
+            : new EmptyState("circle-check", "Nothing waiting", "Goods refused at receiving or returned damaged appear here until they are dealt with.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Colour / size</th>
+                        <th scope="col">From</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="gp-num">Qty</th>
+                        <th scope="col" class="gp-num">Waiting</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows.Items)
+                    {
+                        var (statusText, statusBadge) = RejectionLabels.Disposition(r.Disposition, r.Outstanding);
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@r.Id">@r.ProductName</a> <span class="gp-muted gp-cell-note">@r.Sku</span></td>
+                            <td>@r.ColorName · @r.SizeName</td>
+                            <td>@RejectionLabels.Source(r.Source)@if (r.SourceNumber is not null) { <span class="gp-muted gp-cell-note">@r.SourceNumber@(r.SupplierName is null ? "" : $" · {r.SupplierName}")</span> }</td>
+                            <td>@r.Reason</td>
+                            <td class="gp-nowrap">@r.RejectedAtLocal.ToString("d MMM yyyy")</td>
+                            <td class="gp-num">@r.Quantity</td>
+                            <td class="gp-num">@r.Outstanding</td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

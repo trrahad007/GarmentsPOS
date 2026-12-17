@@ -70,5 +70,24 @@ internal sealed class RejectionConfiguration : IEntityTypeConfiguration<Rejectio
         builder.HasIndex(r => r.Disposition);
         builder.HasIndex(r => new { r.SourceType, r.SourceId });
         builder.HasIndex(r => r.VariantId);
+        builder.Property(r => r.Version).IsConcurrencyToken();
+        builder.Ignore(r => r.Outstanding);
+        builder.HasMany(r => r.Resolutions).WithOne(x => x.Rejection).HasForeignKey(x => x.RejectionId).OnDelete(DeleteBehavior.ClientNoAction);
+    }
+}
+
+internal sealed class RejectionResolutionConfiguration : IEntityTypeConfiguration<RejectionResolution>
+{
+    public void Configure(EntityTypeBuilder<RejectionResolution> builder)
+    {
+        builder.ToTable("RejectionResolutions", t =>
+        {
+            t.HasCheckConstraint("CK_RejectionResolutions_Quantity", "[Quantity] > 0");
+            t.HasCheckConstraint("CK_RejectionResolutions_Disposition", "[Disposition] <> 'Pending'");
+        });
+        builder.Property(r => r.UnitCost).HasPrecision(18, 4);
+        builder.Property(r => r.Notes).HasMaxLength(RejectionResolution.NotesLength);
+        builder.Property(r => r.ResolvedById).HasMaxLength(450);
+        builder.HasIndex(r => new { r.Disposition, r.ResolvedAt });
     }
 }

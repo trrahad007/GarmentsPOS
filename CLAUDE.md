@@ -66,7 +66,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 
 ## Lists, forms and catalog (CAT-01, UI-04)
 - List pages: `_SearchBar` (GET `q`), `PagedResult` + `_Pager` (`.ToPageInfo()`), `_EmptyState`, row actions in `.gp-row-actions`.
-- Destructive or important POST forms get `data-gp-confirm="Question?"` optional `data-gp-confirm-action="Remove"`, and `data-gp-confirm-tone="primary"` when the action is positive (the button is red otherwise); the shared dialog in `_AppLayout` asks before submitting.
+- Destructive or important POST forms (or, for forms with several `formaction` buttons, the button) get `data-gp-confirm="Question?"` optional `data-gp-confirm-action="Remove"`, and `data-gp-confirm-tone="primary"` when the action is positive (the button is red otherwise); the shared dialog in `_AppLayout` asks before submitting.
 - View-model properties that come from the route (kind, id) are `[BindNever]`: a URL segment must never bind into the form model.
 - Relationships whose parent is soft-deletable use `DeleteBehavior.ClientNoAction` (the database still refuses real deletes); `Restrict` makes EF touch tracked children when the parent is "removed".
 - Don't put provider-specific SQL (e.g. SQL Server `LIKE '[0-9]'`) in check constraints: tests run on SQLite. Validate formats in the service.
@@ -152,6 +152,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 ## Supplier payables (FIN-03)
 - `SupplierAccountService` (Application/Features/Finance): reads need `finance.balances.view` (else null/empty: inventory officers see suppliers, not money); `PayAsync` needs `finance.supplierpayments.create` (Manager), amount ≤ owed, oldest receipts first or one `GoodsReceiptId`, cash through the payer's own open session if any (drawer guarded) else no session; `StatementAsync` (receipts owed, payments paid, voided payments excluded), `VoucherAsync` (own supplier only). Receipt outstanding is computed in memory (no SQL comparison of two decimal columns on SQLite).
 - Pages: `SupplierAccountsController` (`People/Suppliers/{supplierId}/pay|statement|vouchers/{paymentId}`; A4 voucher via `_PrintLayout` + `print-a4.css`), supplier list `owed=true` + "We owe" column, receipt page paid status and "Pay this receipt". Long statement descriptions use `.gp-cell-wrap`.
+
+## Rejections register (INV-04)
+- `RejectionService` (Application/Features/Inventory): `ListAsync` (pending = resolved < quantity; source number and supplier looked up per source type), `GetAsync`, `ScrapAsync` (`inventory.rejections.manage`) and `RestockAsync` (`inventory.rejections.restock`, `StockService.IncreaseAsync(RejectionRestock, StockSourceType.Rejection)` at the current average cost). Both need notes, the rejection's `Version`, and a quantity ≤ outstanding; each adds a `RejectionResolution`. RET-02 adds the ReturnToSupplier resolution through purchase returns.
+- Pages: `Inventory/Rejections` (any-of policy `AnyPermissionPolicies.Rejections`); one form with two `formaction` buttons, each carrying its own `data-gp-confirm`.
 
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.

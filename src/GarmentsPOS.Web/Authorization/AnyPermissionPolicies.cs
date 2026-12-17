@@ -15,10 +15,14 @@ public static class AnyPermissionPolicies
     /// <summary>Taking or approving returns.</summary>
     public const string SalesReturns = "any:sales.returns";
 
+    /// <summary>Managing (scrap) or restocking rejected goods.</summary>
+    public const string Rejections = "any:inventory.rejections";
+
     public static IReadOnlyDictionary<string, string[]> All { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         [SalesHistory] = [Permissions.Sales.ViewOwn, Permissions.Sales.ViewAll],
         [SalesReturns] = [Permissions.Sales.ReturnsCreate, Permissions.Sales.ReturnsApprove],
+        [Rejections] = [Permissions.Inventory.RejectionsManage, Permissions.Inventory.RejectionsRestock],
     };
 
     /// <summary>Whether <paramref name="user"/> passes <paramref name="policyOrPermission"/> (a permission or one of these policies).</summary>

@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<ProductService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.OpeningStockService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Inventory.RejectionService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockQueryService>();
         services.AddScoped<GarmentsPOS.Application.Features.People.SupplierService>();
         services.AddScoped<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderService>();
