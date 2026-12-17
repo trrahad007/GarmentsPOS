@@ -151,3 +151,8 @@
   - **Branch:** `claude/due-collection` · commit `4995906` · PR [#30](https://github.com/trrahad007/GarmentsPOS/pull/30)
   - **Build:** 0 warnings. **Tests:** local 889 passed / 13 skipped; **CI 902/902 passed**.
   - **Next task:** RET-01 sales returns (returnable quantity, condition, refund or due reduction), then FIN-03 supplier payments.
+- **14:44:** Owner approved; merged PR #30 (`ce5ab0c`) after its last CI run. Started RET-01 on `claude/sales-returns`.
+- **15:02:** Completed **RET-01** sales returns: `SalesReturn`/`SalesReturnLine` (migration `AddSalesReturns`), `SalesReturnService` (returnable = sold − returned − pending; refund from `NetUnitPrice`, last units refund the rest of the line total; auto-complete within the window and limit, else manager approval by someone other than the taker; completion moves stock/rejections, reduces the due first and pays the rest back through an outbound payment allocated to the return), Returns pages and 80 mm slip, invoice returns panel, statement returns, cancellation blocked by returns. Issues met in the browser: condition option text was cut off and "Damaged: Damaged" read badly; shortened to "Back to stock" and "Held apart: <reason>".
+  - **Branch:** `claude/sales-returns` · commit `cd31c58` · PR [#31](https://github.com/trrahad007/GarmentsPOS/pull/31)
+  - **Build:** 0 warnings. **Tests:** local 915 passed / 13 skipped; **CI 928/928 passed**.
+  - **Next task:** FIN-03 supplier payments and payables, then RET-02 purchase returns.
