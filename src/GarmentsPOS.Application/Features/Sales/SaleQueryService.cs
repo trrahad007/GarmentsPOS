@@ -3,6 +3,7 @@ using GarmentsPOS.Application.Common.Paging;
 using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Common.Validation;
 using GarmentsPOS.Application.Security;
+using GarmentsPOS.Domain.Finance;
 using GarmentsPOS.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,7 +69,7 @@ public sealed class SaleQueryService(IApplicationDbContext db, ICurrentUser curr
                 Customer = x.Customer == null ? null : new SaleCustomer(x.Customer.Id, x.Customer.CustomerCode, x.Customer.FullName, x.Customer.Phone),
                 Salesperson = x.Salesperson!.FullName, RegisterName = x.CashRegisterSession!.CashRegister!.Name, x.CashRegisterSessionId,
                 x.Subtotal, x.LineDiscountTotal, x.InvoiceDiscount, x.TaxTotal, x.GrandTotal, x.PaidAmount, x.DueAmount, x.ChangeGiven,
-                x.Status, x.DiscountApprovedById, x.Notes, x.CancelledAt, x.CancelledById, x.CancellationReason,
+                x.Status, x.DiscountApprovedById, x.Notes, x.CancelledAt, x.CancelledById, x.CancellationReason, x.Version,
             })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (s is null)
@@ -85,7 +86,7 @@ public sealed class SaleQueryService(IApplicationDbContext db, ICurrentUser curr
             .Select(a => new
             {
                 a.Payment!.PaymentNumber, Method = a.Payment.PaymentMethod!.Name, a.Payment.PaymentMethod.IsCash, a.Amount,
-                a.Payment.TransactionReference, a.Payment.PaidAt, a.Payment.Status,
+                a.Payment.TransactionReference, a.Payment.PaidAt, a.Payment.Status, IsRefund = a.Payment.Direction == PaymentDirection.Outbound,
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
@@ -100,7 +101,8 @@ public sealed class SaleQueryService(IApplicationDbContext db, ICurrentUser curr
             s.CancelledAt is { } cancelled ? calendar.ToLocalTime(cancelled) : null, Name(s.CancelledById), s.CancellationReason,
             lines,
             payments.Select(p => new SalePaymentDetails(p.PaymentNumber, p.Method, p.IsCash, p.Amount, p.TransactionReference,
-                calendar.ToLocalTime(p.PaidAt), p.Status)).ToList());
+                calendar.ToLocalTime(p.PaidAt), p.Status, p.IsRefund)).ToList(),
+            s.Version);
     }
 
     /// <summary>

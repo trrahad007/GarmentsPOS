@@ -1,6 +1,8 @@
 using GarmentsPOS.Application.Common.Settings;
 using GarmentsPOS.Application.Features.Sales;
+using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.Sales;
+using GarmentsPOS.Web.Extensions;
 using GarmentsPOS.Web.Areas.Sales.ViewModels;
 using GarmentsPOS.Web.Authorization;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +16,7 @@ namespace GarmentsPOS.Web.Areas.Sales.Controllers;
 /// </summary>
 [Area("Sales")]
 [Route("Sales/Invoices")]
-public sealed class InvoicesController(SaleQueryService sales, AppSettings settings) : Controller
+public sealed class InvoicesController(SaleQueryService sales, SaleCancellationService cancellations, AppSettings settings) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = AnyPermissionPolicies.SalesHistory)]
@@ -27,9 +29,36 @@ public sealed class InvoicesController(SaleQueryService sales, AppSettings setti
     [HttpGet("{id:int}")]
     [Authorize(Policy = AnyPermissionPolicies.SalesHistory)]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
-        await sales.GetAsync(id, cancellationToken) is { } sale
-            ? View(new InvoiceDetailsViewModel(sale, sales.SeesAllSales))
-            : NotFound();
+        await DetailsViewAsync(id, [], cancellationToken);
+
+    /// <summary>A manager cancels the sale: stock goes back and every payment is refunded (POS-06).</summary>
+    [HttpPost("{id:int}/cancel")]
+    [Authorize(Policy = Permissions.Sales.Cancel)]
+    public async Task<IActionResult> Cancel(int id, [Bind(Prefix = "Cancel")] CancelSaleInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var result = await cancellations.CancelAsync(id, input.Version, input.Reason, cancellationToken);
+        if (result.IsSuccess)
+        {
+            this.ToastSuccess("Sale cancelled. The items are back in stock and the payments refunded.");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        return result.Errors[0].Code == SaleCancellationErrors.NotFound
+            ? NotFound()
+            : await DetailsViewAsync(id, result.Errors.Select(e => e.Message).ToList(), cancellationToken, input.Reason);
+    }
+
+    private async Task<IActionResult> DetailsViewAsync(int id, IReadOnlyList<string> errors, CancellationToken cancellationToken, string? reason = null)
+    {
+        if (await sales.GetAsync(id, cancellationToken) is not { } sale)
+        {
+            return NotFound();
+        }
+
+        var plan = sale.Status == SaleStatus.Completed ? await cancellations.PlanAsync(id, cancellationToken) : null;
+        return View(nameof(Details), new InvoiceDetailsViewModel(sale, sales.SeesAllSales, plan, errors, reason));
+    }
 
     /// <summary>The printable invoice. <paramref name="auto"/> opens the print dialog on load (used right after a sale).</summary>
     [HttpGet("{id:int}/print")]

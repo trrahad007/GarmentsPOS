@@ -16,10 +16,22 @@
     <a class="gp-button gp-button--primary" asp-action="Print" asp-route-id="@s.Id" asp-route-paper="Receipt" target="_blank" rel="noopener">Print receipt</a>
 }
 
+@if (Model.Errors is { Count: > 0 } errors)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
 @if (s.Status == SaleStatus.Cancelled)
 {
     <div class="gp-alert gp-alert--danger" role="status">
-        Cancelled@(s.CancelledAtLocal is { } at ? $" on {at:d MMM yyyy, h:mm tt}" : "")@(s.CancelledBy is null ? "" : $" by {s.CancelledBy}")@(s.CancellationReason is null ? "." : $": {s.CancellationReason}")
+        Cancelled@(s.Refunded > 0 ? $" and {Money.Format(s.Refunded)} refunded" : "")@(s.CancelledAtLocal is { } at ? $" on {at:d MMM yyyy, h:mm tt}" : "")@(s.CancelledBy is null ? "" : $" by {s.CancelledBy}")@(s.CancellationReason is null ? "." : $": {s.CancellationReason}")
     </div>
 }
 
@@ -33,7 +45,7 @@
         <div class="gp-figure">
             <div class="gp-figure__label">Paid</div>
             <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.PaidAmount)</div>
-            <div class="gp-figure__note"><span class="gp-badge @balanceBadge">@balanceText</span></div>
+            <div class="gp-figure__note">@if (s.Refunded > 0) { @($"{Money.Format(s.Refunded)} refunded") } else { <span class="gp-badge @balanceBadge">@balanceText</span> }</div>
         </div>
         <div class="gp-figure">
             <div class="gp-figure__label">Customer</div>
@@ -112,7 +124,7 @@
                         <th scope="col">Payment</th>
                         <th scope="col">Method</th>
                         <th scope="col">Reference</th>
-                        <th scope="col">Received</th>
+                        <th scope="col">When</th>
                         <th scope="col" class="gp-num">Amount</th>
                     </tr>
                 </thead>
@@ -120,11 +132,11 @@
                     @foreach (var p in s.Payments)
                     {
                         <tr>
-                            <td class="gp-nowrap">@p.PaymentNumber@if (InvoiceLabels.Voided(p)) { <span class="gp-badge gp-badge--danger">Voided</span> }</td>
+                            <td class="gp-nowrap">@p.PaymentNumber@if (p.IsRefund) { <span class="gp-badge gp-badge--warning">Refund</span> }@if (InvoiceLabels.Voided(p)) { <span class="gp-badge gp-badge--danger">Voided</span> }</td>
                             <td>@p.Method</td>
                             <td>@(p.Reference ?? "—")</td>
                             <td class="gp-nowrap">@p.PaidAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
-                            <td class="gp-num">@Money.Format(p.Amount)</td>
+                            <td class="gp-num">@(p.IsRefund ? "−" : "")@Money.Format(p.Amount)</td>
                         </tr>
                     }
                 </tbody>
@@ -147,3 +159,41 @@
         </dl>
     </div>
 </section>
+
+@if (Model.Cancellation is { } plan)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="inv-cancel">
+        <div class="gp-panel__header"><h2 id="inv-cancel">Cancel this sale</h2></div>
+        @if (!plan.CanCancel)
+        {
+            <div class="gp-panel__body"><p class="gp-muted">@plan.Blocker</p></div>
+        }
+        else
+        {
+            <form class="gp-form" method="post" asp-action="Cancel" asp-route-id="@s.Id"
+                  data-gp-confirm="Cancel @s.InvoiceNumber? The items go back into stock@(plan.Refunds.Count > 0 ? " and the customer gets their money back" : ""). This can't be undone." data-gp-confirm-action="Cancel sale">
+                <input type="hidden" name="Cancel.Version" value="@s.Version" />
+                <p>
+                    All @s.Quantity item@(s.Quantity == 1 ? "" : "s") go back into stock.
+                    @(plan.Refunds.Count == 0 ? "Nothing was paid, so there is nothing to refund." : "Give the customer back:")
+                </p>
+                @if (plan.Refunds.Count > 0)
+                {
+                    <ul class="gp-cancel-refunds">
+                        @foreach (var r in plan.Refunds)
+                        {
+                            <li>@Money.Format(r.Amount) by @r.Method@(r.IsCash ? $" from {plan.CashFrom}" : $" (refund of {r.PaymentNumber})")</li>
+                        }
+                    </ul>
+                }
+                <div class="gp-field">
+                    <label class="gp-label" for="cancel-reason">Reason</label>
+                    <textarea class="gp-input gp-textarea" id="cancel-reason" name="Cancel.Reason" rows="2" maxlength="500" required>@Model.CancelReason</textarea>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--danger">Cancel sale</button>
+                </div>
+            </form>
+        }
+    </section>
+}

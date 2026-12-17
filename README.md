@@ -164,6 +164,14 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Receipt](docs/screenshots/invoice-receipt.png) | ![A4 invoice](docs/screenshots/invoice-a4.png) |
 
+## Cancelling a sale
+
+A manager can cancel a sale from its invoice page (same day by default; once something has been returned, returns take over). The items go back into stock, and every payment is refunded by the method it came in: cash from the register that took the sale (or the manager's own register if that one has closed, never more than the drawer holds), card and mobile money as refund payments. The sale stays on record as **Cancelled** with the reason; nothing is deleted.
+
+| Cancel | Cancelled |
+|---|---|
+| ![Cancel a sale](docs/screenshots/cancel-sale.png) | ![Cancelled sale](docs/screenshots/sale-cancelled.png) |
+
 ## Customers
 
 Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.

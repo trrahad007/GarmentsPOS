@@ -1483,3 +1483,13 @@ td.gp-qty--inactive {
 .gp-choice--disabled .gp-choice__title {
     color: var(--gp-text-muted);
 }
+
+/* ---- Cancelling a sale (POS-06) ---- */
+.gp-cancel-refunds {
+    margin: 0;
+    padding-left: var(--gp-space-5);
+}
+
+.gp-form > p {
+    margin: 0;
+}

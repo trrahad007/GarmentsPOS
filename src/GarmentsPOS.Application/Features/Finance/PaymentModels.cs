@@ -12,7 +12,9 @@ public enum AllocationTarget
 public sealed record AllocationRequest(AllocationTarget Target, int TargetId, decimal Amount);
 
 /// <summary>
-/// A payment to post. The allocations must add up to the amount: every taka paid settles a document (an advance
+/// A payment to post. <see cref="PaymentRequest.RefundThroughSaleRegister"/> lets a cancellation (POS-06, holders of
+/// <c>sales.cancel</c> only) pay cash back through the still-open register that took the sale, which needn't be the
+/// manager's own. The allocations must add up to the amount: every taka paid settles a document (an advance
 /// without a document isn't supported yet).
 /// </summary>
 public sealed record PaymentRequest(
@@ -24,7 +26,8 @@ public sealed record PaymentRequest(
     int? CustomerId = null,
     int? SupplierId = null,
     int? CashRegisterSessionId = null,
-    string? Notes = null);
+    string? Notes = null,
+    bool RefundThroughSaleRegister = false);
 
 public sealed record PostedPayment(int Id, string PaymentNumber);
 

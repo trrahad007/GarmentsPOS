@@ -93,6 +93,8 @@ Stock effect: **only step 7**, and only the accepted quantity.
 1. Sale must be `Completed` with no returns.
 2. One transaction: stock `Increase(SaleCancellation)` for every line; for each payment allocation create an Outbound refund payment (cash refunds hit the current open session); sale → `Cancelled` with reason. Nothing is deleted.
 
+*Implementation (POS-06):* `SaleCancellationService` (invoice page → "Cancel this sale", reason required, version-checked). Same day only unless setting `Sales.CancelSameDayOnly` is `false`; refused once anything was returned. Stock goes back to the sale's warehouse at each line's recorded cost (average cost blended back). Each posted inbound payment is refunded in full by its own method (reference `Refund of PAY-…`); cash comes out of the register that took the sale while it is still open, otherwise the manager's own open register, and never more than that drawer should hold. The sale keeps its totals; `PaidAmount` becomes 0 (received − refunded), `DueAmount` 0. Payments of a cancelled sale can't be voided or added to.
+
 **Close register:** System shows expected cash (float + cash in − cash out − cash expenses); employee enters counted cash; variance recorded; session `Closed`; managers notified when |variance| > threshold (`Sales.RegisterVarianceThreshold`, default ৳100). A manager can close a session left open by someone else, with a reason (stored as `ForceCloseReason`). *POS-01 status:* only the opening float exists so far, so expected cash = float; cash payments (POS-04, FIN-01) and cash expenses (FIN-04) are added in `CashRegisterService` when they exist. A login must be linked to an employee to open a register.
 
 ## 3. Sales return workflow

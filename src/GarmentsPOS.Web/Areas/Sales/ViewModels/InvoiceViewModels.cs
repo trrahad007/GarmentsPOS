@@ -18,7 +18,20 @@ public sealed record InvoiceListViewModel(PagedResult<SaleRow> Rows, SaleQuery Q
     public bool IsFiltered => !string.IsNullOrWhiteSpace(Query.Search) || Query.Status is not null || Query.From is not null || Query.To is not null;
 }
 
-public sealed record InvoiceDetailsViewModel(SaleDetails Sale, bool SeesAllSales);
+public sealed record InvoiceDetailsViewModel(
+    SaleDetails Sale,
+    bool SeesAllSales,
+    SaleCancellationPlan? Cancellation = null,
+    IReadOnlyList<string>? Errors = null,
+    string? CancelReason = null);
+
+/// <summary>The cancel form: the sale's version (to refuse stale pages) and the reason.</summary>
+public sealed class CancelSaleInput
+{
+    public Guid Version { get; set; }
+
+    public string? Reason { get; set; }
+}
 
 public sealed record InvoicePrintViewModel(SaleDetails Sale, ShopProfile Shop, InvoicePaper Paper, bool AutoPrint)
 {

@@ -129,7 +129,7 @@ Rejected goods are **never** part of `StockBalances`; they live only in `Rejecti
 | **SalesReturns** | `Id`, `ReturnNumber` (UQ), `SaleId`, `CustomerId`, `ReturnAt`, `Reason`, `Status` (PendingApproval, Approved, Rejected, Completed), `RefundTotal`, `RefundMethod` (CashOrOriginal, ReduceDue), `ProcessedById`, `ApprovedById`, `ApprovedAt` | IX `SaleId` |
 | **SalesReturnLines** | `Id`, `SalesReturnId`, `SaleLineId`, `VariantId`, `Quantity`, `Condition` (Resellable, Damaged), `RefundAmount`, `RejectionReasonId` (if damaged) | CK `Quantity > 0` |
 
-`PaidAmount` and `DueAmount` on `Sales` are **maintained caches**: `PaidAmount` = Σ inbound allocations to the sale, `DueAmount` = max(0, `GrandTotal` − `PaidAmount` − returns applied as `ReduceDue`); the source of truth is `PaymentAllocations`. A nightly/manual consistency check (and a unit test) compares them.
+`PaidAmount` and `DueAmount` on `Sales` are **maintained caches**: `PaidAmount` = Σ inbound allocations to the sale − Σ outbound allocations (refunds of a cancelled sale, POS-06; a cancelled sale's `DueAmount` is 0), `DueAmount` = max(0, `GrandTotal` − `PaidAmount` − returns applied as `ReduceDue`); the source of truth is `PaymentAllocations`. A nightly/manual consistency check (and a unit test) compares them.
 
 ### 3.6 Finance
 

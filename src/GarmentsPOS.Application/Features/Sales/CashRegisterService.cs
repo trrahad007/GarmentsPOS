@@ -257,6 +257,14 @@ public sealed class CashRegisterService(
     }
 
     /// <summary>What the drawer should hold: float + posted cash received − posted cash paid out through the session.</summary>
+    /// <summary>What an open session's drawer should hold now (float + cash in − cash out), or null if it isn't open.</summary>
+    public async Task<decimal?> ExpectedCashInOpenSessionAsync(int sessionId, CancellationToken cancellationToken = default)
+    {
+        var session = await db.CashRegisterSessions.AsNoTracking().Where(s => s.Id == sessionId && s.Status == CashRegisterSessionStatus.Open)
+            .Select(s => new { s.OpeningFloat }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return session is null ? null : (await CashSummaryForAsync(sessionId, session.OpeningFloat, cancellationToken).ConfigureAwait(false)).ExpectedCash;
+    }
+
     private async Task<CashSummary> CashSummaryForAsync(int sessionId, decimal openingFloat, CancellationToken cancellationToken)
     {
         // Summed in memory: SQLite can't SUM decimals.

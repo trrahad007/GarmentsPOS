@@ -54,7 +54,7 @@ internal sealed partial class SalesTestData(SqliteWebApplicationFactory factory,
     }
 
     /// <summary>A signed-in salesperson with an employee record, optionally with a register already open.</summary>
-    public async Task<(HttpClient Client, int EmployeeId)> CashierAsync(bool openRegister)
+    public async Task<(HttpClient Client, int EmployeeId)> CashierAsync(bool openRegister, string role = Roles.SalesEmployee)
     {
         var (employee, register) = await factory.QueryAsync(async db =>
         {
@@ -68,7 +68,7 @@ internal sealed partial class SalesTestData(SqliteWebApplicationFactory factory,
             return (e.Id, r.Id);
         });
         var userName = $"csh{Guid.NewGuid():N}"[..12];
-        await factory.CreateUserAsync(userName, Roles.SalesEmployee, u => u.EmployeeId = employee);
+        await factory.CreateUserAsync(userName, role, u => u.EmployeeId = employee);
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         Assert.Equal(HttpStatusCode.Redirect, (await client.SignInAsync(userName, SqliteWebApplicationFactory.Password)).StatusCode);
         if (openRegister)

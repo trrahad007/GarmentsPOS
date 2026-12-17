@@ -82,6 +82,46 @@ public sealed class InvoicePagesTests(SqliteWebApplicationFactory factory) : ICl
         }
     }
 
+    [Fact]
+    public async Task A_manager_cancels_a_sale_from_the_invoice_page_and_salespeople_cannot()
+    {
+        var item = await Data.ItemAsync(price: 400m, stock: 5);
+        var (seller, _) = await Data.CashierAsync(openRegister: true);
+        var (manager, _) = await Data.CashierAsync(openRegister: true, Roles.Manager);
+        using (seller)
+        using (manager)
+        {
+            var (saleId, invoice) = await Data.SellAsync(seller, item.VariantId, 2, cash: 800m);
+            var path = $"/Sales/Invoices/{saleId}";
+
+            Assert.DoesNotContain("Cancel this sale", await GetAsync(seller, path), StringComparison.Ordinal);
+            var refused = await seller.SubmitAsync(path, $"{path}/cancel", new Dictionary<string, string> { ["Cancel.Reason"] = "Try" });
+            Assert.StartsWith("http://localhost/Account/AccessDenied", refused.Headers.Location?.ToString(), StringComparison.Ordinal);
+
+            var page = Text(await GetAsync(manager, path));
+            Assert.Contains("৳800.00 by Cash from Till ", page, StringComparison.Ordinal); // the register that took the sale
+            var version = System.Text.RegularExpressions.Regex.Match(page, "name=\"Cancel.Version\" value=\"([^\"]+)\"").Groups[1].Value;
+
+            var missingReason = await manager.SubmitAsync(path, $"{path}/cancel", new Dictionary<string, string> { ["Cancel.Version"] = version });
+            Assert.Equal(HttpStatusCode.OK, missingReason.StatusCode);
+            Assert.Contains("Say why the sale is being cancelled", Text(await missingReason.Content.ReadAsStringAsync(_ct)), StringComparison.Ordinal);
+
+            var cancelled = await manager.SubmitAsync(path, $"{path}/cancel", new Dictionary<string, string>
+            {
+                ["Cancel.Version"] = version, ["Cancel.Reason"] = "Rang up the wrong size",
+            });
+            Assert.Equal(path, cancelled.Headers.Location?.OriginalString);
+            var after = Text(await GetAsync(manager, path));
+            Assert.Contains("Cancelled and ৳800.00 refunded", after, StringComparison.Ordinal);
+            Assert.Contains("Rang up the wrong size", after, StringComparison.Ordinal);
+            Assert.DoesNotContain("Cancel this sale", after, StringComparison.Ordinal);
+            Assert.Equal(5, await factory.QueryAsync(db => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(
+                db.StockBalances.Where(b => b.VariantId == item.VariantId).Select(b => b.QuantityOnHand), _ct)));
+            Assert.Contains("Cancelled: not a valid invoice", await GetAsync(manager, $"{path}/print"), StringComparison.Ordinal);
+            Assert.Contains(invoice, await GetAsync(manager, "/Sales/Invoices?status=Cancelled"), StringComparison.Ordinal);
+        }
+    }
+
     [Theory]
     [InlineData(Roles.InventoryOfficer)]
     public async Task Staff_without_sales_access_cannot_open_invoices(string role)
