@@ -180,6 +180,14 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 |---|---|---|
 | ![Return form](docs/screenshots/return-form.png) | ![Completed return](docs/screenshots/return-completed.png) | ![Return slip](docs/screenshots/return-slip.png) |
 
+## Rejections
+
+**Inventory → Rejections** lists goods held apart from stock — refused at receiving or brought back damaged — with where they came from (receipt and supplier, or return) and how many are still waiting. Each can be dealt with in parts: **written off** (inventory officers and managers, with a note), or **repaired and put back into stock** (managers only; a stock movement at the current average cost). Returning them to the supplier comes with purchase returns.
+
+| Register | One rejection |
+|---|---|
+| ![Rejections](docs/screenshots/rejections.png) | ![Rejection](docs/screenshots/rejection-details.png) |
+
 ## Customer dues
 
 A customer's page shows what they owe, how much more they can buy on credit, their unpaid invoices and the payments received. **Collect payment** takes cash, card or mobile money against the oldest invoices first (or one invoice, from its invoice page), never more than is due; cash goes into the collector's open register. Each payment has a printable **money receipt**, and the **statement** lists sales, payments, cancellations and refunds with a running balance for any period. The customer list can show only customers who owe money.

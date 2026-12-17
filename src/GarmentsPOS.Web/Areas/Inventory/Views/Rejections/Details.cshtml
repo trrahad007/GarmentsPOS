@@ -1,0 +1,133 @@
+@using GarmentsPOS.Domain.Inventory
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model RejectionDetailsViewModel
+@{
+    var d = Model.Details;
+    var r = d.Rejection;
+    var (statusText, statusBadge) = RejectionLabels.Disposition(r.Disposition, r.Outstanding);
+    ViewData["Title"] = $"{r.ProductName} · {r.ColorName} · {r.SizeName}";
+    ViewData["Subtitle"] = $"{r.Quantity} rejected {r.RejectedAtLocal:d MMM yyyy} · {RejectionLabels.Source(r.Source)}{(r.SourceNumber is null ? "" : $" {r.SourceNumber}")}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Rejections", Url.Action("Index")), new(r.Sku) };
+    var input = Model.Input;
+}
+
+@section PageActions {
+    @if (r.Source == RejectionSource.GoodsReceipt && d.SourceId is { } receiptId)
+    {
+        <a class="gp-button gp-button--secondary" asp-area="Purchasing" asp-controller="Receipts" asp-action="Details" asp-route-id="@receiptId">Open @r.SourceNumber</a>
+    }
+    else if (r.Source == RejectionSource.SalesReturn && d.SourceId is { } returnId)
+    {
+        <a class="gp-button gp-button--secondary" asp-area="Sales" asp-controller="Returns" asp-action="Details" asp-route-id="@returnId">Open @r.SourceNumber</a>
+    }
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Waiting</div>
+            <div class="gp-figure__value gp-figure__value--text">@r.Outstanding of @r.Quantity</div>
+            <div class="gp-figure__note"><span class="gp-badge @statusBadge">@statusText</span></div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Reason</div>
+            <div class="gp-figure__value gp-figure__value--text">@r.Reason</div>
+            <div class="gp-figure__note">Held at @r.WarehouseName</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Value waiting</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Outstanding * d.AverageCost)</div>
+            <div class="gp-figure__note">At average cost @Money.Format(d.AverageCost) each</div>
+        </div>
+    </div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>Item</dt><dd>@r.ProductName <code>@r.Sku</code></dd>
+            @if (r.SupplierName is not null)
+            {
+                <dt>Supplier</dt><dd>@r.SupplierName</dd>
+            }
+            <dt>Notes</dt><dd class="gp-pre-line">@(d.Notes ?? "—")</dd>
+        </dl>
+    </div>
+</section>
+
+@if (d.Resolutions.Count > 0)
+{
+    <section class="gp-panel" aria-labelledby="rej-history">
+        <div class="gp-panel__header"><h2 id="rej-history">What was done</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">What</th>
+                        <th scope="col" class="gp-num">Qty</th>
+                        <th scope="col" class="gp-num">Value</th>
+                        <th scope="col">Notes</th>
+                        <th scope="col">By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var x in d.Resolutions)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@x.ResolvedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td>@RejectionLabels.Resolution(x.Disposition)</td>
+                            <td class="gp-num">@x.Quantity</td>
+                            <td class="gp-num">@Money.Format(x.Value)</td>
+                            <td class="gp-cell-wrap">@(x.Notes ?? "—")</td>
+                            <td>@(x.ResolvedBy ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (d.CanScrap || d.CanRestock)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="rej-resolve">
+        <div class="gp-panel__header"><h2 id="rej-resolve">Deal with these goods</h2></div>
+        <form class="gp-form" method="post">
+            <input type="hidden" name="Resolve.Version" value="@d.Version" />
+            <div class="gp-form__row">
+                <div class="gp-field gp-field--narrow">
+                    <label class="gp-label" for="rej-qty">Quantity</label>
+                    <input class="gp-input" id="rej-qty" name="Resolve.Quantity" type="number" min="1" max="@r.Outstanding" step="1" value="@(input?.Quantity ?? r.Outstanding)" required />
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="rej-notes">What happened</label>
+                <textarea class="gp-input gp-textarea" id="rej-notes" name="Resolve.Notes" rows="2" maxlength="500" required>@input?.Notes</textarea>
+            </div>
+            <p class="gp-hint">Going back to the supplier? That is done with a purchase return.</p>
+            <div class="gp-form__actions">
+                @if (d.CanRestock)
+                {
+                    <button type="submit" class="gp-button gp-button--primary" asp-action="Restock" asp-route-id="@r.Id"
+                            data-gp-confirm="Put these back into stock as sellable?" data-gp-confirm-action="Put back into stock" data-gp-confirm-tone="primary">Repaired: put back into stock</button>
+                }
+                @if (d.CanScrap)
+                {
+                    <button type="submit" class="gp-button gp-button--danger" asp-action="Scrap" asp-route-id="@r.Id"
+                            data-gp-confirm="Write these off? They won't come back into stock." data-gp-confirm-action="Write off">Write off</button>
+                }
+            </div>
+        </form>
+    </section>
+}

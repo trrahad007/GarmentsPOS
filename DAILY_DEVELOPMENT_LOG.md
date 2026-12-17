@@ -161,3 +161,8 @@
   - **Branch:** `claude/supplier-payments` · commit `4e8d8fe` · PR [#32](https://github.com/trrahad007/GarmentsPOS/pull/32)
   - **Build:** 0 warnings. **Tests:** local 933 passed / 13 skipped; **CI 946/946 passed**.
   - **Next task:** RET-02 purchase returns (reduce payables, stock out or rejected goods back to the supplier), then FIN-04 expenses.
+- **15:46:** Owner approved; merged PR #32 (`b30fb71`) after its last CI run. Owner asked for RET-02 next, but the backlog lists INV-04 (rejections register) as its prerequisite, so started INV-04 on `claude/rejections` (no work done on RET-02 yet).
+- **16:02:** Completed **INV-04** rejections register: `RejectionResolution` (added only), `RejectionService` (register with sources, write off, managers put repaired goods back into stock at average cost, version-checked, in parts), Inventory → Rejections pages, `package-x` icon, confirm questions on `formaction` buttons in `app.js`. Issues met in the browser: the walk-through first entered more than was waiting (the browser's max blocked it, as intended); a split outcome showed "Back in stock", so mixed outcomes now show "Dealt with".
+  - **Branch:** `claude/rejections` · commit `dae8747` · PR [#33](https://github.com/trrahad007/GarmentsPOS/pull/33)
+  - **Build:** 0 warnings. **Tests:** local 946 passed / 13 skipped; **CI 959/959 passed**.
+  - **Next task:** RET-02 purchase returns (in-stock and rejected goods, approval, payable reduction), now unblocked once #33 is merged.
