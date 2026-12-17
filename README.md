@@ -182,11 +182,19 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 
 ## Rejections
 
-**Inventory → Rejections** lists goods held apart from stock — refused at receiving or brought back damaged — with where they came from (receipt and supplier, or return) and how many are still waiting. Each can be dealt with in parts: **written off** (inventory officers and managers, with a note), or **repaired and put back into stock** (managers only; a stock movement at the current average cost). Returning them to the supplier comes with purchase returns.
+**Inventory → Rejections** lists goods held apart from stock — refused at receiving or brought back damaged — with where they came from (receipt and supplier, or return) and how many are still waiting. Each can be dealt with in parts: **written off** (inventory officers and managers, with a note), or **repaired and put back into stock** (managers only; a stock movement at the current average cost). Returning them to the supplier is done with a purchase return.
 
 | Register | One rejection |
 |---|---|
 | ![Rejections](docs/screenshots/rejections.png) | ![Rejection](docs/screenshots/rejection-details.png) |
+
+## Purchase returns
+
+From a goods receipt, **Return to supplier** sends goods back: either goods already in stock (found faulty later) or goods rejected at receiving. Inventory officers and managers request a return with a reason; a manager approves it. On approval, goods from stock leave stock and their cost is credited against what we owe the supplier; rejected goods leave the rejections register (they were never owed). Once handed over, the return is marked as sent with a courier or challan reference. **Purchasing → Purchase returns** lists them by status, and the supplier statement shows each credit.
+
+| Request | Approved |
+|---|---|
+| ![Return to supplier](docs/screenshots/purchase-return-create.png) | ![Purchase return](docs/screenshots/purchase-return-details.png) |
 
 ## Customer dues
 

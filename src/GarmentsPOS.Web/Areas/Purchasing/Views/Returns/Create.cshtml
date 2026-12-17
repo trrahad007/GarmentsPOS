@@ -1,0 +1,88 @@
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model PurchaseReturnFormViewModel
+@{
+    var r = Model.Receipt!;
+    ViewData["Title"] = $"Return to supplier from {r.GrnNumber}";
+    ViewData["Subtitle"] = $"{r.SupplierName} · received {r.ReceivedAtLocal:d MMM yyyy}{(r.SupplierInvoiceNumber is null ? "" : $" · invoice {r.SupplierInvoiceNumber}")}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Purchase returns", Url.Action("Index")), new(r.GrnNumber) };
+    var index = 0;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (r.Lines.Count == 0)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("inbox", "Nothing to return", $"Everything from {r.GrnNumber} has already gone back or is waiting for approval.")' />
+    </section>
+}
+else
+{
+    <div class="gp-alert gp-alert--info" role="status">
+        A manager approves the return before anything leaves. Goods from stock are then taken out of stock and credited against what we owe the supplier; rejected goods were never paid for, so they only leave the rejections register.
+    </div>
+
+    <form method="post" asp-action="Create" asp-route-receiptId="@r.GoodsReceiptId">
+        <section class="gp-panel" aria-labelledby="pr-items">
+            <div class="gp-panel__header"><h2 id="pr-items">Goods going back</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col">Colour / size</th>
+                            <th scope="col">From</th>
+                            <th scope="col" class="gp-num">Can return</th>
+                            <th scope="col" class="gp-num">Unit cost</th>
+                            <th scope="col">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in r.Lines)
+                        {
+                            var id = $"pr-qty-{index}";
+                            <tr>
+                                <td><code>@line.Sku</code><div class="gp-muted gp-cell-note">@line.ProductName</div></td>
+                                <td>@line.ColorName · @line.SizeName</td>
+                                <td>@if (line.FromStock) { <span>Stock</span> } else { <span class="gp-badge gp-badge--warning">Rejected</span> <span class="gp-muted gp-cell-note">@line.RejectionReason</span> }</td>
+                                <td class="gp-num">@line.Available</td>
+                                <td class="gp-num">@(line.FromStock ? PurchaseOrderLabels.Cost(line.UnitCost) : "No credit")</td>
+                                <td>
+                                    <input type="hidden" name="Lines[@index].GoodsReceiptLineId" value="@line.GoodsReceiptLineId" />
+                                    @if (line.RejectionId is { } rejectionId)
+                                    {
+                                        <input type="hidden" name="Lines[@index].RejectionId" value="@rejectionId" />
+                                    }
+                                    <label class="gp-visually-hidden" for="@id">Quantity of @line.Sku to return</label>
+                                    <input class="gp-input gp-input--qty" id="@id" type="number" name="Lines[@index].Quantity" min="0" max="@line.Available" step="1" value="@Model.QuantityFor(line)" inputmode="numeric" />
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="gp-panel__body">
+                <div class="gp-field">
+                    <label class="gp-label" for="pr-reason">Why they're going back</label>
+                    <textarea class="gp-input gp-textarea" id="pr-reason" name="Reason" rows="2" maxlength="500" required>@Model.Reason</textarea>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--primary">Request return</button>
+                    <a class="gp-button gp-button--ghost" asp-controller="Receipts" asp-action="Details" asp-route-id="@r.GoodsReceiptId">Cancel</a>
+                </div>
+            </div>
+        </section>
+    </form>
+}

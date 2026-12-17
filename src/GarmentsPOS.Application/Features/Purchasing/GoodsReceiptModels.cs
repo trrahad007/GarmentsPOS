@@ -92,9 +92,10 @@ public sealed record GoodsReceiptDetails(
     decimal AcceptedTotal,
     IReadOnlyList<GoodsReceiptLineView> Lines,
     decimal PaidAmount = 0m,
-    int SupplierId = 0)
+    int SupplierId = 0,
+    decimal ReturnedAmount = 0m)
 {
-    public decimal Outstanding => AcceptedTotal - PaidAmount;
+    public decimal Outstanding => Math.Max(0m, AcceptedTotal - ReturnedAmount - PaidAmount);
 
     public int UnitsReceived => Lines.Sum(l => l.QuantityReceived);
 

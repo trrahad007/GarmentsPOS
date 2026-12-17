@@ -136,6 +136,8 @@ Two cases share one document:
 | 4. Settlement | Supplier credit reduces future payables automatically; a cash refund from the supplier is an **Inbound** payment allocated to the purchase return | |
 | 5. Dispatch | Mark `Dispatched` with reference | |
 
+*RET-02 implementation:* `PurchaseReturnService` (`purchasing.returns.create` to request and dispatch: Manager, InventoryOfficer; `purchasing.returns.approve` to decide: Admin, Manager; the requester can't approve their own when `Purchasing.BlockSelfApproval` is on). Requests go straight to `PendingApproval` (no drafts), get a `PR-yyyy-######` number in the save transaction, claim the receipt's version and notify managers. Pending returns reserve their quantities; a rejected return frees them. Approval is one transaction: case A lines leave stock with `PurchaseReturn` movements at the GRN line cost (average cost unchanged; refused with nothing changed if the goods were sold meanwhile) and `CreditAmount` (Σ case A qty × cost) is added to `GoodsReceipt.ReturnedAmount`; case B lines add a `ReturnToSupplier` `RejectionResolution` (no credit: rejected goods were never owed). Payables everywhere are `AcceptedTotal − ReturnedAmount − PaidAmount`; a return larger than what is still owed on its receipt leaves a supplier credit that lowers the total that can be paid. The supplier statement lists approved returns as credits. Cash refunds from suppliers (step 4, inbound payments to a purchase return) are not built yet.
+
 ## 5. Inventory operations
 
 | Operation | Owner | Rules |

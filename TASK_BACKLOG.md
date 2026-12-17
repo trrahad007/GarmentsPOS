@@ -50,7 +50,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-01 | Warehouses; `StockBalances`, `StockTransactions`; `StockService` with atomic decrease/increase | M | CAT-03 | Done (PR #13) |
 | INV-02 | Opening balance posting + demo stock seed through `StockService` | M | INV-01 | Done (PR #14) |
 | INV-03 | Stock views: by product, by size/colour, by warehouse; movement history; low-stock list | M | INV-01 | Done (PR #15) |
-| INV-04 | Rejections register and dispositions | M | PUR-04 | InReview (PR #33) |
+| INV-04 | Rejections register and dispositions | M | PUR-04 | Done (PR #33) |
 | INV-05 | Stock adjustments with approval | M | INV-01 | Todo |
 | INV-06 | Stock transfers | S | INV-01 | Todo |
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
@@ -85,7 +85,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
 | RET-01 | Sales returns (returnable qty, condition, refund calc, approval, slip) | M | POS-04 | Done (PR #31) |
-| RET-02 | Purchase returns (in-stock and rejected cases, approval, supplier credit) | M | PUR-04, INV-04 | Todo |
+| RET-02 | Purchase returns (in-stock and rejected cases, approval, supplier credit) | M | PUR-04, INV-04 | InReview (PR #34) |
 | RET-03 | Exchange screen | S | RET-01 | Todo |
 
 ## Dashboards, reports, system

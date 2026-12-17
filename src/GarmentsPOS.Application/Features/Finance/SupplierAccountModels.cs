@@ -3,9 +3,10 @@ using GarmentsPOS.Domain.Finance;
 namespace GarmentsPOS.Application.Features.Finance;
 
 /// <summary>A goods receipt the shop still owes money on.</summary>
-public sealed record OpenReceipt(int GoodsReceiptId, string GrnNumber, string? SupplierInvoiceNumber, DateTime ReceivedAtLocal, decimal AcceptedTotal, decimal PaidAmount)
+public sealed record OpenReceipt(int GoodsReceiptId, string GrnNumber, string? SupplierInvoiceNumber, DateTime ReceivedAtLocal, decimal AcceptedTotal, decimal PaidAmount, decimal ReturnedAmount = 0m)
 {
-    public decimal Outstanding => AcceptedTotal - PaidAmount;
+    /// <summary>Accepted − returned − paid (negative when more was returned than is still owed: a credit).</summary>
+    public decimal Outstanding => AcceptedTotal - ReturnedAmount - PaidAmount;
 }
 
 /// <summary>A payment made to the supplier (newest first on the account panel).</summary>
@@ -17,9 +18,14 @@ public sealed record SupplierAccount(
     string Code,
     string Name,
     IReadOnlyList<OpenReceipt> OpenReceipts,
-    IReadOnlyList<MadePayment> RecentPayments)
+    IReadOnlyList<MadePayment> RecentPayments,
+    decimal Credit = 0m)
 {
-    public decimal TotalPayable => OpenReceipts.Sum(r => r.Outstanding);
+    /// <summary>Owed on receipts, less any credit from purchase returns on receipts already paid.</summary>
+    public decimal TotalPayable => Math.Max(0m, OpenReceipts.Sum(r => r.Outstanding) - Credit);
+
+    /// <summary>Credit not yet used against what is owed (the supplier owes the shop this much).</summary>
+    public decimal UnusedCredit => Math.Max(0m, Credit - OpenReceipts.Sum(r => r.Outstanding));
 }
 
 /// <summary>Money paid to a supplier. Without <see cref="GoodsReceiptId"/> it settles the oldest receipts first.</summary>
@@ -32,6 +38,7 @@ public enum SupplierStatementEntryKind
     GoodsReceived,
     Payment,
     Refund,
+    Return,
 }
 
 /// <summary>One line of a supplier statement. Goods received raise what the shop owes; payments lower it.</summary>

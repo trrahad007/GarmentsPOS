@@ -115,7 +115,14 @@
                 <label class="gp-label" for="rej-notes">What happened</label>
                 <textarea class="gp-input gp-textarea" id="rej-notes" name="Resolve.Notes" rows="2" maxlength="500" required>@input?.Notes</textarea>
             </div>
-            <p class="gp-hint">Going back to the supplier? That is done with a purchase return.</p>
+            @if (r.Source == RejectionSource.GoodsReceipt && d.SourceId is { } returnFrom && User.HasClaim(GarmentsPOS.Application.Security.AppClaimTypes.Permission, GarmentsPOS.Application.Security.Permissions.Purchasing.ReturnsCreate))
+            {
+                <p class="gp-hint">Going back to the supplier? <a class="gp-link" asp-area="Purchasing" asp-controller="Returns" asp-action="Create" asp-route-receiptId="@returnFrom">Start a purchase return from @r.SourceNumber</a>.</p>
+            }
+            else if (r.Source == RejectionSource.GoodsReceipt)
+            {
+                <p class="gp-hint">Going back to the supplier? That is done with a purchase return from @r.SourceNumber.</p>
+            }
             <div class="gp-form__actions">
                 @if (d.CanRestock)
                 {

@@ -64,6 +64,7 @@ internal sealed class GoodsReceiptConfiguration : IEntityTypeConfiguration<Goods
         {
             t.HasCheckConstraint("CK_GoodsReceipts_AcceptedTotal", "[AcceptedTotal] >= 0");
             t.HasCheckConstraint("CK_GoodsReceipts_PaidAmount", "[PaidAmount] >= 0");
+            t.HasCheckConstraint("CK_GoodsReceipts_ReturnedAmount", "[ReturnedAmount] >= 0");
         });
         builder.Property(g => g.Version).IsConcurrencyToken();
         builder.Property(g => g.GrnNumber).HasMaxLength(30).IsRequired();
@@ -101,5 +102,48 @@ internal sealed class GoodsReceiptLineConfiguration : IEntityTypeConfiguration<G
         builder.HasOne(l => l.RejectionReason).WithMany().HasForeignKey(l => l.RejectionReasonId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasIndex(l => l.PurchaseOrderLineId);
         builder.HasIndex(l => l.VariantId);
+    }
+}
+
+internal sealed class PurchaseReturnConfiguration : IEntityTypeConfiguration<PurchaseReturn>
+{
+    public void Configure(EntityTypeBuilder<PurchaseReturn> builder)
+    {
+        builder.ToTable("PurchaseReturns", t =>
+        {
+            t.HasCheckConstraint("CK_PurchaseReturns_Credit", "[CreditAmount] >= 0");
+            t.HasCheckConstraint("CK_PurchaseReturns_Rejected", "[Status] <> 'Rejected' OR ([RejectedAt] IS NOT NULL AND [RejectionReason] IS NOT NULL)");
+        });
+        builder.Property(r => r.ReturnNumber).HasMaxLength(30).IsRequired();
+        builder.Property(r => r.Reason).HasMaxLength(PurchaseReturn.ReasonLength).IsRequired();
+        builder.Property(r => r.RejectionReason).HasMaxLength(PurchaseReturn.ReasonLength);
+        builder.Property(r => r.DispatchReference).HasMaxLength(PurchaseReturn.ReferenceLength);
+        builder.Property(r => r.RequestedById).HasMaxLength(450);
+        builder.Property(r => r.ApprovedById).HasMaxLength(450);
+        builder.Property(r => r.RejectedById).HasMaxLength(450);
+        builder.Property(r => r.DispatchedById).HasMaxLength(450);
+        builder.Property(r => r.Version).IsConcurrencyToken();
+        builder.HasOne(r => r.GoodsReceipt).WithMany().HasForeignKey(r => r.GoodsReceiptId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(r => r.Supplier).WithMany().HasForeignKey(r => r.SupplierId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<GarmentsPOS.Domain.Inventory.Warehouse>().WithMany().HasForeignKey(r => r.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasMany(r => r.Lines).WithOne(l => l.PurchaseReturn).HasForeignKey(l => l.PurchaseReturnId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(r => r.ReturnNumber).IsUnique();
+        builder.HasIndex(r => r.GoodsReceiptId);
+        builder.HasIndex(r => new { r.SupplierId, r.Status });
+    }
+}
+
+internal sealed class PurchaseReturnLineConfiguration : IEntityTypeConfiguration<PurchaseReturnLine>
+{
+    public void Configure(EntityTypeBuilder<PurchaseReturnLine> builder)
+    {
+        builder.ToTable("PurchaseReturnLines", t => t.HasCheckConstraint("CK_PurchaseReturnLines_Quantity", "[Quantity] > 0"));
+        builder.Property(l => l.UnitCost).HasPrecision(18, 4);
+        builder.Ignore(l => l.FromStock);
+        builder.HasOne(l => l.GoodsReceiptLine).WithMany().HasForeignKey(l => l.GoodsReceiptLineId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<GarmentsPOS.Domain.Catalog.ProductVariant>().WithMany().HasForeignKey(l => l.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(l => l.Rejection).WithMany().HasForeignKey(l => l.RejectionId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => l.GoodsReceiptLineId);
+        builder.HasIndex(l => l.RejectionId);
     }
 }

@@ -1,0 +1,72 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Purchasing
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model PurchaseReturnListViewModel
+@{
+    ViewData["Title"] = "Purchase returns";
+    ViewData["Subtitle"] = "Goods sent back to suppliers. Start one from the goods receipt they came on.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Purchase returns") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
+        <label class="gp-visually-hidden" for="pr-status">Status</label>
+        <select class="gp-input" id="pr-status" name="status">
+            <option value="">Any status</option>
+            <option value="PendingApproval" selected="@(q.Status == PurchaseReturnStatus.PendingApproval)">Waiting for approval</option>
+            <option value="Approved" selected="@(q.Status == PurchaseReturnStatus.Approved)">Approved, to send</option>
+            <option value="Dispatched" selected="@(q.Status == PurchaseReturnStatus.Dispatched)">Sent back</option>
+            <option value="Rejected" selected="@(q.Status == PurchaseReturnStatus.Rejected)">Rejected</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No returns match", "Try another status.")
+            : new EmptyState("inbox", "No purchase returns yet", "Open a goods receipt and choose \"Return to supplier\" to send goods back.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Return</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Receipt</th>
+                        <th scope="col">Supplier</th>
+                        <th scope="col" class="gp-num">Items</th>
+                        <th scope="col" class="gp-num">Credit</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows.Items)
+                    {
+                        var (statusText, statusBadge) = PurchaseReturnLabels.Status(r.Status);
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@r.Id">@r.ReturnNumber</a></td>
+                            <td class="gp-nowrap">@r.RequestedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td class="gp-nowrap">@r.GrnNumber</td>
+                            <td>@r.SupplierName</td>
+                            <td class="gp-num">@r.Quantity</td>
+                            <td class="gp-num">@Money.Format(r.CreditAmount)</td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>
