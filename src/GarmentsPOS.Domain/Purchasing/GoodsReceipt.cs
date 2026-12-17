@@ -53,6 +53,9 @@ public sealed class GoodsReceipt : AuditableEntity, IFinancialRecord, IConcurren
     /// </summary>
     public decimal PaidAmount { get; set; }
 
+    /// <summary>Σ credit of approved purchase returns (RET-02): owed = AcceptedTotal − ReturnedAmount − PaidAmount.</summary>
+    public decimal ReturnedAmount { get; set; }
+
     public Guid Version { get; set; }
 
     public List<GoodsReceiptLine> Lines { get; } = [];

@@ -81,6 +81,10 @@ public interface IApplicationDbContext
 
     DbSet<SalesReturnLine> SalesReturnLines { get; }
 
+    DbSet<PurchaseReturn> PurchaseReturns { get; }
+
+    DbSet<PurchaseReturnLine> PurchaseReturnLines { get; }
+
     DbSet<Payment> Payments { get; }
 
     DbSet<PaymentAllocation> PaymentAllocations { get; }

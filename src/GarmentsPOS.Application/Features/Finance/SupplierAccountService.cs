@@ -4,6 +4,7 @@ using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Features.Sales;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.Finance;
+using GarmentsPOS.Domain.Purchasing;
 using GarmentsPOS.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,9 +48,11 @@ public sealed class SupplierAccountService(
             .OrderByDescending(p => p.PaidAt).ThenByDescending(p => p.Id).Take(RecentPaymentCount)
             .Select(p => new { p.Id, p.PaymentNumber, p.PaidAt, Method = p.PaymentMethod!.Name, p.Amount, p.Status })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var receipts = await OpenReceiptsAsync(supplierId, cancellationToken).ConfigureAwait(false);
         return new SupplierAccount(supplier.Id, supplier.SupplierCode, supplier.SupplierName,
-            await OpenReceiptsAsync(supplierId, cancellationToken).ConfigureAwait(false),
-            recent.Select(p => new MadePayment(p.Id, p.PaymentNumber, calendar.ToLocalTime(p.PaidAt), p.Method, p.Amount, p.Status)).ToList());
+            receipts.Where(r => r.Outstanding > 0m).ToList(),
+            recent.Select(p => new MadePayment(p.Id, p.PaymentNumber, calendar.ToLocalTime(p.PaidAt), p.Method, p.Amount, p.Status)).ToList(),
+            receipts.Where(r => r.Outstanding < 0m).Sum(r => -r.Outstanding));
     }
 
     /// <summary>What the shop owes each supplier (for lists); suppliers owed nothing are left out. Empty without balances.view.</summary>
@@ -62,9 +65,9 @@ public sealed class SupplierAccountService(
 
         // Summed in memory: SQLite can't SUM decimals.
         var receipts = await db.GoodsReceipts.AsNoTracking().Where(g => supplierIds.Contains(g.SupplierId))
-            .Select(g => new { g.SupplierId, g.AcceptedTotal, g.PaidAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(g => new { g.SupplierId, g.AcceptedTotal, g.PaidAmount, g.ReturnedAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
         return receipts.GroupBy(r => r.SupplierId)
-            .Select(g => (g.Key, Owed: g.Sum(r => r.AcceptedTotal - r.PaidAmount)))
+            .Select(g => (g.Key, Owed: g.Sum(r => r.AcceptedTotal - r.ReturnedAmount - r.PaidAmount)))
             .Where(x => x.Owed > 0m)
             .ToDictionary(x => x.Key, x => x.Owed);
     }
@@ -87,13 +90,16 @@ public sealed class SupplierAccountService(
             return Fail("payment.amount", "Enter an amount above ৳0, in taka and paisa.");
         }
 
-        var open = await OpenReceiptsAsync(supplierId, cancellationToken).ConfigureAwait(false);
+        var all = await OpenReceiptsAsync(supplierId, cancellationToken).ConfigureAwait(false);
+        // A credit from purchase returns (receipts with more returned than still owed) lowers what can be paid in total.
+        var net = Math.Max(0m, all.Sum(r => r.Outstanding));
+        var open = all.Where(r => r.Outstanding > 0m).ToList();
         if (request.GoodsReceiptId is { } receiptId)
         {
             open = open.Where(r => r.GoodsReceiptId == receiptId).ToList();
         }
 
-        var owed = open.Sum(r => r.Outstanding);
+        var owed = Math.Min(open.Sum(r => r.Outstanding), net);
         if (owed == 0m)
         {
             return Fail(SupplierPaymentErrors.NothingOwed, request.GoodsReceiptId is null ? "Nothing is owed to this supplier." : "Nothing is owed on that receipt.");
@@ -189,6 +195,16 @@ public sealed class SupplierAccountService(
                 : (p.PaidAt, 1, SupplierStatementEntryKind.Refund, p.PaymentNumber, $"{p.Method} refunded by the supplier", p.Amount, 0m, receiptId));
         }
 
+        var returns = await db.PurchaseReturns.AsNoTracking()
+            .Where(r => r.SupplierId == supplierId && r.ApprovedAt != null && r.CreditAmount > 0m
+                && (r.Status == PurchaseReturnStatus.Approved || r.Status == PurchaseReturnStatus.Dispatched))
+            .Select(r => new { r.ReturnNumber, r.ApprovedAt, r.CreditAmount, r.GoodsReceiptId, r.GoodsReceipt!.GrnNumber })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var r in returns)
+        {
+            raw.Add((r.ApprovedAt!.Value, 2, SupplierStatementEntryKind.Return, r.ReturnNumber, $"Goods returned from {r.GrnNumber}", 0m, r.CreditAmount, r.GoodsReceiptId));
+        }
+
         var end = to ?? calendar.Today;
         var ordered = raw.Select(r => (Row: r, Local: calendar.ToLocalTime(r.At))).OrderBy(r => r.Row.At).ThenBy(r => r.Row.Order).ToList();
         var opening = ordered.Where(r => from is { } f && DateOnly.FromDateTime(r.Local) < f).Sum(r => r.Row.Owed - r.Row.Paid);
@@ -227,7 +243,7 @@ public sealed class SupplierAccountService(
         }
 
         var names = await userNames.GetAsync(p.ReceivedOrPaidById is null ? [] : [p.ReceivedOrPaidById], cancellationToken).ConfigureAwait(false);
-        var payable = (await OpenReceiptsAsync(supplierId, cancellationToken).ConfigureAwait(false)).Sum(r => r.Outstanding);
+        var payable = Math.Max(0m, (await OpenReceiptsAsync(supplierId, cancellationToken).ConfigureAwait(false)).Sum(r => r.Outstanding));
         return new SupplierPaymentVoucher(p.Id, p.PaymentNumber, calendar.ToLocalTime(p.PaidAt), p.Method, p.TransactionReference, p.Amount, p.Status,
             p.ReceivedOrPaidById is null ? null : names.GetValueOrDefault(p.ReceivedOrPaidById), p.Notes, p.SupplierCode, p.SupplierName,
             p.Settled.Select(s => (s.GrnNumber, s.SupplierInvoiceNumber, s.Amount)).ToList(), payable);
@@ -238,10 +254,10 @@ public sealed class SupplierAccountService(
         // Outstanding compared in memory: SQLite stores decimals as text, so no SQL comparison of two decimal columns.
         var rows = await db.GoodsReceipts.AsNoTracking().Where(g => g.SupplierId == supplierId)
             .OrderBy(g => g.ReceivedAt).ThenBy(g => g.Id)
-            .Select(g => new { g.Id, g.GrnNumber, g.SupplierInvoiceNumber, g.ReceivedAt, g.AcceptedTotal, g.PaidAmount })
+            .Select(g => new { g.Id, g.GrnNumber, g.SupplierInvoiceNumber, g.ReceivedAt, g.AcceptedTotal, g.PaidAmount, g.ReturnedAmount })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return rows.Where(g => g.AcceptedTotal - g.PaidAmount > 0m)
-            .Select(g => new OpenReceipt(g.Id, g.GrnNumber, g.SupplierInvoiceNumber, calendar.ToLocalTime(g.ReceivedAt), g.AcceptedTotal, g.PaidAmount)).ToList();
+        return rows.Where(g => g.AcceptedTotal - g.ReturnedAmount - g.PaidAmount != 0m)
+            .Select(g => new OpenReceipt(g.Id, g.GrnNumber, g.SupplierInvoiceNumber, calendar.ToLocalTime(g.ReceivedAt), g.AcceptedTotal, g.PaidAmount, g.ReturnedAmount)).ToList();
     }
 
     private static Result<SupplierPaid> Fail(string code, string message) => Result<SupplierPaid>.Fail(code, message);

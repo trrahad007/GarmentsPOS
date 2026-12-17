@@ -166,3 +166,9 @@
   - **Branch:** `claude/rejections` · commit `dae8747` · PR [#33](https://github.com/trrahad007/GarmentsPOS/pull/33)
   - **Build:** 0 warnings. **Tests:** local 946 passed / 13 skipped; **CI 959/959 passed**.
   - **Next task:** RET-02 purchase returns (in-stock and rejected goods, approval, payable reduction), now unblocked once #33 is merged.
+- **16:10:** Owner approved; merged PR #33 (`2b1ab12`) after its last CI run and started RET-02 on `claude/purchase-returns`.
+- **16:26:** Completed **RET-02** purchase returns: `PurchaseReturn`/`PurchaseReturnLine` (migration `AddPurchaseReturns`), `GoodsReceipt.ReturnedAmount`, `PurchaseReturnService` (request from a receipt, managers approve or reject, dispatch with a reference; goods from stock leave stock at the receipt cost and credit the supplier; rejected goods are resolved as returned to the supplier), payables everywhere now subtract returns (a credit beyond what a receipt still owes lowers the total that can be paid), supplier statement shows return credits, Purchasing → Purchase returns pages, "Return to supplier" on the receipt page and a link from the rejection page. Browser check found the approved return's credit note still said "once approved": fixed. The preview's seeded receipts had no lines, so one receipt with lines was added to the preview data (not the app).
+  - **Branch:** `claude/purchase-returns` · commit `6c5aedb` · PR [#34](https://github.com/trrahad007/GarmentsPOS/pull/34)
+  - **Build:** 0 warnings. **Tests:** local 967 passed / 13 skipped; **CI 980/980 passed**.
+  - **Limitation:** cash refunds from suppliers (inbound payments allocated to a purchase return) are not built yet.
+  - **Next task:** FIN-04 expenses (cash expenses through the register), or the supplier cash-refund part of purchase returns.

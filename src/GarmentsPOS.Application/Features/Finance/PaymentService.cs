@@ -189,8 +189,8 @@ public sealed class PaymentService(
     public async Task<decimal?> ReceiptOutstandingAsync(int goodsReceiptId, CancellationToken cancellationToken = default)
     {
         var receipt = await db.GoodsReceipts.AsNoTracking().Where(g => g.Id == goodsReceiptId)
-            .Select(g => new { g.AcceptedTotal, g.PaidAmount }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        return receipt is null ? null : receipt.AcceptedTotal - receipt.PaidAmount;
+            .Select(g => new { g.AcceptedTotal, g.PaidAmount, g.ReturnedAmount }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return receipt is null ? null : Math.Max(0m, receipt.AcceptedTotal - receipt.ReturnedAmount - receipt.PaidAmount);
     }
 
     /// <summary>What the shop owes a supplier: Σ outstanding on their receipts (purchase returns reduce it from RET-02).</summary>
@@ -198,8 +198,8 @@ public sealed class PaymentService(
     {
         // Summed in memory: SQLite can't SUM decimals.
         var receipts = await db.GoodsReceipts.AsNoTracking().Where(g => g.SupplierId == supplierId)
-            .Select(g => new { g.AcceptedTotal, g.PaidAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        return receipts.Sum(r => r.AcceptedTotal - r.PaidAmount);
+            .Select(g => new { g.AcceptedTotal, g.PaidAmount, g.ReturnedAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return receipts.Sum(r => r.AcceptedTotal - r.ReturnedAmount - r.PaidAmount);
     }
 
     /// <summary>Documents whose paid-amount cache differs from their posted allocations (for the health check).</summary>
@@ -356,7 +356,7 @@ public sealed class PaymentService(
             foreach (var receipt in await receipts.Where(g => receiptIds.Contains(g.Id)).OrderBy(g => g.Id).ToListAsync(cancellationToken).ConfigureAwait(false))
             {
                 result[(AllocationTarget.GoodsReceipt, receipt.Id)] = new SettledDocument(
-                    receipt.GrnNumber, receipt.AcceptedTotal - receipt.PaidAmount, amount => receipt.PaidAmount += amount,
+                    receipt.GrnNumber, Math.Max(0m, receipt.AcceptedTotal - receipt.ReturnedAmount - receipt.PaidAmount), amount => receipt.PaidAmount += amount,
                     request => request.Direction != PaymentDirection.Outbound || request.SupplierId != receipt.SupplierId
                         ? new Error("payment.allocations", $"{receipt.GrnNumber} can only be settled by a payment to its own supplier.")
                         : null);

@@ -39,9 +39,9 @@ public sealed class SupplierService(IApplicationDbContext db, IPortalAccounts po
         if (query.Owed)
         {
             // Outstanding is worked out in memory: SQLite stores decimals as text, so two decimal columns can't be compared in SQL.
-            var receipts = await db.GoodsReceipts.AsNoTracking().Select(g => new { g.SupplierId, g.AcceptedTotal, g.PaidAmount })
+            var receipts = await db.GoodsReceipts.AsNoTracking().Select(g => new { g.SupplierId, Owed = g.AcceptedTotal - g.ReturnedAmount - g.PaidAmount })
                 .ToListAsync(cancellationToken).ConfigureAwait(false);
-            var owed = receipts.Where(r => r.AcceptedTotal - r.PaidAmount > 0m).Select(r => r.SupplierId).Distinct().ToList();
+            var owed = receipts.GroupBy(r => r.SupplierId).Where(g => g.Sum(r => r.Owed) > 0m).Select(g => g.Key).ToList();
             suppliers = suppliers.Where(s => owed.Contains(s.Id));
         }
 

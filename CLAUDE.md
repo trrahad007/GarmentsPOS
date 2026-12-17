@@ -157,6 +157,12 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `RejectionService` (Application/Features/Inventory): `ListAsync` (pending = resolved < quantity; source number and supplier looked up per source type), `GetAsync`, `ScrapAsync` (`inventory.rejections.manage`) and `RestockAsync` (`inventory.rejections.restock`, `StockService.IncreaseAsync(RejectionRestock, StockSourceType.Rejection)` at the current average cost). Both need notes, the rejection's `Version`, and a quantity ≤ outstanding; each adds a `RejectionResolution`. RET-02 adds the ReturnToSupplier resolution through purchase returns.
 - Pages: `Inventory/Rejections` (any-of policy `AnyPermissionPolicies.Rejections`); one form with two `formaction` buttons, each carrying its own `data-gp-confirm`.
 
+## Purchase returns (RET-02)
+- `PurchaseReturnService` (Application/Features/Purchasing): `GetReturnableAsync` (per GRN line: accepted − returned in non-rejected returns; per linked `Rejection` (`SourceLineId` = GRN line): waiting − pending returns), `CreateAsync` (`purchasing.returns.create`, reason required, `PR-` number in the transaction, claims the receipt's `Version`, managers notified, always `PendingApproval`), `ApproveAsync`/`RejectAsync` (`purchasing.returns.approve`, version-checked, self-approval only blocked by `Purchasing.BlockSelfApproval`), `DispatchAsync` (Approved → Dispatched, reference required).
+- Approval is one transaction: rejection lines get a `ReturnToSupplier` `RejectionResolution`; stock lines `StockService.DecreaseAsync(PurchaseReturn)` by `VariantId` at the GRN line cost (roll back on `stock.insufficient`); `GoodsReceipt.ReturnedAmount += CreditAmount`.
+- Payables are always `AcceptedTotal − ReturnedAmount − PaidAmount` (PaymentService, SupplierService, SupplierAccountService, GoodsReceiptService). A receipt can go negative (supplier credit): `SupplierAccount.Credit` lowers `TotalPayable` and `PayAsync`'s limit. Supplier cash refunds (inbound allocations to a purchase return) are not built yet.
+- Pages: `Purchasing/Returns` (list, `new/{receiptId}`, details with approve/reject/dispatch); "Return to supplier" on the receipt page; the rejection page links to it.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 
