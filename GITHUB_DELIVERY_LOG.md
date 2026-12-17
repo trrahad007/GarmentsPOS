@@ -33,4 +33,5 @@
 | 2026-12-16 | POS-05 | `claude/sales-history` | `4235627` | [#28](https://github.com/trrahad007/GarmentsPOS/pull/28) | Pass (0 warnings) | CI 871/871 passed (incl. SQL Server) | Merged 2026-12-17 (`6cc2757`) |
 | 2026-12-17 | POS-06 | `claude/sale-cancellation` | `1b457e3` | [#29](https://github.com/trrahad007/GarmentsPOS/pull/29) | Pass (0 warnings) | CI 885/885 passed (incl. SQL Server) | Merged 2026-12-17 (`66970f0`) |
 | 2026-12-17 | FIN-02 | `claude/due-collection` | `4995906` | [#30](https://github.com/trrahad007/GarmentsPOS/pull/30) | Pass (0 warnings) | CI 902/902 passed (incl. SQL Server) | Merged 2026-12-17 (`ce5ab0c`) |
-| 2026-12-17 | RET-01 | `claude/sales-returns` | `cd31c58` | [#31](https://github.com/trrahad007/GarmentsPOS/pull/31) | Pass (0 warnings) | CI 928/928 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-17 | RET-01 | `claude/sales-returns` | `cd31c58` | [#31](https://github.com/trrahad007/GarmentsPOS/pull/31) | Pass (0 warnings) | CI 928/928 passed (incl. SQL Server) | Merged 2026-12-17 (`902714e`) |
+| 2026-12-17 | FIN-03 | `claude/supplier-payments` | `4e8d8fe` | [#32](https://github.com/trrahad007/GarmentsPOS/pull/32) | Pass (0 warnings) | CI 946/946 passed (incl. SQL Server) | Awaiting review |

@@ -6,9 +6,15 @@
     ViewData["Title"] = Model.GrnNumber;
     ViewData["Subtitle"] = $"{Model.SupplierName} · {Model.PoNumber}";
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Purchasing"), new("Goods receipts", Url.Action("Index")), new(Model.GrnNumber) };
+    var seesBalances = User.HasClaim(GarmentsPOS.Application.Security.AppClaimTypes.Permission, GarmentsPOS.Application.Security.Permissions.Finance.BalancesView);
+    var canPay = User.HasClaim(GarmentsPOS.Application.Security.AppClaimTypes.Permission, GarmentsPOS.Application.Security.Permissions.Finance.SupplierPaymentsCreate);
 }
 
 @section PageActions {
+    @if (canPay && Model.Outstanding > 0)
+    {
+        <a class="gp-button gp-button--primary" asp-area="People" asp-controller="SupplierAccounts" asp-action="Pay" asp-route-supplierId="@Model.SupplierId" asp-route-receipt="@Model.Id">Pay this receipt</a>
+    }
     <a class="gp-button gp-button--secondary" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.PurchaseOrderId">Open @Model.PoNumber</a>
 }
 
@@ -24,7 +30,7 @@
         <div class="gp-figure">
             <div class="gp-figure__label">Accepted value</div>
             <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.AcceptedTotal)</div>
-            <div class="gp-figure__note">Owed to the supplier for this delivery</div>
+            <div class="gp-figure__note">@(seesBalances ? (Model.Outstanding > 0 ? $"{Money.Format(Model.Outstanding)} still owed, {Money.Format(Model.PaidAmount)} paid" : "Paid in full") : "Owed to the supplier for this delivery")</div>
         </div>
         <div class="gp-figure">
             <div class="gp-figure__label">Units</div>

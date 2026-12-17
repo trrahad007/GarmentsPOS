@@ -317,7 +317,7 @@ public sealed class GoodsReceiptService(
                 g.Id, g.GrnNumber, g.PurchaseOrderId, g.PurchaseOrder!.PoNumber,
                 SupplierName = g.Supplier == null ? "Removed supplier" : g.Supplier.SupplierName,
                 SupplierCode = g.Supplier == null ? "—" : g.Supplier.SupplierCode,
-                WarehouseName = g.Warehouse!.Name, g.SupplierInvoiceNumber, g.ReceivedAt, g.ReceivedById, g.Notes, g.AcceptedTotal,
+                WarehouseName = g.Warehouse!.Name, g.SupplierInvoiceNumber, g.ReceivedAt, g.ReceivedById, g.Notes, g.AcceptedTotal, g.PaidAmount, g.SupplierId,
             })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (receipt is null)
@@ -344,7 +344,8 @@ public sealed class GoodsReceiptService(
             receipt.WarehouseName, receipt.SupplierInvoiceNumber, calendar.ToLocalTime(receipt.ReceivedAt),
             receipt.ReceivedById is null ? null : names.GetValueOrDefault(receipt.ReceivedById), receipt.Notes, receipt.AcceptedTotal,
             lines.Select(l => new GoodsReceiptLineView(l.Sku, l.ProductName, l.ColorName, l.SizeName, l.QuantityReceived, l.QuantityAccepted,
-                l.QuantityRejected, l.Reason, l.UnitCost, PurchaseOrderLine.LineTotal(l.QuantityAccepted, l.UnitCost), l.InspectionNotes)).ToList());
+                l.QuantityRejected, l.Reason, l.UnitCost, PurchaseOrderLine.LineTotal(l.QuantityAccepted, l.UnitCost), l.InspectionNotes)).ToList(),
+            receipt.PaidAmount, receipt.SupplierId);
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

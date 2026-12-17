@@ -192,6 +192,14 @@ A customer's page shows what they owe, how much more they can buy on credit, the
 |---|---|
 | ![Statement](docs/screenshots/customer-statement.png) | ![Money receipt](docs/screenshots/money-receipt.png) |
 
+## Supplier payables
+
+A supplier's page (for managers and admins) shows what the shop owes them, their unpaid goods receipts and the payments made. **Pay supplier** pays the oldest receipts first (or one receipt, from the receipt's page), by bank transfer, cheque, mobile money or cash — cash from your open register if you have one, otherwise recorded as paid from the office. Each payment prints an A4 **payment voucher**, and the **statement** shows deliveries and payments with a running balance. The supplier list can show only suppliers the shop owes. Inventory officers see suppliers but not the money.
+
+| Account | Pay supplier | Statement |
+|---|---|---|
+| ![Supplier account](docs/screenshots/supplier-account.png) | ![Pay supplier](docs/screenshots/pay-supplier.png) | ![Supplier statement](docs/screenshots/supplier-statement.png) |
+
 ## Customers
 
 Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.

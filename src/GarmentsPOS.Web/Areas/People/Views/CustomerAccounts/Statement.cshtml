@@ -75,7 +75,7 @@
                                     @e.Document
                                 }
                             </td>
-                            <td>@e.Description</td>
+                            <td class="gp-cell-wrap">@e.Description</td>
                             <td class="gp-num">@(e.Debit > 0 ? Money.Format(e.Debit) : "")</td>
                             <td class="gp-num">@(e.Credit > 0 ? Money.Format(e.Credit) : "")</td>
                             <td class="gp-num">@Money.Format(e.Balance)</td>

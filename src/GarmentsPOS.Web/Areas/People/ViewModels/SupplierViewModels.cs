@@ -1,16 +1,52 @@
 using System.ComponentModel.DataAnnotations;
 using GarmentsPOS.Application.Common.Paging;
+using GarmentsPOS.Application.Features.Finance;
 using GarmentsPOS.Application.Features.People;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GarmentsPOS.Web.Areas.People.ViewModels;
 
-public sealed record SupplierListViewModel(PagedResult<SupplierRow> Rows, SupplierQuery Query, bool CanManage)
+public sealed record SupplierListViewModel(PagedResult<SupplierRow> Rows, SupplierQuery Query, bool CanManage, IReadOnlyDictionary<int, decimal> Payables, bool SeesBalances)
 {
-    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status != ActiveFilter.All;
+    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status != ActiveFilter.All || Query.Owed;
+
+    public decimal PayableTo(int supplierId) => Payables.GetValueOrDefault(supplierId);
 }
 
-public sealed record SupplierDetailsViewModel(SupplierDetails Supplier, bool CanManage);
+public sealed record SupplierDetailsViewModel(
+    SupplierDetails Supplier, bool CanManage, SupplierAccount? Account = null, bool CanPay = false, int? PaidPaymentId = null)
+{
+    /// <summary>The payment just made, when it belongs to this supplier (offers its voucher).</summary>
+    public MadePayment? JustPaid => PaidPaymentId is { } id ? Account?.RecentPayments.FirstOrDefault(p => p.PaymentId == id) : null;
+}
+
+/// <summary>The supplier payment form. The amounts per receipt are worked out on the server.</summary>
+public sealed class PaySupplierInput
+{
+    public int? PaymentMethodId { get; set; }
+
+    public decimal? Amount { get; set; }
+
+    public string? Reference { get; set; }
+
+    public string? Notes { get; set; }
+
+    public int? GoodsReceiptId { get; set; }
+}
+
+public sealed record PaySupplierViewModel(
+    SupplierAccount Account,
+    IReadOnlyList<GarmentsPOS.Application.Features.Sales.PosPaymentMethod> Methods,
+    PaySupplierInput Input,
+    IReadOnlyList<string> Errors,
+    bool HasOpenRegister)
+{
+    public OpenReceipt? ChosenReceipt => Input.GoodsReceiptId is { } id ? Account.OpenReceipts.FirstOrDefault(r => r.GoodsReceiptId == id) : null;
+
+    public decimal SuggestedAmount => Input.Amount ?? ChosenReceipt?.Outstanding ?? Account.TotalPayable;
+}
+
+public sealed record SupplierVoucherViewModel(SupplierPaymentVoucher Voucher, int SupplierId, bool AutoPrint);
 
 public sealed class SupplierFormViewModel
 {

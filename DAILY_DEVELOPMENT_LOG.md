@@ -156,3 +156,8 @@
   - **Branch:** `claude/sales-returns` · commit `cd31c58` · PR [#31](https://github.com/trrahad007/GarmentsPOS/pull/31)
   - **Build:** 0 warnings. **Tests:** local 915 passed / 13 skipped; **CI 928/928 passed**.
   - **Next task:** FIN-03 supplier payments and payables, then RET-02 purchase returns.
+- **15:22:** Owner approved; merged PR #31 (`902714e`) after its last CI run. Started FIN-03 on `claude/supplier-payments`.
+- **15:36:** Completed **FIN-03** supplier payables: `SupplierAccountService` (account, payables per supplier, payments oldest-first or one receipt, cash through the payer's open register when there is one else office cash, statement, A4 payment voucher), supplier page account panel, Pay supplier and Statement pages, supplier list "We owe money" filter, receipt page paid status and "Pay this receipt"; balances hidden from inventory officers. Found in the browser: long statement descriptions pushed the table sideways; the Details column now wraps (customer and supplier statements).
+  - **Branch:** `claude/supplier-payments` · commit `4e8d8fe` · PR [#32](https://github.com/trrahad007/GarmentsPOS/pull/32)
+  - **Build:** 0 warnings. **Tests:** local 933 passed / 13 skipped; **CI 946/946 passed**.
+  - **Next task:** RET-02 purchase returns (reduce payables, stock out or rejected goods back to the supplier), then FIN-04 expenses.

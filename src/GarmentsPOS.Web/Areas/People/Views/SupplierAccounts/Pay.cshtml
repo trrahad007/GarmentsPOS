@@ -1,0 +1,115 @@
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model PaySupplierViewModel
+@{
+    var a = Model.Account;
+    var chosen = Model.ChosenReceipt;
+    ViewData["Title"] = "Pay supplier";
+    ViewData["Subtitle"] = $"{a.Name} · {a.Code} · owed {Money.Format(a.TotalPayable)}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("People"), new("Suppliers", Url.Action("Index", "Suppliers")),
+        new(a.Name, Url.Action("Details", "Suppliers", new { id = a.SupplierId })), new("Pay"),
+    };
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (a.TotalPayable == 0m)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("circle-check", "Nothing to pay", $"Nothing is owed to {a.Name}.")' />
+    </section>
+}
+else
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="pay-form">
+        <div class="gp-panel__header"><h2 id="pay-form">@(chosen is null ? "Payment" : $"Payment for {chosen.GrnNumber}")</h2></div>
+        <form class="gp-form" method="post" asp-action="Pay" asp-route-supplierId="@a.SupplierId"
+              data-gp-confirm="Record this payment to @a.Name? Payments can only be voided afterwards, not changed." data-gp-confirm-action="Record payment" data-gp-confirm-tone="primary">
+            @if (chosen is not null)
+            {
+                <input type="hidden" name="Pay.GoodsReceiptId" value="@chosen.GoodsReceiptId" />
+                <p>@Money.Format(chosen.Outstanding) is owed on @chosen.GrnNumber. <a class="gp-link" asp-action="Pay" asp-route-supplierId="@a.SupplierId">Pay across all receipts instead</a></p>
+            }
+            else
+            {
+                <p>The money settles the oldest unpaid receipts first.</p>
+            }
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" for="pay-method">Paid by</label>
+                    <select class="gp-input" id="pay-method" name="Pay.PaymentMethodId" required>
+                        <option value="">Choose…</option>
+                        @foreach (var m in Model.Methods)
+                        {
+                            <option value="@m.Id" selected="@(Model.Input.PaymentMethodId == m.Id)">@m.Name@(m.RequiresReference ? " (needs reference)" : "")</option>
+                        }
+                    </select>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" for="pay-amount">Amount (৳)</label>
+                    <input class="gp-input" id="pay-amount" name="Pay.Amount" type="number" min="0.01" step="0.01" max="@Money.Input(chosen?.Outstanding ?? a.TotalPayable)" value="@Money.Input(Model.SuggestedAmount)" required />
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="pay-ref">Reference</label>
+                <input class="gp-input" id="pay-ref" name="Pay.Reference" value="@Model.Input.Reference" maxlength="100" autocomplete="off" />
+                <p class="gp-hint">Cheque or bank transfer number, or the bKash/Nagad transaction ID.</p>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="pay-notes">Notes</label>
+                <textarea class="gp-input gp-textarea" id="pay-notes" name="Pay.Notes" rows="2" maxlength="500">@Model.Input.Notes</textarea>
+            </div>
+            <p class="gp-hint">@(Model.HasOpenRegister ? "Cash comes out of your open register." : "You have no register open: cash is recorded as paid from the office, not a till.")</p>
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--primary">Record payment</button>
+                <a class="gp-button gp-button--ghost" asp-controller="Suppliers" asp-action="Details" asp-route-id="@a.SupplierId">Back</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="pay-open">
+        <div class="gp-panel__header"><h2 id="pay-open">Unpaid receipts</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Receipt</th>
+                        <th scope="col">Their invoice</th>
+                        <th scope="col">Received</th>
+                        <th scope="col" class="gp-num">Value</th>
+                        <th scope="col" class="gp-num">Paid</th>
+                        <th scope="col" class="gp-num">Owed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in a.OpenReceipts)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@r.GrnNumber</td>
+                            <td>@(r.SupplierInvoiceNumber ?? "—")</td>
+                            <td class="gp-nowrap">@r.ReceivedAtLocal.ToString("d MMM yyyy")</td>
+                            <td class="gp-num">@Money.Format(r.AcceptedTotal)</td>
+                            <td class="gp-num">@Money.Format(r.PaidAmount)</td>
+                            <td class="gp-num">@Money.Format(r.Outstanding)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><th scope="row" colspan="5">Total owed</th><td class="gp-num"><strong>@Money.Format(a.TotalPayable)</strong></td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+}

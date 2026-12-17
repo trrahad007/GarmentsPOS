@@ -1,4 +1,5 @@
 using GarmentsPOS.Application.Common.Results;
+using GarmentsPOS.Application.Features.Finance;
 using GarmentsPOS.Application.Features.People;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Web.Areas.People.ViewModels;
@@ -10,21 +11,25 @@ namespace GarmentsPOS.Web.Areas.People.Controllers;
 
 [Area("People")]
 [Route("People/Suppliers")]
-public sealed class SuppliersController(SupplierService suppliers) : Controller
+public sealed class SuppliersController(SupplierService suppliers, SupplierAccountService accounts) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Parties.SuppliersView)]
-    public async Task<IActionResult> Index(string? q, ActiveFilter status, int? page, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, ActiveFilter status, bool owed, int? page, CancellationToken cancellationToken)
     {
-        var query = new SupplierQuery(q, status, page);
-        return View(new SupplierListViewModel(await suppliers.ListAsync(query, cancellationToken), query, Has(Permissions.Parties.SuppliersManage)));
+        var seesBalances = Has(Permissions.Finance.BalancesView);
+        var query = new SupplierQuery(q, status, page, Owed: owed && seesBalances);
+        var rows = await suppliers.ListAsync(query, cancellationToken);
+        return View(new SupplierListViewModel(rows, query, Has(Permissions.Parties.SuppliersManage),
+            await accounts.PayablesAsync(rows.Items.Select(r => r.Id).ToList(), cancellationToken), seesBalances));
     }
 
     [HttpGet("{id:int}")]
     [Authorize(Policy = Permissions.Parties.SuppliersView)]
-    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Details(int id, int? paid, CancellationToken cancellationToken) =>
         await suppliers.GetDetailsAsync(id, cancellationToken) is { } supplier
-            ? View(new SupplierDetailsViewModel(supplier, Has(Permissions.Parties.SuppliersManage)))
+            ? View(new SupplierDetailsViewModel(supplier, Has(Permissions.Parties.SuppliersManage),
+                await accounts.GetAccountAsync(id, cancellationToken), Has(Permissions.Finance.SupplierPaymentsCreate), paid))
             : NotFound();
 
     [HttpGet("new")]
