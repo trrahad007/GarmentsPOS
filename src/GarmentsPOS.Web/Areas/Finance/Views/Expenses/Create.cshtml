@@ -1,0 +1,84 @@
+@using GarmentsPOS.Web.Areas.Finance.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ExpenseFormViewModel
+@{
+    var f = Model.Form!;
+    ViewData["Title"] = "Record expense";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Finance"), new("Expenses", Url.Action("Index")), new("Record") };
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<section class="gp-panel gp-form-panel" aria-labelledby="ex-form">
+    <div class="gp-panel__header"><h2 id="ex-form">Expense</h2></div>
+    <form class="gp-form" method="post" asp-action="Create"
+          data-gp-confirm="Record this expense? It can only be voided afterwards, not changed." data-gp-confirm-action="Record expense" data-gp-confirm-tone="primary">
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" for="ex-category">Category</label>
+                <select class="gp-input" id="ex-category" name="ExpenseCategoryId" required>
+                    <option value="">Choose…</option>
+                    @foreach (var c in f.Categories)
+                    {
+                        <option value="@c.Id" selected="@(Model.ExpenseCategoryId == c.Id)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="ex-date">Date</label>
+                <input class="gp-input" id="ex-date" type="date" name="ExpenseDate" max="@f.Today.ToString("yyyy-MM-dd")" value="@Model.ExpenseDate?.ToString("yyyy-MM-dd")" required />
+            </div>
+        </div>
+        <div class="gp-field">
+            <label class="gp-label" for="ex-desc">What it was for</label>
+            <textarea class="gp-input gp-textarea" id="ex-desc" name="Description" rows="2" maxlength="500" required>@Model.Description</textarea>
+        </div>
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" for="ex-amount">Amount (৳)</label>
+                <input class="gp-input" id="ex-amount" name="Amount" type="number" min="0.01" step="0.01" value="@(Model.Amount > 0 ? Money.Input(Model.Amount) : "")" required />
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="ex-method">Paid by</label>
+                <select class="gp-input" id="ex-method" name="PaymentMethodId" required>
+                    <option value="">Choose…</option>
+                    @foreach (var m in f.Methods)
+                    {
+                        <option value="@m.Id" selected="@(Model.PaymentMethodId == m.Id)">@m.Name@(m.RequiresReference ? " (needs reference)" : "")</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="gp-field">
+            <label class="gp-label" for="ex-ref">Reference</label>
+            <input class="gp-input" id="ex-ref" name="Reference" value="@Model.Reference" maxlength="100" autocomplete="off" />
+            <p class="gp-hint">Bill or receipt number, cheque number, or the bKash/Nagad transaction ID.</p>
+        </div>
+        @if (f.OpenRegister is not null)
+        {
+            <div class="gp-check">
+                <input type="checkbox" id="ex-drawer" name="FromDrawer" value="true" checked="@Model.FromDrawer" />
+                <label for="ex-drawer">Cash taken from @f.OpenRegister</label>
+                <span class="gp-hint">The drawer should hold @Money.Format(f.DrawerCash ?? 0m) now; this lowers the cash expected when it's closed.</span>
+            </div>
+        }
+        else
+        {
+            <p class="gp-hint">You have no register open, so cash is recorded as paid from outside the tills.</p>
+        }
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">Record expense</button>
+            <a class="gp-button gp-button--ghost" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>

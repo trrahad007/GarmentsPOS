@@ -47,6 +47,9 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
     private static readonly string[] RejectionReasons =
         ["Damaged", "Stained or dirty", "Wrong size", "Wrong colour", "Wrong item", "Poor stitching", "Fabric defect", "Other"];
 
+    private static readonly string[] ExpenseCategories =
+        ["Rent", "Electricity and utilities", "Salaries and wages", "Transport and delivery", "Packaging and bags", "Repairs and maintenance", "Tea and refreshments", "Other"];
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         foreach (var (group, names) in SizeScales)
@@ -124,6 +127,12 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
         if (!await db.RejectionReasons.AnyAsync(cancellationToken).ConfigureAwait(false))
         {
             db.RejectionReasons.AddRange(RejectionReasons.Select((name, i) => new RejectionReason { Name = name, SortOrder = (i + 1) * 10 }));
+        }
+
+        // Starter expense categories, only into an empty list.
+        if (!await db.ExpenseCategories.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            db.ExpenseCategories.AddRange(ExpenseCategories.Select((name, i) => new GarmentsPOS.Domain.Finance.ExpenseCategory { Name = name, SortOrder = (i + 1) * 10 }));
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -87,6 +87,10 @@ public interface IApplicationDbContext
 
     DbSet<Payment> Payments { get; }
 
+    DbSet<ExpenseCategory> ExpenseCategories { get; }
+
+    DbSet<Expense> Expenses { get; }
+
     DbSet<PaymentAllocation> PaymentAllocations { get; }
 
     /// <summary>Used by services to open a transaction around multi-table stock and money writes.</summary>

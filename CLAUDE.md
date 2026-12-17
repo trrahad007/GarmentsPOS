@@ -163,6 +163,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Payables are always `AcceptedTotal − ReturnedAmount − PaidAmount` (PaymentService, SupplierService, SupplierAccountService, GoodsReceiptService). A receipt can go negative (supplier credit): `SupplierAccount.Credit` lowers `TotalPayable` and `PayAsync`'s limit. Supplier cash refunds (inbound allocations to a purchase return) are not built yet.
 - Pages: `Purchasing/Returns` (list, `new/{receiptId}`, details with approve/reject/dispatch); "Return to supplier" on the receipt page; the rejection page links to it.
 
+## Expenses (FIN-04)
+- Area `Finance` (Admin, Manager). `ExpenseService` (Application/Features/Finance): `CreateAsync`/`VoidAsync`/categories need `finance.expenses.manage` (Manager); `ListAsync`/`GetAsync` also allow `finance.balances.view` (any-of policy `AnyPermissionPolicies.Expenses`). `EXP-` number in the transaction; `FromDrawer` = cash from the recorder's own open session, capped by `ExpectedCashInOpenSessionAsync`.
+- `CashSummary.Expenses`: posted drawer expenses, plus ones voided after the session closed (closed sessions keep their counted figures). Expenses are `IFinancialRecord`: void, never edit or delete. `ExpenseCategories` are seeded into an empty table and only switched off.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

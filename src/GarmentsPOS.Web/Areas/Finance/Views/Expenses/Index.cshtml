@@ -1,0 +1,93 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Finance
+@using GarmentsPOS.Web.Areas.Finance.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ExpenseListViewModel
+@{
+    ViewData["Title"] = "Expenses";
+    ViewData["Subtitle"] = "What the shop spends. Mistakes are voided, never deleted.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Finance"), new("Expenses") };
+    var q = Model.Query;
+    var rows = Model.List.Rows;
+}
+
+@section PageActions {
+    @if (Model.CanCreate)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create">Record expense</a>
+    }
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
+        <label class="gp-visually-hidden" for="ex-from">From</label>
+        <input class="gp-input" id="ex-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" />
+        <label class="gp-visually-hidden" for="ex-to">To</label>
+        <input class="gp-input" id="ex-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" />
+        <label class="gp-visually-hidden" for="ex-cat">Category</label>
+        <select class="gp-input" id="ex-cat" name="categoryId">
+            <option value="">Any category</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(q.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="ex-status">Status</label>
+        <select class="gp-input" id="ex-status" name="status">
+            <option value="">Any status</option>
+            <option value="Posted" selected="@(q.Status == ExpenseStatus.Posted)">Posted</option>
+            <option value="Voided" selected="@(q.Status == ExpenseStatus.Voided)">Voided</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("receipt", "No expenses match", "Try other dates, another category or status.")
+            : new EmptyState("receipt", "No expenses yet", "Rent, bills, wages and other spending appear here once recorded.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Expense</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">What for</th>
+                        <th scope="col">Paid by</th>
+                        <th scope="col" class="gp-num">Amount</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in rows.Items)
+                    {
+                        var (statusText, statusBadge) = ExpenseLabels.Status(e.Status);
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@e.Id">@e.ExpenseNumber</a></td>
+                            <td class="gp-nowrap">@e.ExpenseDate.ToString("d MMM yyyy")</td>
+                            <td>@e.Category</td>
+                            <td class="gp-cell-wrap">@e.Description</td>
+                            <td>@e.Method@(e.FromDrawer ? " (register)" : "")</td>
+                            <td class="gp-num">@Money.Format(e.Amount)</td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><th scope="row" colspan="5">Posted total@(Model.IsFiltered ? " (matching the filter)" : "")</th><td class="gp-num"><strong>@Money.Format(Model.List.PostedTotal)</strong></td><td></td></tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="rows.ToPageInfo()" />
+        </div>
+    }
+</section>
