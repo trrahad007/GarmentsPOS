@@ -23,6 +23,7 @@ public static class NavigationMenu
     public const string PeopleSection = "People";
     public const string PurchasingSection = "Purchasing";
     public const string SalesSection = "Sales";
+    public const string FinanceSection = "Finance";
     public const string SupplierSection = "Your orders";
 
     public static IReadOnlyList<NavItem> Items { get; } =
@@ -50,6 +51,8 @@ public static class NavigationMenu
         new("Purchase orders", "file-text", "Supplier", "Orders", "Index", Permissions.SupplierPortal.OrdersView, SupplierSection),
         new("Customers", "users", "People", "Customers", "Index", Permissions.Parties.CustomersView, PeopleSection),
         new("Suppliers", "truck", "People", "Suppliers", "Index", Permissions.Parties.SuppliersView, PeopleSection),
+        new("Expenses", "receipt", "Finance", "Expenses", "Index", AnyPermissionPolicies.Expenses, FinanceSection),
+        new("Expense categories", "settings", "Finance", "Expenses", "Categories", Permissions.Finance.ExpensesManage, FinanceSection),
     ];
 
     /// <summary>The links a user may see, grouped by section in menu order, with clashing titles made distinct.</summary>

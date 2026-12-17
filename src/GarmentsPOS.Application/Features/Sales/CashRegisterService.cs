@@ -271,9 +271,15 @@ public sealed class CashRegisterService(
         var cash = await db.Payments.AsNoTracking()
             .Where(p => p.CashRegisterSessionId == sessionId && p.Status == PaymentStatus.Posted && p.PaymentMethod!.IsCash)
             .Select(p => new { p.Direction, p.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        // Expenses voided after the session closed still came out of the drawer that was counted.
+        var closedAt = await db.CashRegisterSessions.AsNoTracking().Where(s => s.Id == sessionId).Select(s => s.ClosedAt).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var expenses = await db.Expenses.AsNoTracking()
+            .Where(e => e.CashRegisterSessionId == sessionId && (e.Status == ExpenseStatus.Posted || (closedAt != null && e.VoidedAt > closedAt)))
+            .Select(e => e.Amount).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new CashSummary(openingFloat,
             cash.Where(p => p.Direction == PaymentDirection.Inbound).Sum(p => p.Amount),
-            cash.Where(p => p.Direction == PaymentDirection.Outbound).Sum(p => p.Amount));
+            cash.Where(p => p.Direction == PaymentDirection.Outbound).Sum(p => p.Amount),
+            expenses.Sum());
     }
 
     private async Task<Error?> ConflictAsync(int registerId, int employeeId, string registerName, CancellationToken cancellationToken)

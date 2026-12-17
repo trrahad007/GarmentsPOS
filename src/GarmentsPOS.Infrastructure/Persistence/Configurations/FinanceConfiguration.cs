@@ -56,3 +56,41 @@ internal sealed class PaymentAllocationConfiguration : IEntityTypeConfiguration<
         builder.HasIndex(a => a.SalesReturnId);
     }
 }
+
+internal sealed class ExpenseCategoryConfiguration : IEntityTypeConfiguration<ExpenseCategory>
+{
+    public void Configure(EntityTypeBuilder<ExpenseCategory> builder)
+    {
+        builder.ToTable("ExpenseCategories");
+        builder.Property(c => c.Name).HasMaxLength(ExpenseCategory.NameLength).IsRequired();
+        builder.HasIndex(c => c.Name).IsUnique();
+    }
+}
+
+internal sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
+{
+    public void Configure(EntityTypeBuilder<Expense> builder)
+    {
+        builder.ToTable("Expenses", t =>
+        {
+            t.HasCheckConstraint("CK_Expenses_Amount", "[Amount] > 0");
+            t.HasCheckConstraint("CK_Expenses_Voided", "[Status] <> 'Voided' OR ([VoidedAt] IS NOT NULL AND [VoidReason] IS NOT NULL)");
+        });
+        builder.Property(e => e.ExpenseNumber).HasMaxLength(30).IsRequired();
+        builder.Property(e => e.Description).HasMaxLength(Expense.DescriptionLength).IsRequired();
+        builder.Property(e => e.Reference).HasMaxLength(Expense.ReferenceLength);
+        builder.Property(e => e.VoidReason).HasMaxLength(Expense.ReasonLength);
+        builder.Property(e => e.RecordedById).HasMaxLength(450);
+        builder.Property(e => e.VoidedById).HasMaxLength(450);
+        builder.Property(e => e.Version).IsConcurrencyToken();
+
+        builder.HasOne(e => e.ExpenseCategory).WithMany().HasForeignKey(e => e.ExpenseCategoryId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(e => e.PaymentMethod).WithMany().HasForeignKey(e => e.PaymentMethodId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(e => e.CashRegisterSession).WithMany().HasForeignKey(e => e.CashRegisterSessionId).OnDelete(DeleteBehavior.ClientNoAction);
+
+        builder.HasIndex(e => e.ExpenseNumber).IsUnique();
+        builder.HasIndex(e => new { e.ExpenseDate, e.Status });
+        builder.HasIndex(e => e.ExpenseCategoryId);
+        builder.HasIndex(e => e.CashRegisterSessionId);
+    }
+}

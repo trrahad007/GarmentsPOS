@@ -1,0 +1,72 @@
+@using GarmentsPOS.Domain.Finance
+@using GarmentsPOS.Web.Areas.Finance.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ExpenseDetailsViewModel
+@{
+    var e = Model.Expense;
+    var (statusText, statusBadge) = ExpenseLabels.Status(e.Status);
+    ViewData["Title"] = e.ExpenseNumber;
+    ViewData["Subtitle"] = $"{e.Category} · {e.ExpenseDate:d MMM yyyy}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Finance"), new("Expenses", Url.Action("Index")), new(e.ExpenseNumber) };
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (e.Status == ExpenseStatus.Voided)
+{
+    <div class="gp-alert gp-alert--danger" role="status">Voided@(e.VoidedBy is null ? "" : $" by {e.VoidedBy}")@(e.VoidedAtLocal is { } v ? $" on {v:d MMM yyyy}" : ""): @e.VoidReason</div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Amount</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(e.Amount)</div>
+            <div class="gp-figure__note">@e.Method@(e.Reference is null ? "" : $", ref. {e.Reference}")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Paid from</div>
+            <div class="gp-figure__value gp-figure__value--text">@(e.RegisterName ?? "Outside the tills")</div>
+            <div class="gp-figure__note">@(e.RegisterName is null ? "Not part of any register's cash" : "Lowers that session's expected cash")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text"><span class="gp-badge @statusBadge">@statusText</span></div>
+            <div class="gp-figure__note">Recorded @e.RecordedAtLocal.ToString("d MMM yyyy, h:mm tt")@(e.RecordedBy is null ? "" : $" by {e.RecordedBy}")</div>
+        </div>
+    </div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>What it was for</dt><dd class="gp-pre-line">@e.Description</dd>
+            <dt>Category</dt><dd>@e.Category</dd>
+        </dl>
+    </div>
+</section>
+
+@if (e.CanVoid)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="ex-void">
+        <div class="gp-panel__header"><h2 id="ex-void">Void</h2></div>
+        <form method="post" asp-action="Void" asp-route-id="@e.Id" class="gp-form" data-gp-confirm="Void @e.ExpenseNumber? It stays on record but no longer counts." data-gp-confirm-action="Void expense">
+            <input type="hidden" name="version" value="@e.Version" />
+            <p>Recorded by mistake? Voiding keeps it on record but takes it out of totals@(e.RegisterName is null ? "" : $" and puts the cash back into {e.RegisterName}'s expected cash while it is still open").</p>
+            <div class="gp-field">
+                <label class="gp-label" for="ex-void-reason">Reason</label>
+                <textarea class="gp-input gp-textarea" id="ex-void-reason" name="reason" rows="2" maxlength="500" required>@Model.VoidReason</textarea>
+            </div>
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--danger">Void expense</button>
+            </div>
+        </form>
+    </section>
+}

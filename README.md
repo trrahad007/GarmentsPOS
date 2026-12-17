@@ -216,6 +216,14 @@ A supplier's page (for managers and admins) shows what the shop owes them, their
 |---|---|---|
 | ![Supplier account](docs/screenshots/supplier-account.png) | ![Pay supplier](docs/screenshots/pay-supplier.png) | ![Supplier statement](docs/screenshots/supplier-statement.png) |
 
+## Expenses
+
+**Finance → Expenses** records what the shop spends (rent, bills, wages, tea…) by category, with how it was paid. A manager with a register open can take the cash from that drawer, which lowers the cash expected when it is closed. Expenses are never changed or deleted: a mistake is voided with a reason. The list filters by dates, category and status and shows the posted total. Managers keep the categories under **Finance → Expense categories**; admins can read expenses.
+
+| Expenses | Record |
+|---|---|
+| ![Expenses](docs/screenshots/expenses.png) | ![Record expense](docs/screenshots/expense-create.png) |
+
 ## Customers
 
 Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.
