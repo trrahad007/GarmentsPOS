@@ -1,0 +1,28 @@
+using System.Security.Claims;
+using GarmentsPOS.Application.Security;
+
+namespace GarmentsPOS.Web.Authorization;
+
+/// <summary>
+/// Policies satisfied by any one of several permissions, for pages whose content the service narrows further
+/// (e.g. invoice history: <c>sales.view.all</c> sees every sale, <c>sales.view.own</c> only the user's own).
+/// The navigation menu uses the same names, so a link shows exactly when its page admits the user.
+/// </summary>
+public static class AnyPermissionPolicies
+{
+    public const string SalesHistory = "any:sales.view";
+
+    public static IReadOnlyDictionary<string, string[]> All { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        [SalesHistory] = [Permissions.Sales.ViewOwn, Permissions.Sales.ViewAll],
+    };
+
+    /// <summary>Whether <paramref name="user"/> passes <paramref name="policyOrPermission"/> (a permission or one of these policies).</summary>
+    public static bool Allows(ClaimsPrincipal user, string policyOrPermission)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        return All.TryGetValue(policyOrPermission, out var anyOf)
+            ? anyOf.Any(p => user.HasClaim(AppClaimTypes.Permission, p))
+            : user.HasClaim(AppClaimTypes.Permission, policyOrPermission);
+    }
+}

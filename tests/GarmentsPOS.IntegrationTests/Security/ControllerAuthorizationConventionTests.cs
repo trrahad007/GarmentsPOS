@@ -42,9 +42,25 @@ public sealed class ControllerAuthorizationConventionTests
 
         foreach (var authorize in AuthAttributes(method).OfType<AuthorizeAttribute>())
         {
-            Assert.True(authorize.Policy is null || Permissions.IsKnown(authorize.Policy), $"{action}: unknown policy '{authorize.Policy}'.");
+            Assert.True(authorize.Policy is null || Permissions.IsKnown(authorize.Policy) || IsKnownAnyOf(authorize.Policy), $"{action}: unknown policy '{authorize.Policy}'.");
             Assert.True(authorize.Roles is null, $"{action}: use a permission policy instead of Roles = \"{authorize.Roles}\".");
         }
+    }
+
+    /// <summary>An any-of policy counts as known when every permission it accepts is known.</summary>
+    private static bool IsKnownAnyOf(string policy) =>
+        AnyPermissionPolicies.All.TryGetValue(policy, out var anyOf) && anyOf.All(Permissions.IsKnown);
+
+    [Fact]
+    public void Any_of_policies_admit_each_of_their_permissions_and_nothing_else()
+    {
+        static System.Security.Claims.ClaimsPrincipal With(params string[] permissions) => new(new System.Security.Claims.ClaimsIdentity(
+            permissions.Select(p => new System.Security.Claims.Claim(AppClaimTypes.Permission, p)), "Test"));
+
+        Assert.True(AnyPermissionPolicies.Allows(With(Permissions.Sales.ViewOwn), AnyPermissionPolicies.SalesHistory));
+        Assert.True(AnyPermissionPolicies.Allows(With(Permissions.Sales.ViewAll), AnyPermissionPolicies.SalesHistory));
+        Assert.False(AnyPermissionPolicies.Allows(With(Permissions.Sales.Pos), AnyPermissionPolicies.SalesHistory));
+        Assert.False(AnyPermissionPolicies.Allows(With(), AnyPermissionPolicies.SalesHistory));
     }
 
     [Fact]

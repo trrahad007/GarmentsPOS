@@ -70,9 +70,9 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | POS-01 | Payment methods; cash registers; open/close session with expected vs counted cash | M | FND-08 | Done (PR #24) |
 | POS-02 | `PricingCalculator` (line/invoice discounts, proration, VAT, rounding) + unit tests | M | CAT-03 | Done (PR #23) |
-| POS-03 | POS screen: search, barcode, category filter, variant picker, cart, customer, tenders, shortcuts | M | UI-03, POS-01 | InReview (PR #27) |
-| POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | InReview (PR #27) |
-| POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Todo |
+| POS-03 | POS screen: search, barcode, category filter, variant picker, cart, customer, tenders, shortcuts | M | UI-03, POS-01 | Done (PR #27) |
+| POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | Done (PR #27) |
+| POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | InReview (PR #28) |
 | POS-06 | Sale cancellation with full reversal | M | POS-04 | Todo |
 | POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Todo |
 | POS-08 | Held/parked sales | S | POS-04 | Todo |

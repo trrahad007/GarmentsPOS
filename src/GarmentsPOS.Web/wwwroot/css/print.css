@@ -1,0 +1,269 @@
+/* Printable documents (invoices). Two papers: an 80 mm thermal roll and an A4 sheet.
+   On screen the document sits on a sheet with a toolbar; in print only the document is output, in black. */
+
+.gp-print-page {
+    padding: var(--gp-space-6) var(--gp-space-4);
+}
+
+.gp-print-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gp-space-2);
+    margin-bottom: var(--gp-space-6);
+}
+
+.gp-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.gp-pre-line {
+    white-space: pre-line;
+}
+
+.gp-invoice {
+    position: relative;
+    margin: 0 auto;
+    color: var(--gp-ink);
+    background: var(--gp-surface);
+    box-shadow: var(--gp-shadow);
+}
+
+.gp-invoice p {
+    margin: 0;
+}
+
+.gp-invoice dl {
+    margin: 0;
+}
+
+.gp-invoice dd {
+    margin: 0;
+}
+
+.gp-invoice table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.gp-invoice th {
+    font-weight: 600;
+    text-align: left;
+}
+
+.gp-invoice__shop-name {
+    margin: 0 0 var(--gp-space-1);
+    font-weight: 700;
+}
+
+.gp-invoice__number {
+    font-weight: 700;
+}
+
+.gp-invoice__item {
+    display: block;
+    font-weight: 600;
+}
+
+.gp-invoice__sub {
+    display: block;
+    color: var(--gp-text-muted);
+}
+
+.gp-invoice__totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--gp-space-4);
+}
+
+.gp-invoice__totals dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.gp-invoice__grand {
+    font-weight: 700;
+}
+
+.gp-invoice__void {
+    padding: var(--gp-space-1) var(--gp-space-2);
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    border: 2px solid var(--gp-ink);
+}
+
+/* 80 mm receipt: one narrow column, centred header, dashed separators. */
+.gp-invoice--receipt {
+    width: 80mm;
+    padding: 4mm;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.gp-invoice--receipt .gp-invoice__head {
+    display: grid;
+    gap: var(--gp-space-2);
+    padding-bottom: var(--gp-space-2);
+    border-bottom: 1px dashed var(--gp-ink);
+}
+
+.gp-invoice--receipt .gp-invoice__shop {
+    text-align: center;
+}
+
+.gp-invoice--receipt .gp-invoice__shop-name {
+    font-size: 15px;
+}
+
+.gp-invoice--receipt .gp-invoice__meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--gp-space-2);
+}
+
+.gp-invoice--receipt .gp-invoice__meta dd {
+    text-align: right;
+}
+
+.gp-invoice--receipt .gp-invoice__lines th,
+.gp-invoice--receipt .gp-invoice__lines td {
+    padding: var(--gp-space-1) 0;
+    vertical-align: top;
+}
+
+.gp-invoice--receipt .gp-invoice__lines thead th {
+    border-bottom: 1px dashed var(--gp-ink);
+}
+
+.gp-invoice--receipt .gp-invoice__lines .gp-num {
+    padding-left: var(--gp-space-2);
+}
+
+.gp-invoice--receipt .gp-invoice__totals {
+    padding: var(--gp-space-2) 0;
+    border-top: 1px dashed var(--gp-ink);
+}
+
+.gp-invoice--receipt .gp-invoice__grand {
+    font-size: 13px;
+}
+
+.gp-invoice--receipt .gp-invoice__note,
+.gp-invoice--receipt .gp-invoice__foot {
+    text-align: center;
+}
+
+.gp-invoice--receipt .gp-invoice__foot {
+    padding-top: var(--gp-space-2);
+    border-top: 1px dashed var(--gp-ink);
+}
+
+.gp-invoice--receipt .gp-invoice__void {
+    margin-bottom: var(--gp-space-2);
+}
+
+/* A4: shop and invoice details side by side, a ruled item table, totals to the right. */
+.gp-invoice--a4 {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 16mm;
+    font-size: var(--gp-text-base);
+    line-height: var(--gp-leading);
+}
+
+.gp-invoice--a4 .gp-invoice__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gp-space-8);
+    padding-bottom: var(--gp-space-5);
+    margin-bottom: var(--gp-space-5);
+    border-bottom: 2px solid var(--gp-ink);
+}
+
+.gp-invoice--a4 .gp-invoice__shop-name {
+    font-size: var(--gp-text-2xl);
+}
+
+.gp-invoice--a4 .gp-invoice__meta {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: var(--gp-space-4);
+    align-content: start;
+}
+
+.gp-invoice--a4 .gp-invoice__meta dt {
+    color: var(--gp-text-muted);
+}
+
+.gp-invoice--a4 .gp-invoice__lines th,
+.gp-invoice--a4 .gp-invoice__lines td {
+    padding: var(--gp-space-2) var(--gp-space-2);
+    border-bottom: 1px solid var(--gp-border);
+    vertical-align: top;
+}
+
+.gp-invoice--a4 .gp-invoice__lines thead th {
+    border-bottom: 2px solid var(--gp-ink);
+}
+
+.gp-invoice--a4 .gp-invoice__lines .gp-invoice__sub {
+    font-size: var(--gp-text-sm);
+}
+
+.gp-invoice--a4 .gp-invoice__totals {
+    width: 45%;
+    margin: var(--gp-space-5) 0 0 auto;
+    row-gap: var(--gp-space-1);
+}
+
+.gp-invoice--a4 .gp-invoice__totals .gp-invoice__grand {
+    padding-top: var(--gp-space-1);
+    font-size: var(--gp-text-lg);
+    border-top: 1px solid var(--gp-ink);
+}
+
+.gp-invoice--a4 .gp-invoice__note {
+    margin-top: var(--gp-space-4);
+    text-align: right;
+}
+
+.gp-invoice--a4 .gp-invoice__foot {
+    margin-top: var(--gp-space-10);
+    padding-top: var(--gp-space-3);
+    color: var(--gp-text-muted);
+    border-top: 1px solid var(--gp-border);
+}
+
+.gp-invoice--a4 .gp-invoice__void {
+    margin-bottom: var(--gp-space-5);
+}
+
+/* Page size: print-receipt.css or print-a4.css, chosen by the page (print.js fits the receipt's length to its content). */
+
+@media print {
+    .gp-print-page {
+        padding: 0;
+        background: var(--gp-surface);
+    }
+
+    .gp-print-toolbar {
+        display: none;
+    }
+
+    .gp-invoice {
+        box-shadow: none;
+    }
+
+    .gp-invoice--a4 {
+        min-height: 0;
+    }
+
+    .gp-invoice__sub,
+    .gp-invoice--a4 .gp-invoice__meta dt,
+    .gp-invoice--a4 .gp-invoice__foot {
+        color: var(--gp-ink);
+    }
+}

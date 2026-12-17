@@ -1,0 +1,22 @@
+@*
+    Layout for printable documents (invoices): no app chrome, print styles only, same CSP rules as every page.
+    Set ViewData["AutoPrint"] = true to open the print dialog when the page loads.
+*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · GarmentsPOS</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/print.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <script src="~/js/print.js" asp-append-version="true" defer></script>
+</head>
+@* Razor always renders data-* attributes, even null ones, so auto-printing is marked with a class. *@
+<body class="gp-print-page@(ViewData["AutoPrint"] is true ? " gp-print-page--autoprint" : "")">
+    @RenderBody()
+</body>
+</html>

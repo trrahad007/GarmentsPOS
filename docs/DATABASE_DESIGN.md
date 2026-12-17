@@ -124,7 +124,7 @@ Rejected goods are **never** part of `StockBalances`; they live only in `Rejecti
 
 | Table | Columns | Keys / constraints |
 |---|---|---|
-| **Sales** | `Id`, `InvoiceNumber` (UQ), `CustomerId` (nullable = walk-in), `SalespersonId` (FK Employees), `CashRegisterSessionId`, `WarehouseId`, `SaleAt`, `BusinessDate` (date, Dhaka), `Subtotal`, `LineDiscountTotal`, `InvoiceDiscount`, `TaxTotal`, `GrandTotal`, `PaidAmount`, `DueAmount`, `Status` (Completed, Cancelled), `DiscountApprovedById`, `CancelledById`, `CancelledAt`, `CancellationReason`, `Notes`, `RowVersion` | IX `(BusinessDate, Status)` incl. `GrandTotal`; IX `(SalespersonId, BusinessDate)`; IX `(CustomerId, DueAmount)` filtered `DueAmount > 0`; CK `DueAmount >= 0`; CK `PaidAmount >= 0` |
+| **Sales** | `Id`, `InvoiceNumber` (UQ), `CustomerId` (nullable = walk-in), `SalespersonId` (FK Employees), `CashRegisterSessionId`, `WarehouseId`, `SaleAt`, `BusinessDate` (date, Dhaka), `Subtotal`, `LineDiscountTotal`, `InvoiceDiscount`, `TaxTotal`, `GrandTotal`, `PaidAmount`, `DueAmount`, `ChangeGiven` (cash handed back; the cash payment records only the cash kept), `Status` (Completed, Cancelled), `DiscountApprovedById`, `CancelledById`, `CancelledAt`, `CancellationReason`, `Notes`, `RowVersion` | IX `(BusinessDate, Status)` incl. `GrandTotal`; IX `(SalespersonId, BusinessDate)`; IX `(CustomerId, DueAmount)` filtered `DueAmount > 0`; CK `DueAmount >= 0`; CK `PaidAmount >= 0`; CK `ChangeGiven >= 0` |
 | **SaleLines** | `Id`, `SaleId`, `VariantId`, `Quantity`, `UnitPrice` (list price at sale), `LineDiscount`, `InvoiceDiscountShare` (prorated), `TaxAmount`, `LineTotal`, `NetUnitPrice` (refund basis), `UnitCost` (avg cost snapshot), `QuantityReturned` | CK `Quantity > 0`; CK `QuantityReturned BETWEEN 0 AND Quantity`; IX `VariantId` |
 | **SalesReturns** | `Id`, `ReturnNumber` (UQ), `SaleId`, `CustomerId`, `ReturnAt`, `Reason`, `Status` (PendingApproval, Approved, Rejected, Completed), `RefundTotal`, `RefundMethod` (CashOrOriginal, ReduceDue), `ProcessedById`, `ApprovedById`, `ApprovedAt` | IX `SaleId` |
 | **SalesReturnLines** | `Id`, `SalesReturnId`, `SaleLineId`, `VariantId`, `Quantity`, `Condition` (Resellable, Damaged), `RefundAmount`, `RejectionReasonId` (if damaged) | CK `Quantity > 0` |
@@ -152,7 +152,7 @@ Derived balances (computed by query, never stored as editable numbers):
 
 | Table | Columns |
 |---|---|
-| **Settings** | `Key` (PK, nvarchar 100), `Value`, `UpdatedAt`, `UpdatedById` |
+| **Settings** | `Key` (PK, nvarchar 100), `Value`, `UpdatedAt`, `UpdatedById` — keys read by `AppSettings` (e.g. `Sales.VatRatePercent`, `Sales.MaxDiscountPercent`, `Sales.RegisterVarianceThreshold`, invoice header `Shop.Name`/`Shop.Address`/`Shop.Phone`/`Shop.VatRegistration`, `Sales.InvoiceFooter`) |
 | **DocumentSequences** | `Id`, `DocumentType`, `Year`, `Prefix`, `NextNumber`; UQ `(DocumentType, Year)` |
 | **AuditLogs** | `Id` (bigint), `UserId`, `UserName`, `Action` (Create, Update, SoftDelete, Approve, Cancel, Void, Login …), `EntityName`, `EntityId`, `OldValues` (json), `NewValues` (json), `IpAddress`, `CorrelationId`, `CreatedAt`; IX `(EntityName, EntityId)`, IX `(CreatedAt)` |
 | **UserActivityLogs** | `Id` (bigint), `UserId`, `Activity` (LoginSucceeded, LoginFailed, LockedOut, Logout, PasswordReset), `IpAddress`, `UserAgent`, `CreatedAt` |

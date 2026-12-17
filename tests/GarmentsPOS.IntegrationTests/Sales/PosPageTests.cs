@@ -133,71 +133,15 @@ public sealed partial class PosPageTests(SqliteWebApplicationFactory factory) : 
         }
     }
 
-    private async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object body, string token)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative)) { Content = JsonContent.Create(body) };
-        request.Headers.Add("RequestVerificationToken", token);
-        return await client.SendAsync(request, _ct);
-    }
+    private SalesTestData Data => new(factory, _ct);
 
-    private Task<int> CashAsync() => factory.QueryAsync(db => db.PaymentMethods.Where(m => m.Code == "CASH").Select(m => m.Id).SingleAsync(_ct));
+    private Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object body, string token) => Data.PostAsync(client, path, body, token);
 
-    private async Task<(int VariantId, string Sku, string Style)> ItemAsync(decimal price, int stock)
-    {
-        var item = await factory.QueryAsync(async db =>
-        {
-            var style = "P" + Guid.NewGuid().ToString("N")[..7].ToUpperInvariant();
-            var category = await db.Categories.FirstAsync(c => c.SizeGroup == SizeGroup.Alpha && c.IsActive, _ct);
-            var size = await db.Sizes.FirstAsync(s => s.Name == "M", _ct);
-            var color = await db.Colors.FirstAsync(c => c.Name == "Navy", _ct);
-            var product = new Product { Name = "POS tee " + style, StyleCode = style, CategoryId = category.Id };
-            product.Variants.Add(new ProductVariant { SizeId = size.Id, ColorId = color.Id, Sku = style + "-NVY-M", SellingPrice = price });
-            db.Products.Add(product);
-            await db.SaveChangesAsync(_ct);
-            var main = await db.Warehouses.Where(w => w.IsDefault).Select(w => w.Id).SingleAsync(_ct);
-            return (product.Variants[0].Id, product.Variants[0].Sku, style, main);
-        });
+    private Task<int> CashAsync() => Data.CashAsync();
 
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<GarmentsPOS.Infrastructure.Persistence.AppDbContext>();
-        await using var transaction = await db.Database.BeginTransactionAsync(_ct);
-        var moved = await scope.ServiceProvider.GetRequiredService<StockService>().IncreaseAsync(
-            new StockMovement(item.Item1, item.main, stock, GarmentsPOS.Domain.Inventory.StockTransactionType.OpeningBalance,
-                GarmentsPOS.Domain.Inventory.StockSourceType.OpeningBalance, UnitCost: 300m), _ct);
-        Assert.True(moved.IsSuccess);
-        await transaction.CommitAsync(_ct);
-        return (item.Item1, item.Sku, item.style);
-    }
+    private Task<(int VariantId, string Sku, string Style)> ItemAsync(decimal price, int stock) => Data.ItemAsync(price, stock);
 
-    /// <summary>A signed-in salesperson with an employee record, optionally with a register already open.</summary>
-    private async Task<(HttpClient Client, int EmployeeId)> CashierAsync(bool openRegister)
-    {
-        var (employee, register) = await factory.QueryAsync(async db =>
-        {
-            var code = "E" + Guid.NewGuid().ToString("N")[..8];
-            var e = new Employee { EmployeeCode = code, FullName = "Cashier " + code, Designation = "Sales" };
-            db.Employees.Add(e);
-            var main = await db.Warehouses.Where(w => w.IsDefault).Select(w => w.Id).SingleAsync(_ct);
-            var r = new CashRegister { Name = "Till " + code, WarehouseId = main };
-            db.CashRegisters.Add(r);
-            await db.SaveChangesAsync(_ct);
-            return (e.Id, r.Id);
-        });
-        var userName = $"csh{Guid.NewGuid():N}"[..12];
-        await factory.CreateUserAsync(userName, Roles.SalesEmployee, u => u.EmployeeId = employee);
-        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        Assert.Equal(HttpStatusCode.Redirect, (await client.SignInAsync(userName, SqliteWebApplicationFactory.Password)).StatusCode);
-        if (openRegister)
-        {
-            var opened = await client.SubmitAsync("/Sales/Register", "/Sales/Register/open", new Dictionary<string, string>
-            {
-                ["Open.RegisterId"] = register.ToString(CultureInfo.InvariantCulture), ["Open.OpeningFloat"] = "1000",
-            });
-            Assert.Equal("/Sales/Register", opened.Headers.Location?.OriginalString);
-        }
-
-        return (client, employee);
-    }
+    private Task<(HttpClient Client, int EmployeeId)> CashierAsync(bool openRegister) => Data.CashierAsync(openRegister);
 
     [GeneratedRegex("data-token=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();

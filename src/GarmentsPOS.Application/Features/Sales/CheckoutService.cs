@@ -172,6 +172,7 @@ public sealed class CheckoutService(
             TaxTotal = sale.TaxTotal,
             GrandTotal = sale.GrandTotal,
             DueAmount = sale.GrandTotal,
+            ChangeGiven = change,
             DiscountApprovedById = discountApprovedBy,
             IdempotencyKey = request.IdempotencyKey,
             Notes = notes,
@@ -352,7 +353,7 @@ public sealed class CheckoutService(
     private async Task<Result<CheckoutResult>?> RepeatAsync(Guid key, CancellationToken cancellationToken)
     {
         var existing = await db.Sales.AsNoTracking().Where(s => s.IdempotencyKey == key)
-            .Select(s => new { s.Id, s.InvoiceNumber, s.GrandTotal, s.PaidAmount, s.DueAmount, s.SalespersonId })
+            .Select(s => new { s.Id, s.InvoiceNumber, s.GrandTotal, s.PaidAmount, s.DueAmount, s.ChangeGiven, s.SalespersonId })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (existing is null)
         {
@@ -360,7 +361,7 @@ public sealed class CheckoutService(
         }
 
         return existing.SalespersonId == currentUser.EmployeeId
-            ? Result<CheckoutResult>.Success(new CheckoutResult(existing.Id, existing.InvoiceNumber, existing.GrandTotal, existing.PaidAmount, existing.DueAmount, 0m, true))
+            ? Result<CheckoutResult>.Success(new CheckoutResult(existing.Id, existing.InvoiceNumber, existing.GrandTotal, existing.PaidAmount, existing.DueAmount, existing.ChangeGiven, true))
             : Fail("sale.key", "This checkout key belongs to another sale. Reload the POS and try again.");
     }
 

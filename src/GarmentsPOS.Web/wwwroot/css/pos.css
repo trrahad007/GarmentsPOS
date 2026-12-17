@@ -317,6 +317,12 @@ button.gp-pos__suggestion:focus-visible {
     font-weight: 600;
 }
 
+.gp-pos__done-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gp-space-2);
+}
+
 @media (max-width: 1100px) {
     .gp-pos {
         grid-template-columns: 1fr;

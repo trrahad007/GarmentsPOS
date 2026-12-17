@@ -1871,6 +1871,10 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Property<int>("CashRegisterSessionId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("ChangeGiven")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(3)");
 
@@ -1970,6 +1974,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Sales", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Sales_ChangeGiven", "[ChangeGiven] >= 0");
+
                             t.HasCheckConstraint("CK_Sales_DueAmount", "[DueAmount] >= 0");
 
                             t.HasCheckConstraint("CK_Sales_GrandTotal", "[GrandTotal] >= 0");

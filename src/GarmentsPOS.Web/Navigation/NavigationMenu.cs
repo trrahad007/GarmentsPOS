@@ -1,9 +1,10 @@
 using System.Security.Claims;
 using GarmentsPOS.Application.Security;
+using GarmentsPOS.Web.Authorization;
 
 namespace GarmentsPOS.Web.Navigation;
 
-/// <summary>One sidebar link. Shown only to users holding <see cref="Permission"/>.</summary>
+/// <summary>One sidebar link. Shown only to users holding <see cref="Permission"/> (a permission, or a policy from <see cref="AnyPermissionPolicies"/>).</summary>
 public sealed record NavItem(string Title, string Icon, string Area, string Controller, string Action, string Permission, string Section)
 {
     /// <summary>Used instead of <see cref="Title"/> when a user sees several links with the same title (e.g. two dashboards).</summary>
@@ -33,6 +34,7 @@ public static class NavigationMenu
         new("Dashboard", "layout-dashboard", "Supplier", "Dashboard", "Index", Permissions.Dashboards.Supplier, Overview) { DistinctTitle = "Supplier dashboard" },
         new("Point of sale", "shopping-cart", "Sales", "Pos", "Index", Permissions.Sales.Pos, SalesSection),
         new("Cash register", "wallet", "Sales", "Register", "Index", Permissions.Sales.RegisterOperate, SalesSection),
+        new("Invoices", "file-text", "Sales", "Invoices", "Index", AnyPermissionPolicies.SalesHistory, SalesSection),
         new("Register sessions", "receipt", "Sales", "RegisterSessions", "Index", Permissions.Sales.RegisterViewAll, SalesSection),
         new("Products", "package", "Catalog", "Products", "Index", Permissions.Catalog.View, CatalogSection),
         new("Catalog setup", "settings", "Catalog", "Setup", "Index", Permissions.Catalog.Manage, CatalogSection),
@@ -52,7 +54,7 @@ public static class NavigationMenu
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        var visible = Items.Where(i => user.HasClaim(AppClaimTypes.Permission, i.Permission)).ToList();
+        var visible = Items.Where(i => AnyPermissionPolicies.Allows(user, i.Permission)).ToList();
         var duplicateTitles = visible.GroupBy(i => i.Title, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
 
         return visible
@@ -63,7 +65,7 @@ public static class NavigationMenu
 
     /// <summary>Where a user lands after signing in: the first dashboard they may open, or null.</summary>
     public static NavItem? HomeFor(ClaimsPrincipal user) =>
-        Items.FirstOrDefault(i => i.Section == Overview && user.HasClaim(AppClaimTypes.Permission, i.Permission));
+        Items.FirstOrDefault(i => i.Section == Overview && AnyPermissionPolicies.Allows(user, i.Permission));
 }
 
 /// <summary>A breadcrumb step. The last step has no URL.</summary>

@@ -18,6 +18,7 @@
     --gp-blue-hover: #1D4ED8;
     --gp-bg: #F8FAFC;
     --gp-surface: #FFFFFF;
+    --gp-ink: #000000; /* printed documents: pure black for thermal printers */
     --gp-text: #0F172A;
     --gp-text-muted: #64748B;
     --gp-border: #E2E8F0;

@@ -152,6 +152,18 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Point of sale](docs/screenshots/point-of-sale.png) | ![Sale complete](docs/screenshots/sale-complete.png) |
 
+## Invoices
+
+**Sales → Invoices** lists sales newest first, searchable by invoice number, customer name or mobile number, with date and status filters. Salespeople see their own sales; managers and admins see everyone's and who sold each one. Each invoice shows its items, discounts, payments, cash received and change, and prints as an **80 mm receipt** (the page is as long as the receipt, so roll printers don't feed blank paper) or an **A4 invoice**. After a sale, **Print receipt** on the sale-complete panel opens the receipt and the print dialog. The shop name, address, phone, BIN and a closing line on invoices come from settings (`Shop.Name`, `Shop.Address`, `Shop.Phone`, `Shop.VatRegistration`, `Sales.InvoiceFooter`; the settings page is SYS-03).
+
+| Invoice history | Invoice |
+|---|---|
+| ![Invoices](docs/screenshots/invoices.png) | ![Invoice details](docs/screenshots/invoice-details.png) |
+
+| 80 mm receipt | A4 invoice |
+|---|---|
+| ![Receipt](docs/screenshots/invoice-receipt.png) | ![A4 invoice](docs/screenshots/invoice-a4.png) |
+
 ## Customers
 
 Registered customers live under **People → Customers** (walk-in sales need none). Each gets a fixed code (`CUS-0001` …). A mobile number belongs to one current customer, compared by its digits, so "01712-345678", "01712 345678" and "+880 1712-345678" are the same number — the database enforces it too, and the counter can find a customer by phone however it is typed (`/People/Customers/lookup`, used by the POS screen). Salespeople can add and edit customers; only managers and admins can set a **credit limit** (0 = must pay in full), and the server refuses a limit change from anyone else even if the form is tampered with.

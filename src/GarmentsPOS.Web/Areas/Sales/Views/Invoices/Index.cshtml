@@ -1,0 +1,95 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model InvoiceListViewModel
+@{
+    ViewData["Title"] = "Invoices";
+    ViewData["Subtitle"] = Model.ShowSalesperson ? "Every sale, newest first." : "The sales you made, newest first.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Invoices") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="inv-q">Invoice, customer or mobile</label>
+        <input class="gp-input" id="inv-q" type="search" name="q" value="@q.Search" placeholder="Invoice, customer or mobile" autocomplete="off" />
+        <label class="gp-visually-hidden" for="inv-status">Status</label>
+        <select class="gp-input" id="inv-status" name="status">
+            <option value="">Any status</option>
+            <option value="Completed" selected="@(q.Status == SaleStatus.Completed)">Completed</option>
+            <option value="Cancelled" selected="@(q.Status == SaleStatus.Cancelled)">Cancelled</option>
+        </select>
+        <label class="gp-visually-hidden" for="inv-from">From</label>
+        <input class="gp-input" id="inv-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" />
+        <label class="gp-visually-hidden" for="inv-to">To</label>
+        <input class="gp-input" id="inv-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" />
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No invoices match", "Try another invoice number, name or date.")
+            : new EmptyState("file-text", "No sales yet", "Invoices appear here as soon as a sale is completed at the point of sale.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Invoice</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Customer</th>
+                        @if (Model.ShowSalesperson)
+                        {
+                            <th scope="col">Sold by</th>
+                        }
+                        <th scope="col" class="gp-num">Items</th>
+                        <th scope="col" class="gp-num">Total</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        var (statusText, statusBadge) = InvoiceLabels.Status(row.Status);
+                        var (balanceText, balanceBadge) = InvoiceLabels.Balance(row.Status, row.DueAmount);
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@row.Id">@row.InvoiceNumber</a></td>
+                            <td class="gp-nowrap">@row.SaleAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td>
+                                @if (row.CustomerName is null)
+                                {
+                                    <span class="gp-muted">Walk-in</span>
+                                }
+                                else
+                                {
+                                    @row.CustomerName
+                                    @if (row.CustomerPhone is not null) { <span class="gp-muted gp-cell-note">@row.CustomerPhone</span> }
+                                }
+                            </td>
+                            @if (Model.ShowSalesperson)
+                            {
+                                <td>@(row.Salesperson ?? "—")</td>
+                            }
+                            <td class="gp-num">@row.Quantity</td>
+                            <td class="gp-num">@Money.Format(row.GrandTotal)</td>
+                            <td><span class="gp-badge @balanceBadge">@balanceText</span></td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>
