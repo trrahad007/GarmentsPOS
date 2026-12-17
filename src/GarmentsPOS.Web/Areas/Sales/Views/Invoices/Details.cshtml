@@ -12,6 +12,10 @@
 }
 
 @section PageActions {
+    @if (Model.CanTakeReturn && s.Status == SaleStatus.Completed && s.Lines.Sum(l => l.QuantityReturned) < s.Quantity)
+    {
+        <a class="gp-button gp-button--secondary" asp-controller="Returns" asp-action="Create" asp-route-sale="@s.Id">Return items</a>
+    }
     @if (Model.CanCollectDue && s.Status == SaleStatus.Completed && s.DueAmount > 0 && s.Customer is { } dueCustomer)
     {
         <a class="gp-button gp-button--secondary" asp-area="People" asp-controller="CustomerAccounts" asp-action="Collect" asp-route-customerId="@dueCustomer.Id" asp-route-sale="@s.Id">Collect due</a>
@@ -163,6 +167,39 @@
         </dl>
     </div>
 </section>
+
+@if (Model.Returns is { Count: > 0 } saleReturns)
+{
+    <section class="gp-panel" aria-labelledby="inv-returns">
+        <div class="gp-panel__header"><h2 id="inv-returns">Returns</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Return</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="gp-num">Items</th>
+                        <th scope="col" class="gp-num">Refund value</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in saleReturns)
+                    {
+                        var (returnText, returnBadge) = ReturnLabels.Status(r.Status);
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-controller="Returns" asp-action="Details" asp-route-id="@r.Id">@r.ReturnNumber</a></td>
+                            <td class="gp-nowrap">@r.ReturnAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td class="gp-num">@r.Quantity</td>
+                            <td class="gp-num">@Money.Format(r.RefundTotal)</td>
+                            <td><span class="gp-badge @returnBadge">@returnText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
 
 @if (Model.Cancellation is { } plan)
 {

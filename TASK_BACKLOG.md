@@ -77,14 +77,14 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Todo |
 | POS-08 | Held/parked sales | S | POS-04 | Todo |
 | FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | Done (PR #26) |
-| FIN-02 | Customer due collection + customer statement | M | POS-04 | InReview (PR #30) |
+| FIN-02 | Customer due collection + customer statement | M | POS-04 | Done (PR #30) |
 | FIN-03 | Supplier payments + payables | M | PUR-04, FIN-01 | Todo |
 | FIN-04 | Expenses (categories, void) | M | FIN-01 | Todo |
 
 ## Returns
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| RET-01 | Sales returns (returnable qty, condition, refund calc, approval, slip) | M | POS-04 | Todo |
+| RET-01 | Sales returns (returnable qty, condition, refund calc, approval, slip) | M | POS-04 | InReview (PR #31) |
 | RET-02 | Purchase returns (in-stock and rejected cases, approval, supplier credit) | M | PUR-04, INV-04 | Todo |
 | RET-03 | Exchange screen | S | RET-01 | Todo |
 

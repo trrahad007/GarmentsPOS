@@ -1,0 +1,123 @@
+@using GarmentsPOS.Domain.Finance
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ReturnDetailsViewModel
+@{
+    var r = Model.Return;
+    var (statusText, statusBadge) = ReturnLabels.Status(r.Status);
+    ViewData["Title"] = r.ReturnNumber;
+    ViewData["Subtitle"] = $"{r.ReturnAtLocal:d MMM yyyy, h:mm tt} · from {r.InvoiceNumber} · {r.CustomerName ?? "Walk-in customer"}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Returns", Url.Action("Index")), new(r.ReturnNumber) };
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--secondary" asp-controller="Invoices" asp-action="Details" asp-route-id="@r.SaleId">Open @r.InvoiceNumber</a>
+    @if (r.Status == SalesReturnStatus.Completed)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Print" asp-route-id="@r.Id" asp-route-auto="true" target="_blank" rel="noopener">Print return slip</a>
+    }
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (r.Status == SalesReturnStatus.Rejected)
+{
+    <div class="gp-alert gp-alert--danger" role="status">Rejected@(r.RejectedBy is null ? "" : $" by {r.RejectedBy}"): @r.RejectionReason</div>
+}
+else if (r.Status == SalesReturnStatus.PendingApproval)
+{
+    <div class="gp-alert gp-alert--warning" role="status">Waiting for a manager's approval. Nothing has been refunded or put back in stock yet.</div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Refund value</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(r.RefundTotal)</div>
+            <div class="gp-figure__note">@r.Quantity item@(r.Quantity == 1 ? "" : "s")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Paid back</div>
+            <div class="gp-figure__value gp-figure__value--text">@(r.Status == SalesReturnStatus.Completed ? Money.Format(r.MoneyRefund) : "—")</div>
+            <div class="gp-figure__note">@(r.Status == SalesReturnStatus.Completed ? (r.DueReduced > 0 ? $"{Money.Format(r.DueReduced)} taken off the due" : "Nothing was due") : $"By {r.RefundMethod ?? "—"} when approved")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text"><span class="gp-badge @statusBadge">@statusText</span></div>
+            <div class="gp-figure__note">Taken by @(r.ProcessedBy ?? "—")@(r.ApprovedBy is null ? "" : $", approved by {r.ApprovedBy}")</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="ret-lines">
+    <div class="gp-panel__header"><h2 id="ret-lines">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour / size</th>
+                    <th scope="col" class="gp-num">Qty</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col" class="gp-num">Refund</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in r.Lines)
+                {
+                    <tr>
+                        <td>@l.ProductName <span class="gp-muted gp-cell-note">@l.Sku</span></td>
+                        <td>@l.ColorName · @l.SizeName</td>
+                        <td class="gp-num">@l.Quantity</td>
+                        <td>@ReturnLabels.Condition(l.Condition)@(l.DamageReason is null ? "" : $": {l.DamageReason}")</td>
+                        <td class="gp-num">@Money.Format(l.RefundAmount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>Reason</dt><dd class="gp-pre-line">@r.Reason</dd>
+            @foreach (var p in r.Payments)
+            {
+                <dt>Refund</dt><dd>@p.PaymentNumber: @Money.Format(p.Amount) by @p.Method@(p.Reference is null ? "" : $" ({p.Reference})")@if (p.Status == PaymentStatus.Voided) { <span class="gp-badge gp-badge--danger">Voided</span> }</dd>
+            }
+        </dl>
+    </div>
+</section>
+
+@if (r.CanDecide)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="ret-decide">
+        <div class="gp-panel__header"><h2 id="ret-decide">Decide</h2></div>
+        <div class="gp-form">
+            <form method="post" asp-action="Approve" asp-route-id="@r.Id" data-gp-confirm="Approve @r.ReturnNumber? The goods are recorded and @Money.Format(r.RefundTotal) is refunded (first against any due)." data-gp-confirm-action="Approve" data-gp-confirm-tone="primary">
+                <input type="hidden" name="version" value="@r.Version" />
+                <p>Approving completes the return now. Any cash comes out of your open register.</p>
+                <button type="submit" class="gp-button gp-button--primary">Approve return</button>
+            </form>
+            <form method="post" asp-action="Reject" asp-route-id="@r.Id" class="gp-form gp-form--flush">
+                <input type="hidden" name="version" value="@r.Version" />
+                <div class="gp-field">
+                    <label class="gp-label" for="ret-reject">Reason to reject</label>
+                    <textarea class="gp-input gp-textarea" id="ret-reject" name="reason" rows="2" maxlength="500">@Model.RejectReason</textarea>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--danger">Reject return</button>
+                </div>
+            </form>
+        </div>
+    </section>
+}

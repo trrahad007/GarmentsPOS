@@ -7,6 +7,7 @@ public enum AllocationTarget
 {
     GoodsReceipt,
     Sale,
+    SalesReturn,
 }
 
 public sealed record AllocationRequest(AllocationTarget Target, int TargetId, decimal Amount);

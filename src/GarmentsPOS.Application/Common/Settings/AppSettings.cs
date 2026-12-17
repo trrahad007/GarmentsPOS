@@ -69,6 +69,27 @@ public sealed class AppSettings(IApplicationDbContext db)
             await GetPercentAsync(MaxDiscountPercent, defaults.MaxDiscountPercent, cancellationToken).ConfigureAwait(false));
     }
 
+    /// <summary>Days after the sale during which a salesperson's return is approved on the spot (default 7).</summary>
+    public const string ReturnWindowDays = "Sales.ReturnWindowDays";
+
+    /// <summary>Largest refund approved on the spot; above it a manager decides (default ৳3,000).</summary>
+    public const string ReturnAutoApproveLimit = "Sales.ReturnAutoApproveLimit";
+
+    public const int DefaultReturnWindowDays = 7;
+
+    public const decimal DefaultReturnAutoApproveLimit = 3000m;
+
+    /// <summary>The return window and on-the-spot refund limit; unreadable or negative values fall back to the defaults.</summary>
+    public async Task<(int WindowDays, decimal AutoApproveLimit)> GetReturnPolicyAsync(CancellationToken cancellationToken = default)
+    {
+        string[] keys = [ReturnWindowDays, ReturnAutoApproveLimit];
+        var values = await db.Settings.AsNoTracking().Where(s => keys.Contains(s.Key))
+            .ToDictionaryAsync(s => s.Key, s => s.Value, cancellationToken).ConfigureAwait(false);
+        var days = int.TryParse(values.GetValueOrDefault(ReturnWindowDays), NumberStyles.None, CultureInfo.InvariantCulture, out var d) ? d : DefaultReturnWindowDays;
+        var limit = decimal.TryParse(values.GetValueOrDefault(ReturnAutoApproveLimit), PlainDecimal, CultureInfo.InvariantCulture, out var l) ? l : DefaultReturnAutoApproveLimit;
+        return (days, limit);
+    }
+
     public async Task<bool> GetBoolAsync(string key, bool defaultValue, CancellationToken cancellationToken = default)
     {
         var value = await db.Settings.AsNoTracking().Where(s => s.Key == key).Select(s => s.Value)

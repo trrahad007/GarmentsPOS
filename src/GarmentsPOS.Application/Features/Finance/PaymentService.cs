@@ -77,6 +77,7 @@ public sealed class PaymentService(
                 payment.Allocations.Add(allocation.Target switch
                 {
                     AllocationTarget.Sale => new PaymentAllocation { SaleId = allocation.TargetId, Amount = allocation.Amount },
+                    AllocationTarget.SalesReturn => new PaymentAllocation { SalesReturnId = allocation.TargetId, Amount = allocation.Amount },
                     _ => new PaymentAllocation { GoodsReceiptId = allocation.TargetId, Amount = allocation.Amount },
                 });
             }
@@ -127,9 +128,7 @@ public sealed class PaymentService(
             return Result.Fail("payment.changed", "This payment changed while you were looking at it. Check it and try again.");
         }
 
-        var allocations = payment.Allocations.Select(a => a.SaleId is { } saleId
-            ? new AllocationRequest(AllocationTarget.Sale, saleId, a.Amount)
-            : new AllocationRequest(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Amount)).ToList();
+        var allocations = payment.Allocations.Select(ToRequest).ToList();
         var documents = await LoadDocumentsAsync(allocations, payment.Direction, tracked: true, cancellationToken).ConfigureAwait(false);
         if (documents.Values.FirstOrDefault(d => d.IsCancelledSale) is { } cancelled)
         {
@@ -161,8 +160,10 @@ public sealed class PaymentService(
                 Allocations = x.Allocations.OrderBy(a => a.Id)
                     .Select(a => new
                     {
-                        a.GoodsReceiptId, a.SaleId,
-                        Number = a.GoodsReceipt != null ? a.GoodsReceipt.GrnNumber : a.Sale != null ? a.Sale.InvoiceNumber : null,
+                        a.GoodsReceiptId, a.SaleId, a.SalesReturnId,
+                        Number = a.GoodsReceipt != null ? a.GoodsReceipt.GrnNumber
+                            : a.Sale != null ? a.Sale.InvoiceNumber
+                            : a.SalesReturn != null ? a.SalesReturn.ReturnNumber : null,
                         a.Amount,
                     }).ToList(),
             })
@@ -179,7 +180,9 @@ public sealed class PaymentService(
             p.VoidedAt is { } voided ? calendar.ToLocalTime(voided) : null, Name(p.VoidedById), p.VoidReason, p.Version,
             p.Allocations.Select(a => a.SaleId is { } saleId
                 ? new PaymentAllocationView(AllocationTarget.Sale, saleId, a.Number ?? "—", a.Amount)
-                : new PaymentAllocationView(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Number ?? "—", a.Amount)).ToList());
+                : a.SalesReturnId is { } returnId
+                    ? new PaymentAllocationView(AllocationTarget.SalesReturn, returnId, a.Number ?? "—", a.Amount)
+                    : new PaymentAllocationView(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Number ?? "—", a.Amount)).ToList());
     }
 
     /// <summary>What is still owed on a goods receipt (accepted value − posted payments).</summary>
@@ -206,7 +209,7 @@ public sealed class PaymentService(
         var posted = await db.PaymentAllocations.AsNoTracking().Where(a => a.Payment!.Status == PaymentStatus.Posted)
             .Select(a => new
             {
-                a.GoodsReceiptId, a.SaleId,
+                a.GoodsReceiptId, a.SaleId, a.SalesReturnId,
                 Amount = a.SaleId != null && a.Payment!.Direction == PaymentDirection.Outbound ? -a.Amount : a.Amount,
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
@@ -214,11 +217,15 @@ public sealed class PaymentService(
         var toSales = posted.Where(a => a.SaleId is not null).GroupBy(a => a.SaleId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
 
         var receipts = await db.GoodsReceipts.AsNoTracking().Select(g => new { g.Id, g.PaidAmount }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var sales = await db.Sales.AsNoTracking().Select(s => new { s.Id, s.PaidAmount, s.DueAmount, s.GrandTotal, s.Status }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var toReturns = posted.Where(a => a.SalesReturnId is not null).GroupBy(a => a.SalesReturnId!.Value).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
+        var sales = await db.Sales.AsNoTracking().Select(s => new { s.Id, s.PaidAmount, s.DueAmount, s.GrandTotal, s.Status, s.DueReducedByReturns }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var returns = await db.SalesReturns.AsNoTracking().Select(r => new { r.Id, r.RefundPaid }).ToListAsync(cancellationToken).ConfigureAwait(false);
         return receipts.Where(r => r.PaidAmount != toReceipts.GetValueOrDefault(r.Id))
             .Select(r => new PaidAmountMismatch(AllocationTarget.GoodsReceipt, r.Id, r.PaidAmount, toReceipts.GetValueOrDefault(r.Id)))
-            .Concat(sales.Where(x => x.PaidAmount != toSales.GetValueOrDefault(x.Id) || x.DueAmount != (x.Status == SaleStatus.Cancelled ? 0m : x.GrandTotal - x.PaidAmount))
+            .Concat(sales.Where(x => x.PaidAmount != toSales.GetValueOrDefault(x.Id) || x.DueAmount != (x.Status == SaleStatus.Cancelled ? 0m : x.GrandTotal - x.PaidAmount - x.DueReducedByReturns))
                 .Select(x => new PaidAmountMismatch(AllocationTarget.Sale, x.Id, x.PaidAmount, toSales.GetValueOrDefault(x.Id))))
+            .Concat(returns.Where(x => x.RefundPaid != toReturns.GetValueOrDefault(x.Id))
+                .Select(x => new PaidAmountMismatch(AllocationTarget.SalesReturn, x.Id, x.RefundPaid, toReturns.GetValueOrDefault(x.Id))))
             .ToList();
     }
 
@@ -388,8 +395,30 @@ public sealed class PaymentService(
             }
         }
 
+        var returnIds = allocations.Where(a => a.Target == AllocationTarget.SalesReturn).Select(a => a.TargetId).ToList();
+        if (returnIds.Count > 0)
+        {
+            // Money out only: a completed return's refund, up to what is still to be paid back (RET-01).
+            var returns = tracked ? db.SalesReturns : db.SalesReturns.AsNoTracking();
+            foreach (var r in await returns.Where(x => returnIds.Contains(x.Id)).OrderBy(x => x.Id).ToListAsync(cancellationToken).ConfigureAwait(false))
+            {
+                result[(AllocationTarget.SalesReturn, r.Id)] = new SettledDocument(
+                    r.ReturnNumber,
+                    direction == PaymentDirection.Outbound && r.Status == SalesReturnStatus.Completed ? r.MoneyRefund - r.RefundPaid : 0m,
+                    amount => r.RefundPaid += amount,
+                    request => request.Direction != PaymentDirection.Outbound || request.CustomerId != r.CustomerId || request.SupplierId is not null
+                        ? new Error("payment.allocations", $"{r.ReturnNumber} can only be refunded to its own customer.")
+                        : null);
+            }
+        }
+
         return result;
     }
+
+    private static AllocationRequest ToRequest(PaymentAllocation a) =>
+        a.SaleId is { } saleId ? new AllocationRequest(AllocationTarget.Sale, saleId, a.Amount)
+        : a.SalesReturnId is { } returnId ? new AllocationRequest(AllocationTarget.SalesReturn, returnId, a.Amount)
+        : new AllocationRequest(AllocationTarget.GoodsReceipt, a.GoodsReceiptId!.Value, a.Amount);
 
     /// <summary>A document being settled: its number, what is outstanding, how to update its cache, and who may settle it.</summary>
     private sealed record SettledDocument(string Number, decimal Outstanding, Action<decimal> Apply, Func<PaymentRequest, Error?> PartyError, bool IsCancelledSale = false);

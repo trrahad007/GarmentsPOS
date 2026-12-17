@@ -12,9 +12,13 @@ public static class AnyPermissionPolicies
 {
     public const string SalesHistory = "any:sales.view";
 
+    /// <summary>Taking or approving returns.</summary>
+    public const string SalesReturns = "any:sales.returns";
+
     public static IReadOnlyDictionary<string, string[]> All { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         [SalesHistory] = [Permissions.Sales.ViewOwn, Permissions.Sales.ViewAll],
+        [SalesReturns] = [Permissions.Sales.ReturnsCreate, Permissions.Sales.ReturnsApprove],
     };
 
     /// <summary>Whether <paramref name="user"/> passes <paramref name="policyOrPermission"/> (a permission or one of these policies).</summary>

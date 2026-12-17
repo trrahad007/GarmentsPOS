@@ -145,6 +145,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `CustomerAccountService` (Application/Features/Finance): `GetAccountAsync` (open invoices oldest first, recent payments), `DuesAsync(ids)` (for lists, summed in memory), `CollectAsync` (permission `customers.dues.collect` in the service; amount ≤ due; oldest first or one `SaleId`; cash needs the collector's own open session; one `PaymentService.PostAsync`), `StatementAsync(from, to)` (built in memory: sale debit, payment credit, cancellation credit, refund debit; closing = Σ completed due), `ReceiptAsync` (only the customer's own inbound payment, else null → 404).
 - Pages: `CustomerAccountsController` (`People/Customers/{customerId}/dues|statement|receipts/{paymentId}`); the money receipt uses `_PrintLayout` + `print-receipt.css`. Customer list filter `due=true`.
 
+## Sales returns (RET-01)
+- `SalesReturnService`: `FindSaleAsync` (exact invoice number, any sale), `GetReturnableAsync`, `CreateAsync` (server-priced lines; auto-completes in window and under the limit from `AppSettings.GetReturnPolicyAsync`, else `PendingApproval` + manager notification), `ApproveAsync`/`RejectAsync` (`sales.returns.approve`, never the taker, version-checked), `ListAsync`/`GetAsync` (`Visible()`: view.all or approve = all, else own), `ForSaleAsync`.
+- Completion is one transaction: `SaleLine.QuantityReturned`, `StockService.IncreaseAsync(SalesReturn)` by `VariantId` with `AverageCost.Blend`, `Rejections` for damaged, due first (`Sale.DueReducedByReturns`, so Due = Grand − Paid − DueReducedByReturns), then `PaymentService.PostAsync` Outbound → `AllocationTarget.SalesReturn` (`SalesReturn.RefundPaid` cache). Pending returns reserve their quantities; claiming the sale's version stops two returns taking the same items.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

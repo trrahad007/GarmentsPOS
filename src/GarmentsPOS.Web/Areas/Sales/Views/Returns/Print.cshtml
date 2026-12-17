@@ -1,0 +1,71 @@
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ReturnSlipViewModel
+@{
+    Layout = "_PrintLayout";
+    var r = Model.Return;
+    var shop = Model.Shop;
+    ViewData["Title"] = r.ReturnNumber;
+    ViewData["AutoPrint"] = Model.AutoPrint;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/print-receipt.css" asp-append-version="true" data-gp-page-size />
+}
+
+<nav class="gp-print-toolbar" aria-label="Print">
+    <button type="button" class="gp-button gp-button--primary" data-gp-print>Print</button>
+    <a class="gp-button gp-button--ghost" asp-action="Details" asp-route-id="@r.Id">Back to return</a>
+</nav>
+
+<article class="gp-invoice gp-invoice--receipt" aria-label="Return slip @r.ReturnNumber">
+    <header class="gp-invoice__head">
+        <div class="gp-invoice__shop">
+            <h1 class="gp-invoice__shop-name">@shop.Name</h1>
+            @if (shop.Address is not null) { <p class="gp-pre-line">@shop.Address</p> }
+            @if (shop.Phone is not null) { <p>Phone @shop.Phone</p> }
+            <p><strong>Return slip</strong></p>
+        </div>
+        <dl class="gp-invoice__meta">
+            <dt>Return</dt><dd class="gp-invoice__number">@r.ReturnNumber</dd>
+            <dt>Date</dt><dd>@r.ReturnAtLocal.ToString("d MMM yyyy, h:mm tt")</dd>
+            <dt>Invoice</dt><dd>@r.InvoiceNumber</dd>
+            <dt>Customer</dt><dd>@(r.CustomerName ?? "Walk-in customer")</dd>
+        </dl>
+    </header>
+
+    <table class="gp-invoice__lines">
+        <thead>
+            <tr><th scope="col">Item</th><th scope="col" class="gp-num">Refund</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var l in r.Lines)
+            {
+                <tr>
+                    <td>
+                        <span class="gp-invoice__item">@l.ProductName</span>
+                        <span class="gp-invoice__sub">@l.ColorName · @l.SizeName · @l.Sku</span>
+                        <span class="gp-invoice__sub">@l.Quantity × @ReturnLabels.Condition(l.Condition).ToLowerInvariant()</span>
+                    </td>
+                    <td class="gp-num">@Money.Format(l.RefundAmount)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <dl class="gp-invoice__totals">
+        <dt class="gp-invoice__grand">Refund value</dt><dd class="gp-invoice__grand">@Money.Format(r.RefundTotal)</dd>
+        @if (r.DueReduced > 0)
+        {
+            <dt>Taken off the due</dt><dd>@Money.Format(r.DueReduced)</dd>
+        }
+        @foreach (var p in r.Payments)
+        {
+            <dt>Paid back by @p.Method</dt><dd>@Money.Format(p.Amount)</dd>
+        }
+    </dl>
+
+    <footer class="gp-invoice__foot">
+        <p class="gp-pre-line">Reason: @r.Reason</p>
+    </footer>
+</article>

@@ -16,7 +16,7 @@ namespace GarmentsPOS.Web.Areas.Sales.Controllers;
 /// </summary>
 [Area("Sales")]
 [Route("Sales/Invoices")]
-public sealed class InvoicesController(SaleQueryService sales, SaleCancellationService cancellations, AppSettings settings) : Controller
+public sealed class InvoicesController(SaleQueryService sales, SaleCancellationService cancellations, SalesReturnService returns, AppSettings settings) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = AnyPermissionPolicies.SalesHistory)]
@@ -58,7 +58,9 @@ public sealed class InvoicesController(SaleQueryService sales, SaleCancellationS
 
         var plan = sale.Status == SaleStatus.Completed ? await cancellations.PlanAsync(id, cancellationToken) : null;
         return View(nameof(Details), new InvoiceDetailsViewModel(sale, sales.SeesAllSales, plan, errors, reason,
-            User.HasClaim(AppClaimTypes.Permission, Permissions.Sales.DuesCollect)));
+            User.HasClaim(AppClaimTypes.Permission, Permissions.Sales.DuesCollect),
+            User.HasClaim(AppClaimTypes.Permission, Permissions.Sales.ReturnsCreate),
+            await returns.ForSaleAsync(id, cancellationToken)));
     }
 
     /// <summary>The printable invoice. <paramref name="auto"/> opens the print dialog on load (used right after a sale).</summary>

@@ -63,6 +63,12 @@ public sealed class Sale : AuditableEntity, IFinancialRecord, IConcurrencyVersio
     /// <summary>Cash handed back at the till (cash tendered beyond the total). The cash payment records only the cash kept.</summary>
     public decimal ChangeGiven { get; set; }
 
+    /// <summary>Σ refunds of completed returns (RET-01).</summary>
+    public decimal ReturnedAmount { get; set; }
+
+    /// <summary>Part of <see cref="ReturnedAmount"/> that reduced the due: DueAmount = GrandTotal − PaidAmount − DueReducedByReturns.</summary>
+    public decimal DueReducedByReturns { get; set; }
+
     public SaleStatus Status { get; set; } = SaleStatus.Completed;
 
     /// <summary>The manager who approved a discount above the cashier's limit.</summary>
