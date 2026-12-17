@@ -141,6 +141,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `SaleCancellationService.PlanAsync` (what would be refunded / why not; null without `sales.cancel`) and `CancelAsync(id, version, reason)`: one transaction — sale `Cancelled` (Due 0, saved first to claim the version), `StockService.IncreaseAsync(SaleCancellation)` per line by `VariantId` with `AverageCost.Blend`, then one Outbound refund per posted inbound payment via `PaymentService.PostAsync` (target `Sale`). Same-day rule: setting `Sales.CancelSameDayOnly` (default true).
 - Refunds: `PaymentService` accepts Outbound → `Sale` only for cancelled sales (outstanding = `PaidAmount`); `RefundThroughSaleRegister` lets a `sales.cancel` holder pay cash through the sale's own still-open session; `CashRegisterService.ExpectedCashInOpenSessionAsync` guards the drawer. Voiding payments of a cancelled sale is refused.
 
+## Customer dues (FIN-02)
+- `CustomerAccountService` (Application/Features/Finance): `GetAccountAsync` (open invoices oldest first, recent payments), `DuesAsync(ids)` (for lists, summed in memory), `CollectAsync` (permission `customers.dues.collect` in the service; amount ≤ due; oldest first or one `SaleId`; cash needs the collector's own open session; one `PaymentService.PostAsync`), `StatementAsync(from, to)` (built in memory: sale debit, payment credit, cancellation credit, refund debit; closing = Σ completed due), `ReceiptAsync` (only the customer's own inbound payment, else null → 404).
+- Pages: `CustomerAccountsController` (`People/Customers/{customerId}/dues|statement|receipts/{paymentId}`); the money receipt uses `_PrintLayout` + `print-receipt.css`. Customer list filter `due=true`.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

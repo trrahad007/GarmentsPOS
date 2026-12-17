@@ -1,0 +1,66 @@
+@using GarmentsPOS.Domain.Finance
+@using GarmentsPOS.Application.Common.Settings
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model DueReceiptViewModel
+@inject AppSettings Settings
+@{
+    Layout = "_PrintLayout";
+    var r = Model.Receipt;
+    var shop = await Settings.GetShopProfileAsync();
+    ViewData["Title"] = r.PaymentNumber;
+    ViewData["AutoPrint"] = Model.AutoPrint;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/print-receipt.css" asp-append-version="true" data-gp-page-size />
+}
+
+<nav class="gp-print-toolbar" aria-label="Print">
+    <button type="button" class="gp-button gp-button--primary" data-gp-print>Print</button>
+    <a class="gp-button gp-button--ghost" asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">Back to customer</a>
+</nav>
+
+<article class="gp-invoice gp-invoice--receipt" aria-label="Money receipt @r.PaymentNumber">
+    @if (r.Status == PaymentStatus.Voided)
+    {
+        <p class="gp-invoice__void">Voided: not a valid receipt</p>
+    }
+
+    <header class="gp-invoice__head">
+        <div class="gp-invoice__shop">
+            <h1 class="gp-invoice__shop-name">@shop.Name</h1>
+            @if (shop.Address is not null) { <p class="gp-pre-line">@shop.Address</p> }
+            @if (shop.Phone is not null) { <p>Phone @shop.Phone</p> }
+            <p><strong>Money receipt</strong></p>
+        </div>
+        <dl class="gp-invoice__meta">
+            <dt>Receipt</dt><dd class="gp-invoice__number">@r.PaymentNumber</dd>
+            <dt>Date</dt><dd>@r.PaidAtLocal.ToString("d MMM yyyy, h:mm tt")</dd>
+            <dt>Received by</dt><dd>@(r.ReceivedBy ?? "—")</dd>
+            <dt>Customer</dt><dd>@r.CustomerName (@r.CustomerCode)@if (r.CustomerPhone is not null) { <br />@r.CustomerPhone }</dd>
+        </dl>
+    </header>
+
+    <table class="gp-invoice__lines">
+        <thead>
+            <tr><th scope="col">For invoice</th><th scope="col" class="gp-num">Amount</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var (invoice, amount) in r.Settled)
+            {
+                <tr><td>@invoice</td><td class="gp-num">@Money.Format(amount)</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <dl class="gp-invoice__totals">
+        <dt class="gp-invoice__grand">Received</dt><dd class="gp-invoice__grand">@Money.Format(r.Amount)</dd>
+        <dt>Paid by</dt><dd>@r.Method@(r.Reference is null ? "" : $" ({r.Reference})")</dd>
+        <dt>Owed now</dt><dd>@Money.Format(r.DueNow)</dd>
+    </dl>
+
+    <footer class="gp-invoice__foot">
+        <p>Thank you.</p>
+    </footer>
+</article>

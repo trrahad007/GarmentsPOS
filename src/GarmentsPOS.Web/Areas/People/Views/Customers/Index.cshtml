@@ -26,6 +26,10 @@
             <option value="Active" selected="@(q.Status == ActiveFilter.Active)">Active only</option>
             <option value="Inactive" selected="@(q.Status == ActiveFilter.Inactive)">Inactive only</option>
         </select>
+        <label class="gp-check--inline">
+            <input type="checkbox" name="due" value="true" checked="@q.WithDue" />
+            <span>Owing money</span>
+        </label>
         <button type="submit" class="gp-button gp-button--secondary">Search</button>
         @if (Model.IsFiltered)
         {
@@ -50,6 +54,7 @@
                         <th scope="col">Mobile</th>
                         <th scope="col">Email</th>
                         <th scope="col" class="gp-num">Credit limit</th>
+                        <th scope="col" class="gp-num">Due</th>
                         <th scope="col">Status</th>
                     </tr>
                 </thead>
@@ -62,6 +67,7 @@
                             <td class="gp-nowrap">@(c.Phone ?? "—")</td>
                             <td>@(c.Email ?? "—")</td>
                             <td class="gp-num">@CustomerLabels.Credit(c.CreditLimit)</td>
+                            <td class="gp-num">@(Model.DueOf(c.Id) is > 0m and var due ? GarmentsPOS.Web.Formatting.Money.Format(due) : "—")</td>
                             <td><span class="gp-badge @(c.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(c.IsActive ? "Active" : "Inactive")</span></td>
                         </tr>
                     }

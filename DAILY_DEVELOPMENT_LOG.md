@@ -146,3 +146,8 @@
   - **Branch:** `claude/sale-cancellation` · commit `1b457e3` · PR [#29](https://github.com/trrahad007/GarmentsPOS/pull/29)
   - **Build:** 0 warnings. **Tests:** local 872 passed / 13 skipped; **CI 885/885 passed**.
   - **Next task:** FIN-02 customer due collection and statement, then RET-01 sales returns.
+- **14:05:** Owner approved; merged PR #29 (`66970f0`) after its last CI run. Started FIN-02 on `claude/due-collection`.
+- **14:18:** Completed **FIN-02** customer dues: `CustomerAccountService` (account, collection oldest-first or one invoice, cash only through the collector's open register, statement with running balance, money receipt), customer page account panel, Collect payment and Statement pages, 80 mm money receipt, "Owing money" list filter and Due column, "Collect due" on invoices. Issues met: the test clock is fixed, so the statement test advances it between steps (entries order by time, then sale → payment → cancellation → refund).
+  - **Branch:** `claude/due-collection` · commit `4995906` · PR [#30](https://github.com/trrahad007/GarmentsPOS/pull/30)
+  - **Build:** 0 warnings. **Tests:** local 889 passed / 13 skipped; **CI 902/902 passed**.
+  - **Next task:** RET-01 sales returns (returnable quantity, condition, refund or due reduction), then FIN-03 supplier payments.

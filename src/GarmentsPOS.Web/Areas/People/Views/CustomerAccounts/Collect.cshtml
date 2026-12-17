@@ -1,0 +1,112 @@
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model CollectDueViewModel
+@{
+    var a = Model.Account;
+    var chosen = Model.ChosenInvoice;
+    ViewData["Title"] = "Collect payment";
+    ViewData["Subtitle"] = $"{a.Name} · {a.Code} · owes {Money.Format(a.TotalDue)}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("People"), new("Customers", Url.Action("Index", "Customers")),
+        new(a.Name, Url.Action("Details", "Customers", new { id = a.CustomerId })), new("Collect payment"),
+    };
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (a.TotalDue == 0m)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("circle-check", "Nothing to collect", $"{a.Name} owes nothing.")' />
+    </section>
+}
+else
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="dues-form">
+        <div class="gp-panel__header"><h2 id="dues-form">@(chosen is null ? "Payment" : $"Payment for {chosen.InvoiceNumber}")</h2></div>
+        <form class="gp-form" method="post" asp-action="Collect" asp-route-customerId="@a.CustomerId">
+            @if (chosen is not null)
+            {
+                <input type="hidden" name="Collect.SaleId" value="@chosen.SaleId" />
+                <p>@Money.Format(chosen.DueAmount) is due on @chosen.InvoiceNumber. <a class="gp-link" asp-action="Collect" asp-route-customerId="@a.CustomerId">Collect for all invoices instead</a></p>
+            }
+            else
+            {
+                <p>The money settles the oldest unpaid invoices first.</p>
+            }
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" for="due-method">Paid by</label>
+                    <select class="gp-input" id="due-method" name="Collect.PaymentMethodId" required>
+                        <option value="">Choose…</option>
+                        @foreach (var m in Model.Methods)
+                        {
+                            <option value="@m.Id" selected="@(Model.Input.PaymentMethodId == m.Id)">@m.Name@(m.RequiresReference ? " (needs reference)" : "")</option>
+                        }
+                    </select>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" for="due-amount">Amount (৳)</label>
+                    <input class="gp-input" id="due-amount" name="Collect.Amount" type="number" min="0.01" step="0.01" max="@Money.Input(chosen?.DueAmount ?? a.TotalDue)" value="@Money.Input(Model.SuggestedAmount)" required />
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="due-ref">Reference</label>
+                <input class="gp-input" id="due-ref" name="Collect.Reference" value="@Model.Input.Reference" maxlength="100" autocomplete="off" />
+                <p class="gp-hint">Card slip number or bKash/Nagad transaction ID. Not needed for cash.</p>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="due-notes">Notes</label>
+                <textarea class="gp-input gp-textarea" id="due-notes" name="Collect.Notes" rows="2" maxlength="500">@Model.Input.Notes</textarea>
+            </div>
+            <p class="gp-hint">Cash goes into your open cash register.</p>
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--primary">Record payment</button>
+                <a class="gp-button gp-button--ghost" asp-controller="Customers" asp-action="Details" asp-route-id="@a.CustomerId">Back</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="dues-open">
+        <div class="gp-panel__header"><h2 id="dues-open">Unpaid invoices</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Invoice</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="gp-num">Total</th>
+                        <th scope="col" class="gp-num">Paid</th>
+                        <th scope="col" class="gp-num">Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in a.OpenInvoices)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@i.InvoiceNumber</td>
+                            <td class="gp-nowrap">@i.SaleAtLocal.ToString("d MMM yyyy")</td>
+                            <td class="gp-num">@Money.Format(i.GrandTotal)</td>
+                            <td class="gp-num">@Money.Format(i.PaidAmount)</td>
+                            <td class="gp-num">@Money.Format(i.DueAmount)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><th scope="row" colspan="4">Total due</th><td class="gp-num"><strong>@Money.Format(a.TotalDue)</strong></td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+}

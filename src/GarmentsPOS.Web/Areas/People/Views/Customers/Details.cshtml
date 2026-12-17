@@ -1,4 +1,6 @@
+@using GarmentsPOS.Domain.Finance
 @using GarmentsPOS.Web.Areas.People.ViewModels
+@using GarmentsPOS.Web.Formatting
 @model CustomerDetailsViewModel
 @{
     var c = Model.Customer;
@@ -31,6 +33,14 @@
     }
 }
 
+@if (Model.JustReceived is { } received)
+{
+    <div class="gp-alert gp-alert--success" role="status">
+        @received.PaymentNumber recorded: @Money.Format(received.Amount) by @received.Method.
+        <a class="gp-link" asp-controller="CustomerAccounts" asp-action="Receipt" asp-route-customerId="@c.Id" asp-route-paymentId="@received.PaymentId" asp-route-auto="true" target="_blank" rel="noopener">Print money receipt</a>
+    </div>
+}
+
 @if (!c.IsActive)
 {
     <div class="gp-alert gp-alert--warning" role="status">This customer is inactive and can't be chosen for new sales.</div>
@@ -53,3 +63,91 @@
         </dl>
     </div>
 </section>
+
+@if (Model.Account is { } account)
+{
+    <section class="gp-panel" aria-labelledby="cus-account">
+        <div class="gp-panel__header">
+            <h2 id="cus-account">Account</h2>
+            <div class="gp-page-actions">
+                <a class="gp-button gp-button--secondary" asp-controller="CustomerAccounts" asp-action="Statement" asp-route-customerId="@c.Id">Statement</a>
+                @if (Model.CanCollect && account.TotalDue > 0)
+                {
+                    <a class="gp-button gp-button--primary" asp-controller="CustomerAccounts" asp-action="Collect" asp-route-customerId="@c.Id">Collect payment</a>
+                }
+            </div>
+        </div>
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Owes</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(account.TotalDue)</div>
+                <div class="gp-figure__note">@account.OpenInvoices.Count unpaid invoice@(account.OpenInvoices.Count == 1 ? "" : "s")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Can still buy on credit</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(account.AvailableCredit)</div>
+                <div class="gp-figure__note">Limit @CustomerLabels.Credit(account.CreditLimit)</div>
+            </div>
+        </div>
+        @if (account.OpenInvoices.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Unpaid invoice</th>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="gp-num">Total</th>
+                            <th scope="col" class="gp-num">Paid</th>
+                            <th scope="col" class="gp-num">Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in account.OpenInvoices)
+                        {
+                            <tr>
+                                <td><a class="gp-link gp-nowrap" asp-area="Sales" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.SaleId">@i.InvoiceNumber</a></td>
+                                <td class="gp-nowrap">@i.SaleAtLocal.ToString("d MMM yyyy")</td>
+                                <td class="gp-num">@Money.Format(i.GrandTotal)</td>
+                                <td class="gp-num">@Money.Format(i.PaidAmount)</td>
+                                <td class="gp-num">@Money.Format(i.DueAmount)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @if (account.RecentPayments.Count > 0)
+    {
+        <section class="gp-panel" aria-labelledby="cus-payments">
+            <div class="gp-panel__header"><h2 id="cus-payments">Payments received</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Payment</th>
+                            <th scope="col">When</th>
+                            <th scope="col">Method</th>
+                            <th scope="col" class="gp-num">Amount</th>
+                            <th scope="col"><span class="gp-visually-hidden">Receipt</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in account.RecentPayments)
+                        {
+                            <tr>
+                                <td class="gp-nowrap">@p.PaymentNumber@if (p.Status == PaymentStatus.Voided) { <span class="gp-badge gp-badge--danger">Voided</span> }</td>
+                                <td class="gp-nowrap">@p.PaidAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                                <td>@p.Method</td>
+                                <td class="gp-num">@Money.Format(p.Amount)</td>
+                                <td><span class="gp-row-actions"><a class="gp-link" asp-controller="CustomerAccounts" asp-action="Receipt" asp-route-customerId="@c.Id" asp-route-paymentId="@p.PaymentId" target="_blank" rel="noopener">Receipt</a></span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}

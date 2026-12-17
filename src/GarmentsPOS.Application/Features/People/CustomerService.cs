@@ -6,6 +6,7 @@ using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Common.Validation;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.People;
+using GarmentsPOS.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarmentsPOS.Application.Features.People;
@@ -30,6 +31,10 @@ public sealed class CustomerService(IApplicationDbContext db, ICurrentUser curre
             ActiveFilter.Inactive => customers.Where(c => !c.IsActive),
             _ => customers,
         };
+        if (query.WithDue)
+        {
+            customers = customers.Where(c => db.Sales.Any(s => s.CustomerId == c.Id && s.Status == SaleStatus.Completed && s.DueAmount > 0m));
+        }
 
         return await customers.OrderBy(c => c.FullName).ThenBy(c => c.CustomerCode)
             .Select(c => new CustomerRow(c.Id, c.CustomerCode, c.FullName, c.Phone, c.Email, c.CreditLimit, c.IsActive))

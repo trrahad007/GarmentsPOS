@@ -12,6 +12,10 @@
 }
 
 @section PageActions {
+    @if (Model.CanCollectDue && s.Status == SaleStatus.Completed && s.DueAmount > 0 && s.Customer is { } dueCustomer)
+    {
+        <a class="gp-button gp-button--secondary" asp-area="People" asp-controller="CustomerAccounts" asp-action="Collect" asp-route-customerId="@dueCustomer.Id" asp-route-sale="@s.Id">Collect due</a>
+    }
     <a class="gp-button gp-button--secondary" asp-action="Print" asp-route-id="@s.Id" asp-route-paper="A4" target="_blank" rel="noopener">Print A4</a>
     <a class="gp-button gp-button--primary" asp-action="Print" asp-route-id="@s.Id" asp-route-paper="Receipt" target="_blank" rel="noopener">Print receipt</a>
 }
