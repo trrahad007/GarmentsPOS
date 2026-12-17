@@ -39,6 +39,7 @@ public enum StatementEntryKind
     Payment,
     Cancellation,
     Refund,
+    Return,
 }
 
 /// <summary>One line of a customer statement. Debits raise what the customer owes, credits lower it.</summary>

@@ -1,0 +1,89 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ReturnListViewModel
+@{
+    ViewData["Title"] = "Returns";
+    ViewData["Subtitle"] = "Goods brought back from sales. Refunds are worked out from the invoice.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Returns") };
+    var q = Model.Query;
+}
+
+@if (Model.CanCreate)
+{
+    <section class="gp-panel" aria-labelledby="ret-find">
+        <div class="gp-panel__header"><h2 id="ret-find">Take a return</h2></div>
+        <form class="gp-panel__body gp-filters" method="get" asp-action="Index">
+            <label class="gp-visually-hidden" for="ret-invoice">Invoice number</label>
+            <input class="gp-input" id="ret-invoice" name="invoice" value="@Model.Search" placeholder="Invoice number, e.g. INV-2026-000123" autocomplete="off" required />
+            <button type="submit" class="gp-button gp-button--primary">Find invoice</button>
+        </form>
+        @if (Model.SearchError is not null)
+        {
+            <div class="gp-panel__body"><p class="gp-alert gp-alert--danger" role="alert">@Model.SearchError</p></div>
+        }
+    </section>
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
+        <label class="gp-visually-hidden" for="ret-status">Status</label>
+        <select class="gp-input" id="ret-status" name="status">
+            <option value="">Any status</option>
+            <option value="PendingApproval" selected="@(q.Status == SalesReturnStatus.PendingApproval)">Waiting for approval</option>
+            <option value="Completed" selected="@(q.Status == SalesReturnStatus.Completed)">Completed</option>
+            <option value="Rejected" selected="@(q.Status == SalesReturnStatus.Rejected)">Rejected</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No returns match", "Try another status.")
+            : new EmptyState("inbox", "No returns yet", "Returns appear here once goods come back from a sale.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Return</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Invoice</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Taken by</th>
+                        <th scope="col" class="gp-num">Items</th>
+                        <th scope="col" class="gp-num">Refund</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows.Items)
+                    {
+                        var (statusText, statusBadge) = ReturnLabels.Status(r.Status);
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@r.Id">@r.ReturnNumber</a></td>
+                            <td class="gp-nowrap">@r.ReturnAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td class="gp-nowrap">@r.InvoiceNumber</td>
+                            <td>@(r.CustomerName ?? "Walk-in")</td>
+                            <td>@(r.ProcessedBy ?? "—")</td>
+                            <td class="gp-num">@r.Quantity</td>
+                            <td class="gp-num">@Money.Format(r.RefundTotal)</td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

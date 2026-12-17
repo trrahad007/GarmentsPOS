@@ -65,7 +65,7 @@ public sealed class SaleCancellationService(
         }
 
         var sale = await db.Sales.AsNoTracking().Where(s => s.Id == saleId)
-            .Select(s => new { s.InvoiceNumber, s.Status, s.BusinessDate, s.CashRegisterSessionId, Returned = s.Lines.Any(l => l.QuantityReturned > 0) })
+            .Select(s => new { s.InvoiceNumber, s.Status, s.BusinessDate, s.CashRegisterSessionId, Returned = s.Lines.Any(l => l.QuantityReturned > 0) || db.SalesReturns.Any(r => r.SaleId == s.Id && r.Status != SalesReturnStatus.Rejected) })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (sale is null)
         {
@@ -106,7 +106,8 @@ public sealed class SaleCancellationService(
             return Result.Fail("sale.changed", $"{sale.InvoiceNumber} changed while you were looking at it (a payment or another cancellation). Check it and try again.");
         }
 
-        if (await BlockerAsync(sale.InvoiceNumber, sale.Status, sale.BusinessDate, sale.Lines.Any(l => l.QuantityReturned > 0), cancellationToken).ConfigureAwait(false) is { } blocker)
+        if (await BlockerAsync(sale.InvoiceNumber, sale.Status, sale.BusinessDate, sale.Lines.Any(l => l.QuantityReturned > 0)
+            || await db.SalesReturns.AnyAsync(r => r.SaleId == saleId && r.Status != SalesReturnStatus.Rejected, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false) is { } blocker)
         {
             return Result.Fail("sale.cancel_not_allowed", blocker);
         }
@@ -180,7 +181,7 @@ public sealed class SaleCancellationService(
 
         if (hasReturns)
         {
-            return $"Items from {invoice} have been returned, so it can't be cancelled. Use a return for the rest.";
+            return $"Items from {invoice} have been returned (or a return is waiting), so it can't be cancelled. Use a return for the rest.";
         }
 
         if (businessDate != calendar.Today && await settings.GetBoolAsync(SameDayOnly, true, cancellationToken).ConfigureAwait(false))

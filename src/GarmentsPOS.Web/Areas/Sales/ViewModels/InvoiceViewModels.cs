@@ -24,7 +24,9 @@ public sealed record InvoiceDetailsViewModel(
     SaleCancellationPlan? Cancellation = null,
     IReadOnlyList<string>? Errors = null,
     string? CancelReason = null,
-    bool CanCollectDue = false);
+    bool CanCollectDue = false,
+    bool CanTakeReturn = false,
+    IReadOnlyList<SalesReturnRow>? Returns = null);
 
 /// <summary>The cancel form: the sale's version (to refuse stale pages) and the reason.</summary>
 public sealed class CancelSaleInput

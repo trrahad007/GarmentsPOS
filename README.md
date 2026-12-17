@@ -172,6 +172,14 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 |---|---|
 | ![Cancel a sale](docs/screenshots/cancel-sale.png) | ![Cancelled sale](docs/screenshots/sale-cancelled.png) |
 
+## Returns
+
+**Sales → Returns**: type the invoice number, choose what comes back and in what condition, and say why. The refund is worked out from the invoice (each item's price after its share of discounts), never typed in. Resellable items go back into stock; damaged ones are held apart with a reason. The refund first clears anything still due on the sale, and the rest is paid back by cash (from your register) or the method you choose. Returns within the return window (7 days) and up to ৳3,000 complete straight away; others wait for a manager who didn't take them. Each return prints an 80 mm slip and shows on its invoice.
+
+| Taking a return | Completed | Return slip |
+|---|---|---|
+| ![Return form](docs/screenshots/return-form.png) | ![Completed return](docs/screenshots/return-completed.png) | ![Return slip](docs/screenshots/return-slip.png) |
+
 ## Customer dues
 
 A customer's page shows what they owe, how much more they can buy on credit, their unpaid invoices and the payments received. **Collect payment** takes cash, card or mobile money against the oldest invoices first (or one invoice, from its invoice page), never more than is due; cash goes into the collector's open register. Each payment has a printable **money receipt**, and the **statement** lists sales, payments, cancellations and refunds with a running balance for any period. The customer list can show only customers who owe money.

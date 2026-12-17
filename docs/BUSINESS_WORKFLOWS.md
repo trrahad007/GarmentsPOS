@@ -115,6 +115,8 @@ Stock effect: **only step 7**, and only the accepted quantity.
 
 Exchanges are handled as a return + a new sale in the same counter visit (v1); a combined exchange screen is a later enhancement.
 
+*Implementation (RET-01):* `SalesReturnService`. Find by exact invoice number (any sale, `sales.returns.create`). Returnable = sold − returned − quantities in pending returns. Refund per line = Round(qty × `NetUnitPrice`); the last units of a line refund exactly what is left of its `LineTotal`. Auto-complete when today ≤ sale date + `Sales.ReturnWindowDays` (default 7) and refund ≤ `Sales.ReturnAutoApproveLimit` (default ৳3,000); otherwise `PendingApproval`, managers notified, approval by a holder of `sales.returns.approve` who didn't take it (rejection needs a reason). Completion (one transaction): sale lines' `QuantityReturned`, resellable → `StockService.Increase(SalesReturn)` at the line's cost (average cost blended), damaged → `Rejections`; refund reduces the sale's due first (`Sale.DueReducedByReturns`), the rest is an outbound payment allocated to the return (`SalesReturn.RefundPaid` cache) by the chosen method — cash from the completer's own open register, never more than it holds. A sale with returns (or pending ones) can't be cancelled; a cancelled sale takes no returns.
+
 ## 4. Purchase return workflow
 
 **Owner:** `PurchaseReturnService`

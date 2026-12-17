@@ -46,11 +46,13 @@ internal sealed class PaymentAllocationConfiguration : IEntityTypeConfiguration<
             t.HasCheckConstraint("CK_PaymentAllocations_Amount", "[Amount] > 0");
             // Exactly one target. Each new target (sale, sales return, purchase return) joins this list.
             t.HasCheckConstraint("CK_PaymentAllocations_OneTarget",
-                "(CASE WHEN [GoodsReceiptId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SaleId] IS NULL THEN 0 ELSE 1 END) = 1");
+                "(CASE WHEN [GoodsReceiptId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SaleId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SalesReturnId] IS NULL THEN 0 ELSE 1 END) = 1");
         });
         builder.HasOne(a => a.GoodsReceipt).WithMany().HasForeignKey(a => a.GoodsReceiptId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasOne(a => a.Sale).WithMany().HasForeignKey(a => a.SaleId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasIndex(a => a.GoodsReceiptId);
+        builder.HasOne(a => a.SalesReturn).WithMany().HasForeignKey(a => a.SalesReturnId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasIndex(a => a.SaleId);
+        builder.HasIndex(a => a.SalesReturnId);
     }
 }

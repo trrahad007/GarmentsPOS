@@ -96,5 +96,9 @@ public sealed class PaymentAllocation : Entity
 
     public Sale? Sale { get; set; }
 
+    public int? SalesReturnId { get; set; }
+
+    public SalesReturn? SalesReturn { get; set; }
+
     public decimal Amount { get; set; }
 }

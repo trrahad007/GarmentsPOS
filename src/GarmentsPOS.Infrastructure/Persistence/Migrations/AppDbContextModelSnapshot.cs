@@ -817,6 +817,9 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Property<int?>("SaleId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SalesReturnId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GoodsReceiptId");
@@ -825,11 +828,13 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SaleId");
 
+                    b.HasIndex("SalesReturnId");
+
                     b.ToTable("PaymentAllocations", null, t =>
                         {
                             t.HasCheckConstraint("CK_PaymentAllocations_Amount", "[Amount] > 0");
 
-                            t.HasCheckConstraint("CK_PaymentAllocations_OneTarget", "(CASE WHEN [GoodsReceiptId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SaleId] IS NULL THEN 0 ELSE 1 END) = 1");
+                            t.HasCheckConstraint("CK_PaymentAllocations_OneTarget", "(CASE WHEN [GoodsReceiptId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SaleId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [SalesReturnId] IS NULL THEN 0 ELSE 1 END) = 1");
                         });
                 });
 
@@ -1893,6 +1898,10 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("DueReducedByReturns")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("GrandTotal")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -1918,6 +1927,10 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal>("PaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ReturnedAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -1981,6 +1994,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Sales_GrandTotal", "[GrandTotal] >= 0");
 
                             t.HasCheckConstraint("CK_Sales_PaidAmount", "[PaidAmount] >= 0");
+
+                            t.HasCheckConstraint("CK_Sales_Returned", "[ReturnedAmount] >= 0 AND [DueReducedByReturns] >= 0");
                         });
                 });
 
@@ -2043,6 +2058,186 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_SaleLines_Quantity", "[Quantity] > 0");
 
                             t.HasCheckConstraint("CK_SaleLines_Returned", "[QuantityReturned] >= 0 AND [QuantityReturned] <= [Quantity]");
+                        });
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SalesReturn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ApprovedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CreatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DueReduced")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MoneyRefund")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProcessedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("RefundPaid")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("RefundPaymentMethodId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RefundReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("RefundTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("RejectedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("ReturnAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ReturnNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("SaleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("UpdatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("RefundPaymentMethodId");
+
+                    b.HasIndex("ReturnNumber")
+                        .IsUnique();
+
+                    b.HasIndex("SaleId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("Status", "ReturnAt");
+
+                    b.ToTable("SalesReturns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SalesReturns_Amounts", "[RefundTotal] >= 0 AND [DueReduced] >= 0 AND [MoneyRefund] >= 0 AND [RefundPaid] >= 0");
+
+                            t.HasCheckConstraint("CK_SalesReturns_Rejected", "[Status] <> 'Rejected' OR ([RejectedAt] IS NOT NULL AND [RejectionReason] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SalesReturnLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("RefundAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("RejectionReasonId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SaleLineId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SalesReturnId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("VariantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RejectionReasonId");
+
+                    b.HasIndex("SaleLineId");
+
+                    b.HasIndex("SalesReturnId");
+
+                    b.HasIndex("VariantId");
+
+                    b.ToTable("SalesReturnLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SalesReturnLines_Damaged", "[Condition] <> 'Damaged' OR [RejectionReasonId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_SalesReturnLines_Quantity", "[Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_SalesReturnLines_Refund", "[RefundAmount] >= 0");
                         });
                 });
 
@@ -2397,11 +2592,18 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SaleId")
                         .OnDelete(DeleteBehavior.ClientNoAction);
 
+                    b.HasOne("GarmentsPOS.Domain.Sales.SalesReturn", "SalesReturn")
+                        .WithMany()
+                        .HasForeignKey("SalesReturnId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
                     b.Navigation("GoodsReceipt");
 
                     b.Navigation("Payment");
 
                     b.Navigation("Sale");
+
+                    b.Navigation("SalesReturn");
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.Rejection", b =>
@@ -2641,6 +2843,66 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Navigation("Variant");
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SalesReturn", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.People.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.Sales.PaymentMethod", null)
+                        .WithMany()
+                        .HasForeignKey("RefundPaymentMethodId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.Sales.Sale", "Sale")
+                        .WithMany()
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.Inventory.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Sale");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SalesReturnLine", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Inventory.RejectionReason", "RejectionReason")
+                        .WithMany()
+                        .HasForeignKey("RejectionReasonId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.Sales.SaleLine", "SaleLine")
+                        .WithMany()
+                        .HasForeignKey("SaleLineId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.Sales.SalesReturn", "SalesReturn")
+                        .WithMany("Lines")
+                        .HasForeignKey("SalesReturnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.Navigation("RejectionReason");
+
+                    b.Navigation("SaleLine");
+
+                    b.Navigation("SalesReturn");
+                });
+
             modelBuilder.Entity("GarmentsPOS.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.HasOne("GarmentsPOS.Domain.People.Employee", "Employee")
@@ -2735,6 +2997,11 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Sales.Sale", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.SalesReturn", b =>
                 {
                     b.Navigation("Lines");
                 });

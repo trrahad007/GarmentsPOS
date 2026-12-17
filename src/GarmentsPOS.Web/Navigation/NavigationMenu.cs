@@ -35,6 +35,7 @@ public static class NavigationMenu
         new("Point of sale", "shopping-cart", "Sales", "Pos", "Index", Permissions.Sales.Pos, SalesSection),
         new("Cash register", "wallet", "Sales", "Register", "Index", Permissions.Sales.RegisterOperate, SalesSection),
         new("Invoices", "file-text", "Sales", "Invoices", "Index", AnyPermissionPolicies.SalesHistory, SalesSection),
+        new("Returns", "inbox", "Sales", "Returns", "Index", AnyPermissionPolicies.SalesReturns, SalesSection),
         new("Register sessions", "receipt", "Sales", "RegisterSessions", "Index", Permissions.Sales.RegisterViewAll, SalesSection),
         new("Products", "package", "Catalog", "Products", "Index", Permissions.Catalog.View, CatalogSection),
         new("Catalog setup", "settings", "Catalog", "Setup", "Index", Permissions.Catalog.Manage, CatalogSection),

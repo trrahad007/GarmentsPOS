@@ -1,0 +1,138 @@
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ReturnFormViewModel
+@{
+    var s = Model.Sale;
+    ViewData["Title"] = $"Return from {s.InvoiceNumber}";
+    ViewData["Subtitle"] = $"{s.SaleAtLocal:d MMM yyyy} · {s.CustomerName ?? "Walk-in customer"} · total {Money.Format(s.GrandTotal)}{(s.DueAmount > 0 ? $", {Money.Format(s.DueAmount)} still due" : "")}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Returns", Url.Action("Index")), new(s.InvoiceNumber) };
+    var index = 0;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (!s.CanReturn)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("inbox", "Nothing to return", s.Status == SaleStatus.Cancelled ? $"{s.InvoiceNumber} was cancelled." : $"Everything on {s.InvoiceNumber} has already been returned or is waiting for approval.")' />
+    </section>
+}
+else
+{
+    <div class="gp-alert @(s.WithinWindow ? "gp-alert--info" : "gp-alert--warning")" role="status">
+        @(s.WithinWindow
+            ? $"Within the return window: refunds up to {Money.Format(s.AutoApproveLimit)} are done straight away; larger ones wait for a manager."
+            : "Outside the return window: a manager has to approve this return before anything is refunded.")
+    </div>
+
+    <form method="post" asp-action="Create" asp-route-sale="@s.SaleId">
+        <section class="gp-panel" aria-labelledby="ret-items">
+            <div class="gp-panel__header"><h2 id="ret-items">Items coming back</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col" class="gp-num">Sold</th>
+                            <th scope="col" class="gp-num">Can return</th>
+                            <th scope="col" class="gp-num">Refund each</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Condition</th>
+                            <th scope="col">If damaged</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in s.Lines)
+                        {
+                            var input = Model.InputFor(line.SaleLineId);
+                            <tr>
+                                <td>
+                                    @line.ProductName <span class="gp-muted gp-cell-note">@line.ColorName · @line.SizeName · @line.Sku</span>
+                                    @if (line.Returned + line.Pending > 0)
+                                    {
+                                        <span class="gp-muted gp-cell-note">@line.Returned returned@(line.Pending > 0 ? $", {line.Pending} waiting" : "")</span>
+                                    }
+                                </td>
+                                <td class="gp-num">@line.Sold</td>
+                                <td class="gp-num">@line.Returnable</td>
+                                <td class="gp-num">@Money.Format(Math.Round(line.NetUnitPrice, 2, MidpointRounding.AwayFromZero))</td>
+                                @if (line.Returnable == 0)
+                                {
+                                    <td colspan="3" class="gp-muted">Nothing left to return</td>
+                                }
+                                else
+                                {
+                                    <td>
+                                        <input type="hidden" name="Return.Lines[@index].SaleLineId" value="@line.SaleLineId" />
+                                        <label class="gp-visually-hidden" for="ret-qty-@index">Quantity of @line.ProductName</label>
+                                        <input class="gp-input gp-input--qty" id="ret-qty-@index" type="number" name="Return.Lines[@index].Quantity" min="0" max="@line.Returnable" step="1" value="@(input?.Quantity ?? 0)" />
+                                    </td>
+                                    <td>
+                                        <label class="gp-visually-hidden" for="ret-cond-@index">Condition of @line.ProductName</label>
+                                        <select class="gp-input" id="ret-cond-@index" name="Return.Lines[@index].Condition">
+                                            <option value="Resellable" selected="@(input?.Condition != ReturnCondition.Damaged)">Back to stock</option>
+                                            <option value="Damaged" selected="@(input?.Condition == ReturnCondition.Damaged)">Damaged</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <label class="gp-visually-hidden" for="ret-reason-@index">What is wrong with @line.ProductName</label>
+                                        <select class="gp-input" id="ret-reason-@index" name="Return.Lines[@index].RejectionReasonId">
+                                            <option value="">—</option>
+                                            @foreach (var (id, name) in Model.DamageReasons)
+                                            {
+                                                <option value="@id" selected="@(input?.RejectionReasonId == id)">@name</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    index++;
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="gp-panel gp-form-panel" aria-labelledby="ret-refund">
+            <div class="gp-panel__header"><h2 id="ret-refund">Reason and refund</h2></div>
+            <div class="gp-form">
+                <div class="gp-field">
+                    <label class="gp-label" for="ret-why">Why is it coming back?</label>
+                    <textarea class="gp-input gp-textarea" id="ret-why" name="Return.Reason" rows="2" maxlength="500" required>@Model.Input.Reason</textarea>
+                </div>
+                <p class="gp-hint">The refund is worked out from the invoice (each item's price after discounts). @(s.DueAmount > 0 ? $"It first reduces the {Money.Format(s.DueAmount)} still due; only the rest is paid back." : "")</p>
+                <div class="gp-form__row">
+                    <div class="gp-field">
+                        <label class="gp-label" for="ret-method">Pay money back by</label>
+                        <select class="gp-input" id="ret-method" name="Return.RefundPaymentMethodId">
+                            @foreach (var m in Model.Methods)
+                            {
+                                <option value="@m.Id" selected="@(Model.Input.RefundPaymentMethodId is null ? m.IsCash : Model.Input.RefundPaymentMethodId == m.Id)">@m.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="gp-field">
+                        <label class="gp-label" for="ret-ref">Reference</label>
+                        <input class="gp-input" id="ret-ref" name="Return.RefundReference" value="@Model.Input.RefundReference" maxlength="100" autocomplete="off" />
+                        <p class="gp-hint">For card or mobile refunds: the slip or transaction ID.</p>
+                    </div>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--primary">Record return</button>
+                    <a class="gp-button gp-button--ghost" asp-action="Index">Back</a>
+                </div>
+            </div>
+        </section>
+    </form>
+}

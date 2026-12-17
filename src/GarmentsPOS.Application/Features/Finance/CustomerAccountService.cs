@@ -165,6 +165,7 @@ public sealed class CustomerAccountService(
             {
                 p.PaymentNumber, p.PaidAt, p.Direction, p.Amount, Method = p.PaymentMethod!.Name, p.TransactionReference,
                 Invoices = p.Allocations.Where(a => a.Sale != null).Select(a => new { a.SaleId, a.Sale!.InvoiceNumber }).ToList(),
+                Returns = p.Allocations.Where(a => a.SalesReturn != null).Select(a => a.SalesReturn!.ReturnNumber).ToList(),
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
@@ -180,11 +181,20 @@ public sealed class CustomerAccountService(
 
         foreach (var p in moneys)
         {
-            var invoices = string.Join(", ", p.Invoices.Select(i => i.InvoiceNumber));
+            var invoices = string.Join(", ", p.Invoices.Select(i => i.InvoiceNumber).Concat(p.Returns));
             var saleId = p.Invoices.Count == 1 ? p.Invoices[0].SaleId : null;
             raw.Add(p.Direction == PaymentDirection.Inbound
                 ? (p.PaidAt, 1, StatementEntryKind.Payment, p.PaymentNumber, $"{p.Method} received{(invoices.Length == 0 ? "" : $" for {invoices}")}", 0m, p.Amount, saleId)
                 : (p.PaidAt, 3, StatementEntryKind.Refund, p.PaymentNumber, $"{p.Method} refunded{(invoices.Length == 0 ? "" : $" for {invoices}")}", p.Amount, 0m, saleId));
+        }
+
+        var returns = await db.SalesReturns.AsNoTracking()
+            .Where(r => r.CustomerId == customerId && r.Status == SalesReturnStatus.Completed && r.ApprovedAt != null)
+            .Select(r => new { r.Id, r.ReturnNumber, r.ApprovedAt, r.RefundTotal, r.SaleId, r.Sale!.InvoiceNumber, Items = r.Lines.Sum(l => l.Quantity) })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var r in returns)
+        {
+            raw.Add((r.ApprovedAt!.Value, 2, StatementEntryKind.Return, r.ReturnNumber, $"Return of {r.Items} item{(r.Items == 1 ? "" : "s")} from {r.InvoiceNumber}", 0m, r.RefundTotal, r.SaleId));
         }
 
         var end = to ?? calendar.Today;

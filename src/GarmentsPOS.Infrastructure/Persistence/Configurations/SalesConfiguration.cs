@@ -65,6 +65,7 @@ internal sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
             t.HasCheckConstraint("CK_Sales_PaidAmount", "[PaidAmount] >= 0");
             t.HasCheckConstraint("CK_Sales_DueAmount", "[DueAmount] >= 0");
             t.HasCheckConstraint("CK_Sales_ChangeGiven", "[ChangeGiven] >= 0");
+            t.HasCheckConstraint("CK_Sales_Returned", "[ReturnedAmount] >= 0 AND [DueReducedByReturns] >= 0");
         });
         builder.Property(s => s.InvoiceNumber).HasMaxLength(30).IsRequired();
         builder.Property(s => s.Notes).HasMaxLength(Sale.NotesLength);
@@ -101,6 +102,55 @@ internal sealed class SaleLineConfiguration : IEntityTypeConfiguration<SaleLine>
         builder.Property(l => l.NetUnitPrice).HasPrecision(18, 4);
         builder.Property(l => l.UnitCost).HasPrecision(18, 4);
         builder.HasOne(l => l.Variant).WithMany().HasForeignKey(l => l.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => l.VariantId);
+    }
+}
+
+internal sealed class SalesReturnConfiguration : IEntityTypeConfiguration<SalesReturn>
+{
+    public void Configure(EntityTypeBuilder<SalesReturn> builder)
+    {
+        builder.ToTable("SalesReturns", t =>
+        {
+            t.HasCheckConstraint("CK_SalesReturns_Amounts", "[RefundTotal] >= 0 AND [DueReduced] >= 0 AND [MoneyRefund] >= 0 AND [RefundPaid] >= 0");
+            t.HasCheckConstraint("CK_SalesReturns_Rejected", "[Status] <> 'Rejected' OR ([RejectedAt] IS NOT NULL AND [RejectionReason] IS NOT NULL)");
+        });
+        builder.Property(r => r.ReturnNumber).HasMaxLength(30).IsRequired();
+        builder.Property(r => r.Reason).HasMaxLength(SalesReturn.ReasonLength).IsRequired();
+        builder.Property(r => r.RejectionReason).HasMaxLength(SalesReturn.ReasonLength);
+        builder.Property(r => r.RefundReference).HasMaxLength(100);
+        builder.Property(r => r.ProcessedById).HasMaxLength(450);
+        builder.Property(r => r.ApprovedById).HasMaxLength(450);
+        builder.Property(r => r.RejectedById).HasMaxLength(450);
+        builder.Property(r => r.Version).IsConcurrencyToken();
+
+        builder.HasOne(r => r.Sale).WithMany().HasForeignKey(r => r.SaleId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(r => r.Customer).WithMany().HasForeignKey(r => r.CustomerId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<GarmentsPOS.Domain.Inventory.Warehouse>().WithMany().HasForeignKey(r => r.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<PaymentMethod>().WithMany().HasForeignKey(r => r.RefundPaymentMethodId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasMany(r => r.Lines).WithOne(l => l.SalesReturn).HasForeignKey(l => l.SalesReturnId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(r => r.ReturnNumber).IsUnique();
+        builder.HasIndex(r => r.SaleId);
+        builder.HasIndex(r => new { r.Status, r.ReturnAt });
+    }
+}
+
+internal sealed class SalesReturnLineConfiguration : IEntityTypeConfiguration<SalesReturnLine>
+{
+    public void Configure(EntityTypeBuilder<SalesReturnLine> builder)
+    {
+        builder.ToTable("SalesReturnLines", t =>
+        {
+            t.HasCheckConstraint("CK_SalesReturnLines_Quantity", "[Quantity] > 0");
+            t.HasCheckConstraint("CK_SalesReturnLines_Refund", "[RefundAmount] >= 0");
+            t.HasCheckConstraint("CK_SalesReturnLines_Damaged", "[Condition] <> 'Damaged' OR [RejectionReasonId] IS NOT NULL");
+        });
+        builder.Property(l => l.UnitCost).HasPrecision(18, 4);
+        builder.HasOne(l => l.SaleLine).WithMany().HasForeignKey(l => l.SaleLineId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<GarmentsPOS.Domain.Catalog.ProductVariant>().WithMany().HasForeignKey(l => l.VariantId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(l => l.RejectionReason).WithMany().HasForeignKey(l => l.RejectionReasonId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => l.SaleLineId);
         builder.HasIndex(l => l.VariantId);
     }
 }

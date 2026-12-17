@@ -1493,3 +1493,12 @@ td.gp-qty--inactive {
 .gp-form > p {
     margin: 0;
 }
+
+/* ---- Sales returns (RET-01) ---- */
+.gp-input--qty {
+    width: 5.5rem;
+}
+
+.gp-form--flush {
+    padding: 0;
+}
