@@ -9,7 +9,7 @@ public enum ActiveFilter
     Inactive,
 }
 
-public sealed record SupplierQuery(string? Search = null, ActiveFilter Status = ActiveFilter.All, int? Page = null, int? PageSize = null);
+public sealed record SupplierQuery(string? Search = null, ActiveFilter Status = ActiveFilter.All, int? Page = null, int? PageSize = null, bool Owed = false);
 
 public sealed record SupplierRow(
     int Id,

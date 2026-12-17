@@ -1,0 +1,88 @@
+@using GarmentsPOS.Application.Features.Finance
+@using GarmentsPOS.Web.Formatting
+@model SupplierStatement
+@{
+    ViewData["Title"] = "Statement";
+    ViewData["Subtitle"] = $"{Model.Name} · {Model.Code} · {(Model.From is { } f ? $"{f:d MMM yyyy} – " : "up to ")}{Model.To:d MMM yyyy}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb>
+    {
+        new("People"), new("Suppliers", Url.Action("Index", "Suppliers")),
+        new(Model.Name, Url.Action("Details", "Suppliers", new { id = Model.SupplierId })), new("Statement"),
+    };
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Statement" asp-route-supplierId="@Model.SupplierId">
+        <label class="gp-visually-hidden" for="ss-from">From</label>
+        <input class="gp-input" id="ss-from" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+        <label class="gp-visually-hidden" for="ss-to">To</label>
+        <input class="gp-input" id="ss-to" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" />
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+    </form>
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Opening balance</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.OpeningBalance)</div>
+            <div class="gp-figure__note">@(Model.From is { } from ? $"Owed before {from:d MMM yyyy}" : "From the first delivery")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Goods received</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.TotalOwed)</div>
+            <div class="gp-figure__note">Accepted value</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Paid</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.TotalPaid)</div>
+            <div class="gp-figure__note">Payments made</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Closing balance</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(Model.ClosingBalance)</div>
+            <div class="gp-figure__note">Owed on @Model.To.ToString("d MMM yyyy")</div>
+        </div>
+    </div>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("file-text", "Nothing in this period", "Deliveries and payments for this supplier appear here.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Document</th>
+                        <th scope="col">Details</th>
+                        <th scope="col" class="gp-num">Owed</th>
+                        <th scope="col" class="gp-num">Paid</th>
+                        <th scope="col" class="gp-num">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Entries)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@e.AtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td class="gp-nowrap">
+                                @if (e.Kind == SupplierStatementEntryKind.GoodsReceived && e.GoodsReceiptId is { } receiptId)
+                                {
+                                    <a class="gp-link" asp-area="Purchasing" asp-controller="Receipts" asp-action="Details" asp-route-id="@receiptId">@e.Document</a>
+                                }
+                                else
+                                {
+                                    @e.Document
+                                }
+                            </td>
+                            <td class="gp-cell-wrap">@e.Description</td>
+                            <td class="gp-num">@(e.Owed > 0 ? Money.Format(e.Owed) : "")</td>
+                            <td class="gp-num">@(e.Paid > 0 ? Money.Format(e.Paid) : "")</td>
+                            <td class="gp-num">@Money.Format(e.Balance)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

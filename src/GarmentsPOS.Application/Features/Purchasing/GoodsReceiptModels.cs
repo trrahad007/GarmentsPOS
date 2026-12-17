@@ -90,8 +90,12 @@ public sealed record GoodsReceiptDetails(
     string? ReceivedBy,
     string? Notes,
     decimal AcceptedTotal,
-    IReadOnlyList<GoodsReceiptLineView> Lines)
+    IReadOnlyList<GoodsReceiptLineView> Lines,
+    decimal PaidAmount = 0m,
+    int SupplierId = 0)
 {
+    public decimal Outstanding => AcceptedTotal - PaidAmount;
+
     public int UnitsReceived => Lines.Sum(l => l.QuantityReceived);
 
     public int UnitsAccepted => Lines.Sum(l => l.QuantityAccepted);

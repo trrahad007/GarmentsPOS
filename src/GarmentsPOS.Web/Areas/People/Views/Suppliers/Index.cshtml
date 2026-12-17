@@ -26,6 +26,13 @@
             <option value="Active" selected="@(q.Status == ActiveFilter.Active)">Active only</option>
             <option value="Inactive" selected="@(q.Status == ActiveFilter.Inactive)">Inactive only</option>
         </select>
+        @if (Model.SeesBalances)
+        {
+            <label class="gp-check--inline">
+                <input type="checkbox" name="owed" value="true" checked="@Model.Query.Owed" />
+                <span>We owe money</span>
+            </label>
+        }
         <button type="submit" class="gp-button gp-button--secondary">Search</button>
         @if (Model.IsFiltered)
         {
@@ -50,6 +57,10 @@
                         <th scope="col">Phone</th>
                         <th scope="col">Payment terms</th>
                         <th scope="col" class="gp-num">Portal logins</th>
+                        @if (Model.SeesBalances)
+                        {
+                            <th scope="col" class="gp-num">We owe</th>
+                        }
                         <th scope="col">Status</th>
                     </tr>
                 </thead>
@@ -71,6 +82,10 @@
                             <td>@(s.Phone ?? "—")</td>
                             <td>@SupplierLabels.Terms(s.PaymentTermsDays)</td>
                             <td class="gp-num">@s.PortalAccounts</td>
+                            @if (Model.SeesBalances)
+                            {
+                                <td class="gp-num">@(Model.PayableTo(s.Id) is > 0m and var owed ? GarmentsPOS.Web.Formatting.Money.Format(owed) : "—")</td>
+                            }
                             <td><span class="gp-badge @(s.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(s.IsActive ? "Active" : "Inactive")</span></td>
                         </tr>
                     }

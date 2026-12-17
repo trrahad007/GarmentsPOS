@@ -149,6 +149,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - `SalesReturnService`: `FindSaleAsync` (exact invoice number, any sale), `GetReturnableAsync`, `CreateAsync` (server-priced lines; auto-completes in window and under the limit from `AppSettings.GetReturnPolicyAsync`, else `PendingApproval` + manager notification), `ApproveAsync`/`RejectAsync` (`sales.returns.approve`, never the taker, version-checked), `ListAsync`/`GetAsync` (`Visible()`: view.all or approve = all, else own), `ForSaleAsync`.
 - Completion is one transaction: `SaleLine.QuantityReturned`, `StockService.IncreaseAsync(SalesReturn)` by `VariantId` with `AverageCost.Blend`, `Rejections` for damaged, due first (`Sale.DueReducedByReturns`, so Due = Grand − Paid − DueReducedByReturns), then `PaymentService.PostAsync` Outbound → `AllocationTarget.SalesReturn` (`SalesReturn.RefundPaid` cache). Pending returns reserve their quantities; claiming the sale's version stops two returns taking the same items.
 
+## Supplier payables (FIN-03)
+- `SupplierAccountService` (Application/Features/Finance): reads need `finance.balances.view` (else null/empty: inventory officers see suppliers, not money); `PayAsync` needs `finance.supplierpayments.create` (Manager), amount ≤ owed, oldest receipts first or one `GoodsReceiptId`, cash through the payer's own open session if any (drawer guarded) else no session; `StatementAsync` (receipts owed, payments paid, voided payments excluded), `VoucherAsync` (own supplier only). Receipt outstanding is computed in memory (no SQL comparison of two decimal columns on SQLite).
+- Pages: `SupplierAccountsController` (`People/Suppliers/{supplierId}/pay|statement|vouchers/{paymentId}`; A4 voucher via `_PrintLayout` + `print-a4.css`), supplier list `owed=true` + "We owe" column, receipt page paid status and "Pay this receipt". Long statement descriptions use `.gp-cell-wrap`.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -1,4 +1,6 @@
+@using GarmentsPOS.Domain.Finance
 @using GarmentsPOS.Web.Areas.People.ViewModels
+@using GarmentsPOS.Web.Formatting
 @model SupplierDetailsViewModel
 @{
     var s = Model.Supplier;
@@ -37,6 +39,14 @@
 {
     <div class="gp-alert gp-alert--warning" role="status">
         This supplier is inactive: it can't receive new purchase orders and its portal logins can't sign in.
+    </div>
+}
+
+@if (Model.JustPaid is { } justPaid)
+{
+    <div class="gp-alert gp-alert--success" role="status">
+        @justPaid.PaymentNumber recorded: @Money.Format(justPaid.Amount) by @justPaid.Method.
+        <a class="gp-link" asp-controller="SupplierAccounts" asp-action="Voucher" asp-route-supplierId="@s.Id" asp-route-paymentId="@justPaid.PaymentId" asp-route-auto="true" target="_blank" rel="noopener">Print payment voucher</a>
     </div>
 }
 
@@ -101,3 +111,86 @@
         </div>
     }
 </section>
+
+@if (Model.Account is { } account)
+{
+    <section class="gp-panel" aria-labelledby="sup-account">
+        <div class="gp-panel__header">
+            <h2 id="sup-account">Account</h2>
+            <div class="gp-page-actions">
+                <a class="gp-button gp-button--secondary" asp-controller="SupplierAccounts" asp-action="Statement" asp-route-supplierId="@s.Id">Statement</a>
+                @if (Model.CanPay && account.TotalPayable > 0)
+                {
+                    <a class="gp-button gp-button--primary" asp-controller="SupplierAccounts" asp-action="Pay" asp-route-supplierId="@s.Id">Pay supplier</a>
+                }
+            </div>
+        </div>
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">We owe</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(account.TotalPayable)</div>
+                <div class="gp-figure__note">@account.OpenReceipts.Count unpaid receipt@(account.OpenReceipts.Count == 1 ? "" : "s")</div>
+            </div>
+        </div>
+        @if (account.OpenReceipts.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Unpaid receipt</th>
+                            <th scope="col">Their invoice</th>
+                            <th scope="col">Received</th>
+                            <th scope="col" class="gp-num">Value</th>
+                            <th scope="col" class="gp-num">Owed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in account.OpenReceipts)
+                        {
+                            <tr>
+                                <td><a class="gp-link gp-nowrap" asp-area="Purchasing" asp-controller="Receipts" asp-action="Details" asp-route-id="@r.GoodsReceiptId">@r.GrnNumber</a></td>
+                                <td>@(r.SupplierInvoiceNumber ?? "—")</td>
+                                <td class="gp-nowrap">@r.ReceivedAtLocal.ToString("d MMM yyyy")</td>
+                                <td class="gp-num">@Money.Format(r.AcceptedTotal)</td>
+                                <td class="gp-num">@Money.Format(r.Outstanding)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @if (account.RecentPayments.Count > 0)
+    {
+        <section class="gp-panel" aria-labelledby="sup-payments">
+            <div class="gp-panel__header"><h2 id="sup-payments">Payments made</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Payment</th>
+                            <th scope="col">When</th>
+                            <th scope="col">Method</th>
+                            <th scope="col" class="gp-num">Amount</th>
+                            <th scope="col"><span class="gp-visually-hidden">Voucher</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in account.RecentPayments)
+                        {
+                            <tr>
+                                <td class="gp-nowrap">@p.PaymentNumber@if (p.Status == PaymentStatus.Voided) { <span class="gp-badge gp-badge--danger">Voided</span> }</td>
+                                <td class="gp-nowrap">@p.PaidAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                                <td>@p.Method</td>
+                                <td class="gp-num">@Money.Format(p.Amount)</td>
+                                <td><span class="gp-row-actions"><a class="gp-link" asp-controller="SupplierAccounts" asp-action="Voucher" asp-route-supplierId="@s.Id" asp-route-paymentId="@p.PaymentId" target="_blank" rel="noopener">Voucher</a></span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}
