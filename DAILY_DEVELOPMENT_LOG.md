@@ -193,3 +193,6 @@
   - **Next task:** INV-06 stock transfers, or RPT-02 profit and loss.
 - **22:28:** The owner approved; merged PR #37 (`28d2b3f`) after its last CI run and started INV-06 on `claude/stock-transfers`.
 - **22:37:** Completed **INV-06** stock transfers: `StockTransfer`/`StockTransferLine` (migration `AddStockTransfers`), `StockTransferService` (posted on save, both sides or nothing, rows in (variant, warehouse) order against deadlocks, average cost unchanged, one "move back" per transfer), shared `VariantCodes` lookup now used by adjustments too, Inventory → Transfers pages. New SQL Server test: 16 transfers racing in opposite directions.
+  - **Branch:** `claude/stock-transfers` · commit `fdf3777` · PR [#38](https://github.com/trrahad007/GarmentsPOS/pull/38)
+  - **Build:** 0 warnings. **Tests:** local 1025 passed / 17 skipped; **CI 1042/1042 passed**, including the new SQL Server transfer race.
+  - **Next task:** RPT-02 profit and loss, or DSH-01 date-range filter (needed by the sales reports).
