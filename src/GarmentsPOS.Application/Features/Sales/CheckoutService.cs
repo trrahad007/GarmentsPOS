@@ -131,7 +131,7 @@ public sealed class CheckoutService(
         }
 
         // 4. Tenders: card and mobile money can't exceed the total; cash over the total is change.
-        if (await TenderErrorAsync(request.Tenders, sale.GrandTotal, cancellationToken).ConfigureAwait(false) is { } tenderError)
+        if (await TenderErrorAsync(request.Tenders, sale.GrandTotal, request.AllowExchangeCredit, cancellationToken).ConfigureAwait(false) is { } tenderError)
         {
             return Result<CheckoutResult>.Fail(tenderError);
         }
@@ -156,7 +156,12 @@ public sealed class CheckoutService(
         }
 
         // 6. One transaction for the invoice, the stock and the money.
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        // Joins the caller's transaction (an exchange) when there is one; otherwise owns its own.
+        var ownTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false)
+            : null;
+        await using var transactionScope = ownTransaction;
+        var transaction = db.Database.CurrentTransaction!;
         var record = new Sale
         {
             InvoiceNumber = await numbers.NextAsync(DocumentType.Invoice, cancellationToken).ConfigureAwait(false),
@@ -195,6 +200,11 @@ public sealed class CheckoutService(
         catch (DbUpdateException)
         {
             // The same checkout may have been submitted twice at once, with the other request saving first.
+            if (ownTransaction is null)
+            {
+                throw;
+            }
+
             await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
             db.Sales.Remove(record); // an added, unsaved row: this only stops tracking it
             if (!await KeyUsedElsewhereAsync(request.IdempotencyKey, cancellationToken).ConfigureAwait(false))
@@ -236,7 +246,8 @@ public sealed class CheckoutService(
             }
 
             var posted = await payments.PostAsync(new PaymentRequest(PaymentDirection.Inbound, tender.PaymentMethodId, amount,
-                [new AllocationRequest(AllocationTarget.Sale, record.Id, amount)], tender.Reference, request.CustomerId, null, session.Id), cancellationToken).ConfigureAwait(false);
+                [new AllocationRequest(AllocationTarget.Sale, record.Id, amount)], tender.Reference, request.CustomerId, null, session.Id,
+                AllowInternalMethod: request.AllowExchangeCredit), cancellationToken).ConfigureAwait(false);
             if (posted.IsFailure)
             {
                 await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
@@ -244,7 +255,10 @@ public sealed class CheckoutService(
             }
         }
 
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        if (ownTransaction is not null)
+        {
+            await ownTransaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
         return Result<CheckoutResult>.Success(new CheckoutResult(record.Id, record.InvoiceNumber, record.GrandTotal, record.PaidAmount, record.DueAmount, change, false));
     }
 
@@ -291,7 +305,7 @@ public sealed class CheckoutService(
     private static List<PricingLine> ToPricing(IReadOnlyList<CartLine> lines, Dictionary<int, VariantInfo> variants) =>
         lines.Select(l => new PricingLine(l.VariantId, l.Quantity, variants[l.VariantId].SellingPrice, l.LineDiscount)).ToList();
 
-    private async Task<Error?> TenderErrorAsync(IReadOnlyList<Tender> tenders, decimal total, CancellationToken cancellationToken)
+    private async Task<Error?> TenderErrorAsync(IReadOnlyList<Tender> tenders, decimal total, bool allowInternal, CancellationToken cancellationToken)
     {
         if (tenders.Any(t => t.Amount <= 0m || decimal.Round(t.Amount, 2) != t.Amount))
         {
@@ -299,7 +313,7 @@ public sealed class CheckoutService(
         }
 
         var ids = tenders.Select(t => t.PaymentMethodId).Distinct().ToList();
-        var methods = await db.PaymentMethods.AsNoTracking().Where(m => ids.Contains(m.Id) && m.IsActive)
+        var methods = await db.PaymentMethods.AsNoTracking().Where(m => ids.Contains(m.Id) && m.IsActive && (allowInternal || !m.IsInternal))
             .ToDictionaryAsync(m => m.Id, cancellationToken).ConfigureAwait(false);
         if (methods.Count != ids.Count)
         {

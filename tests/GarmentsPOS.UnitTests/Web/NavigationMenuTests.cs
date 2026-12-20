@@ -14,7 +14,7 @@ public sealed class NavigationMenuTests
 
         // Sales staff may look products up, but the setup link needs catalog.manage.
         var items = groups.SelectMany(g => g).Select(x => (x.Item.Area, x.Item.Controller, x.Title)).ToList();
-        Assert.Equal([("Sales", "Dashboard", "Dashboard"), ("Sales", "Pos", "Point of sale"), ("Sales", "Register", "Cash register"), ("Sales", "Invoices", "Invoices"), ("Sales", "Returns", "Returns"), ("Catalog", "Products", "Products"), ("People", "Customers", "Customers"), ("Reports", "Sales", "Sales report")], items);
+        Assert.Equal([("Sales", "Dashboard", "Dashboard"), ("Sales", "Pos", "Point of sale"), ("Sales", "Register", "Cash register"), ("Sales", "Invoices", "Invoices"), ("Sales", "Returns", "Returns"), ("Sales", "Exchanges", "Exchange"), ("Catalog", "Products", "Products"), ("People", "Customers", "Customers"), ("Reports", "Sales", "Sales report")], items);
         Assert.DoesNotContain(NavigationMenu.For(Principal(Roles.Supplier)).SelectMany(g => g), x => x.Item.Area == "Catalog");
     }
 

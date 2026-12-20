@@ -46,7 +46,8 @@ public sealed record SalesReturnRequest(
     IReadOnlyList<ReturnLineRequest> Lines,
     string? Reason,
     int? RefundPaymentMethodId = null,
-    string? RefundReference = null);
+    string? RefundReference = null,
+    bool ExchangeCredit = false);
 
 public sealed record SalesReturnCreated(int Id, string ReturnNumber, SalesReturnStatus Status, decimal RefundTotal, decimal MoneyRefund);
 

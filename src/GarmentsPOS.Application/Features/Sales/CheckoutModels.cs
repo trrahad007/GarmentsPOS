@@ -16,7 +16,8 @@ public sealed record CheckoutRequest(
     Discount? InvoiceDiscount = null,
     int? CustomerId = null,
     ManagerOverride? Override = null,
-    string? Notes = null);
+    string? Notes = null,
+    bool AllowExchangeCredit = false);
 
 public sealed record CheckoutResult(int SaleId, string InvoiceNumber, decimal GrandTotal, decimal Paid, decimal Due, decimal Change, bool WasRepeat);
 

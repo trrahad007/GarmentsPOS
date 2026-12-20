@@ -32,7 +32,7 @@ public sealed class PosQueryService(IApplicationDbContext db, ICurrentUser curre
                 .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<PosPaymentMethod>> PaymentMethodsAsync(CancellationToken cancellationToken = default) =>
-        await db.PaymentMethods.AsNoTracking().Where(m => m.IsActive).OrderBy(m => m.SortOrder).ThenBy(m => m.Name)
+        await db.PaymentMethods.AsNoTracking().Where(m => m.IsActive && !m.IsInternal).OrderBy(m => m.SortOrder).ThenBy(m => m.Name)
             .Select(m => new PosPaymentMethod(m.Id, m.Name, m.IsCash, m.RequiresReference)).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<PosCategory>> CategoriesAsync(CancellationToken cancellationToken = default) =>

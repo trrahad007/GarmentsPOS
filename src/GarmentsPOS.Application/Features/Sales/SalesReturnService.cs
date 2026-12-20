@@ -125,7 +125,12 @@ public sealed class SalesReturnService(
             return Fail("return.damage_reason", "Choose an active damage reason.");
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        // Joins the caller's transaction (an exchange) when there is one; otherwise owns its own.
+        var ownTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false)
+            : null;
+        await using var transactionScope = ownTransaction;
+        var transaction = db.Database.CurrentTransaction!;
         var sale = await db.Sales.Include(s => s.Lines).SingleOrDefaultAsync(s => s.Id == request.SaleId, cancellationToken).ConfigureAwait(false);
         if (sale is null)
         {
@@ -145,7 +150,7 @@ public sealed class SalesReturnService(
 
         var refundTotal = priced.Value.Sum(l => l.RefundAmount);
         var moneyEstimate = Math.Max(0m, refundTotal - sale.DueAmount);
-        if (moneyEstimate > 0m && await RefundMethodErrorAsync(request.RefundPaymentMethodId, cancellationToken).ConfigureAwait(false) is { } methodError)
+        if (moneyEstimate > 0m && await RefundMethodErrorAsync(request.RefundPaymentMethodId, request.ExchangeCredit, cancellationToken).ConfigureAwait(false) is { } methodError)
         {
             return Result<SalesReturnCreated>.Fail(methodError);
         }
@@ -174,7 +179,7 @@ public sealed class SalesReturnService(
         var policy = await settings.GetReturnPolicyAsync(cancellationToken).ConfigureAwait(false);
         if (WithinWindow(sale.BusinessDate, policy.WindowDays) && refundTotal <= policy.AutoApproveLimit)
         {
-            var completed = await CompleteAsync(record, sale, approvedBy: null, cancellationToken).ConfigureAwait(false);
+            var completed = await CompleteAsync(record, sale, approvedBy: null, cancellationToken, request.ExchangeCredit).ConfigureAwait(false);
             if (completed.IsFailure)
             {
                 await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
@@ -190,7 +195,11 @@ public sealed class SalesReturnService(
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        if (ownTransaction is not null)
+        {
+            await ownTransaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         return Result<SalesReturnCreated>.Success(new SalesReturnCreated(record.Id, record.ReturnNumber, record.Status, record.RefundTotal, record.MoneyRefund));
     }
 
@@ -373,7 +382,7 @@ public sealed class SalesReturnService(
     /// Moves the goods and the money for a return inside the caller's transaction. The returnable quantities are checked
     /// again (other returns may have completed since this one was taken).
     /// </summary>
-    private async Task<Result> CompleteAsync(SalesReturn record, Sale sale, string? approvedBy, CancellationToken cancellationToken)
+    private async Task<Result> CompleteAsync(SalesReturn record, Sale sale, string? approvedBy, CancellationToken cancellationToken, bool exchangeCredit = false)
     {
         var pending = await PendingQuantitiesAsync(sale.Id, record.Id, cancellationToken).ConfigureAwait(false);
         foreach (var line in record.Lines)
@@ -388,7 +397,7 @@ public sealed class SalesReturnService(
         // The refund first clears what is still due on the sale; the rest goes back to the customer.
         var dueReduced = Math.Min(record.RefundTotal, sale.DueAmount);
         var money = record.RefundTotal - dueReduced;
-        if (money > 0m && await RefundMethodErrorAsync(record.RefundPaymentMethodId, cancellationToken).ConfigureAwait(false) is { } methodError)
+        if (money > 0m && await RefundMethodErrorAsync(record.RefundPaymentMethodId, exchangeCredit, cancellationToken).ConfigureAwait(false) is { } methodError)
         {
             return Result.Fail(methodError);
         }
@@ -470,7 +479,8 @@ public sealed class SalesReturnService(
         {
             var posted = await payments.PostAsync(new PaymentRequest(PaymentDirection.Outbound, record.RefundPaymentMethodId!.Value, money,
                 [new AllocationRequest(AllocationTarget.SalesReturn, record.Id, money)],
-                record.RefundReference, record.CustomerId, null, session, $"Refund for {record.ReturnNumber} ({sale.InvoiceNumber})"),
+                record.RefundReference, record.CustomerId, null, session, $"Refund for {record.ReturnNumber} ({sale.InvoiceNumber})",
+                AllowInternalMethod: exchangeCredit),
                 cancellationToken).ConfigureAwait(false);
             if (posted.IsFailure)
             {
@@ -479,6 +489,45 @@ public sealed class SalesReturnService(
         }
 
         return Result.Success();
+    }
+
+    /// <summary>
+    /// What a return would refund (for an exchange quote, RET-03): the money part after the sale's due is reduced first,
+    /// and the due reduced. Nothing is saved.
+    /// </summary>
+    public async Task<Result<(decimal Money, decimal DueReduced)>> QuoteRefundAsync(int saleId, IReadOnlyList<ReturnLineRequest> lines, CancellationToken cancellationToken = default)
+    {
+        if (!currentUser.HasPermission(Permissions.Sales.ReturnsCreate))
+        {
+            return Result<(decimal, decimal)>.Fail(SalesReturnErrors.Forbidden, "You can't take returns.");
+        }
+
+        var wanted = lines.Where(l => l.Quantity != 0).ToList();
+        if (wanted.Count == 0 || wanted.Any(l => l.Quantity < 0) || wanted.GroupBy(l => l.SaleLineId).Any(g => g.Count() > 1))
+        {
+            return Result<(decimal, decimal)>.Fail("return.lines", "Choose at least one item coming back, each once, with a quantity above 0.");
+        }
+
+        var sale = await db.Sales.AsNoTracking().Include(s => s.Lines).SingleOrDefaultAsync(s => s.Id == saleId, cancellationToken).ConfigureAwait(false);
+        if (sale is null)
+        {
+            return Result<(decimal, decimal)>.Fail(SalesReturnErrors.NotFound, "That sale doesn't exist.");
+        }
+
+        if (sale.Status != SaleStatus.Completed)
+        {
+            return Result<(decimal, decimal)>.Fail("return.sale", $"{sale.InvoiceNumber} was cancelled, so nothing can be returned from it.");
+        }
+
+        var priced = await PriceAsync(sale, wanted, null, cancellationToken).ConfigureAwait(false);
+        if (priced.IsFailure)
+        {
+            return Result<(decimal, decimal)>.Fail(priced.Errors[0]);
+        }
+
+        var refund = priced.Value.Sum(l => l.RefundAmount);
+        var dueReduced = Math.Min(refund, sale.DueAmount);
+        return Result<(decimal, decimal)>.Success((refund - dueReduced, dueReduced));
     }
 
     /// <summary>Prices the requested lines against the sale (returnable quantities, net unit prices) into return lines.</summary>
@@ -535,14 +584,14 @@ public sealed class SalesReturnService(
         return rows.GroupBy(r => r.SaleLineId).ToDictionary(g => g.Key, g => g.Sum(r => r.Quantity));
     }
 
-    private async Task<Error?> RefundMethodErrorAsync(int? methodId, CancellationToken cancellationToken)
+    private async Task<Error?> RefundMethodErrorAsync(int? methodId, bool allowInternal, CancellationToken cancellationToken)
     {
         if (methodId is null)
         {
             return new Error("return.refund_method", "Choose how the money is paid back.");
         }
 
-        return await db.PaymentMethods.AnyAsync(m => m.Id == methodId && m.IsActive, cancellationToken).ConfigureAwait(false)
+        return await db.PaymentMethods.AnyAsync(m => m.Id == methodId && m.IsActive && (allowInternal || !m.IsInternal), cancellationToken).ConfigureAwait(false)
             ? null
             : new Error("return.refund_method", "Choose an active payment method for the refund.");
     }

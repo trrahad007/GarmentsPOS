@@ -40,6 +40,7 @@ public sealed partial class StockAdjustmentPagesTests(SqliteWebApplicationFactor
             var page = await GetAsync(officer, form);
             Assert.Contains("Request adjustment", page, StringComparison.Ordinal);
             Assert.DoesNotContain(" style=\"", page, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(6, Regex.Matches(page, "name=\"Lines\\[[0-9]+\\]\\.Code\"").Count); // six blank rows, not the maximum
 
             var refused = await officer.SubmitAsync(form, form, new Dictionary<string, string>
             {
