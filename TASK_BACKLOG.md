@@ -41,7 +41,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Done (PR #25) |
-| PPL-03 | Employee management | M | UI-04 | Todo |
+| PPL-03 | Employee management | M | UI-04 | InReview (PR #49) |
 | PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Todo |
 
 ## Purchasing, inventory, supplier portal
@@ -102,7 +102,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Todo |
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Todo |
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
-| SYS-01 | Audit log viewer | M | FND-03 | InReview (PR #48) |
+| SYS-01 | Audit log viewer | M | FND-03 | Done (PR #48) |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
 | SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Todo |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |

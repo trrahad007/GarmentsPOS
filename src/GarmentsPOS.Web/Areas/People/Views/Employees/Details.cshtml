@@ -1,0 +1,67 @@
+@using GarmentsPOS.Application.Features.People
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@model EmployeeDetailsViewModel
+@{
+    var e = Model.Employee;
+    var (statusText, statusBadge) = EmployeeLabels.Status(e.Status);
+    ViewData["Title"] = e.FullName;
+    ViewData["Subtitle"] = $"{e.Code} · {e.Designation}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("People"), new("Employees", Url.Action("Index")), new(e.FullName) };
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--secondary" asp-action="Edit" asp-route-id="@e.Id">Edit</a>
+        <form method="post" asp-action="Delete" asp-route-id="@e.Id"
+              data-gp-confirm="Remove @e.FullName's record? Only an employee with no login and no sales or register history can be removed; otherwise change their status."
+              data-gp-confirm-action="Remove employee">
+            <button type="submit" class="gp-button gp-button--ghost">Remove</button>
+        </form>
+    }
+}
+
+@if (!EmploymentStatuses.CanSignIn(e.Status))
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        @e.FullName is @statusText.ToLowerInvariant()@(e.Login is null ? "." : $": the login {e.Login.UserName} can't sign in.")
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-panel__header"><h2>Details</h2></div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>Code</dt><dd><code>@e.Code</code></dd>
+            <dt>Job title</dt><dd>@e.Designation</dd>
+            <dt>Status</dt><dd><span class="gp-badge @statusBadge">@statusText</span></dd>
+            <dt>Joined</dt><dd>@e.JoiningDate.ToString("d MMM yyyy")</dd>
+            <dt>Phone</dt>
+            <dd>@if (e.Phone is null) { <span>—</span> } else { <a class="gp-link" href="tel:@e.Phone.Replace(" ", "")">@e.Phone</a> }</dd>
+            <dt>Email</dt>
+            <dd>@if (e.Email is null) { <span>—</span> } else { <a class="gp-link" href="mailto:@e.Email">@e.Email</a> }</dd>
+            <dt>Address</dt><dd class="gp-pre-line">@(e.Address ?? "—")</dd>
+            <dt>National ID</dt><dd>@(e.NationalId ?? "—")</dd>
+            <dt>Added</dt><dd>@e.CreatedAtLocal.ToString("d MMM yyyy")</dd>
+        </dl>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="emp-login">
+    <div class="gp-panel__header"><h2 id="emp-login">Login</h2></div>
+    @if (e.Login is not { } login)
+    {
+        <partial name="_EmptyState" model='new EmptyState("user", "No login", "A login lets this employee sign in with their role. An administrator links one to the employee.")' />
+    }
+    else
+    {
+        <div class="gp-panel__body">
+            <dl class="gp-details">
+                <dt>User name</dt><dd><code>@login.UserName</code></dd>
+                <dt>Role</dt><dd>@(login.Role ?? "—")</dd>
+                <dt>Login</dt><dd><span class="gp-badge @(login.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(login.IsActive ? "Enabled" : "Disabled")</span></dd>
+                <dt>Last signed in</dt><dd>@(login.LastLoginAt is { } at ? at.ToString("d MMM yyyy, h:mm tt") : "Never")</dd>
+            </dl>
+        </div>
+    }
+</section>

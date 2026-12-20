@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminDashboardQueries, AdminDashboardQueries>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IUserNames, GarmentsPOS.Infrastructure.Identity.UserNames>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IPortalAccounts, GarmentsPOS.Infrastructure.Identity.PortalAccounts>();
+        services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IStaffAccounts, GarmentsPOS.Infrastructure.Identity.StaffAccounts>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IUserDirectory, GarmentsPOS.Infrastructure.Identity.UserDirectory>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IManagerApproval, GarmentsPOS.Infrastructure.Identity.ManagerApproval>();
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();

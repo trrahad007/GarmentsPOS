@@ -246,3 +246,5 @@
   - **Branch:** `claude/audit-log-viewer` · commit `a7e6725` · PR [#48](https://github.com/trrahad007/GarmentsPOS/pull/48)
   - **Build:** 0 warnings. **Tests:** local 1094 passed / 18 skipped; **CI 1112/1112 passed**, including SQL Server.
   - **Next task:** PPL-03 employee management, then PPL-04 user management.
+- **05:30:** Merged PR #48 (`e9d9486`) after CI and started PPL-03 on `claude/employees`.
+- **06:20:** Completed **PPL-03** employee records: `EmployeeService` (EMP-#### codes, validation, masked national ID for managers, removal guards), `People/Employees` list/details/form, linked login shown via `IStaffAccounts`; resigned, terminated or removed employees' logins are refused at sign-in and at the next security-stamp check.
