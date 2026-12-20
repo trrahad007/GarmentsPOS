@@ -256,3 +256,8 @@
   - **Branch:** `claude/user-management` · commit `2b5092f` · PR [#50](https://github.com/trrahad007/GarmentsPOS/pull/50)
   - **Build:** 0 warnings. **Tests:** local 1161 passed / 18 skipped; **CI 1179/1179 passed**, including SQL Server.
   - **Next task:** SYS-03 settings page (VAT, discount limit, variance threshold, payment methods, registers) and ledger health check.
+- **08:00:** Merged PR #50 (`2535439`) after CI and started SYS-03 on `claude/settings`.
+- **08:40:** Completed **SYS-03** (settings + health check): `SettingsService` and `Administration/Settings` (shop details, VAT, discount limit, register variance alert, return window and limit, same-day cancellation, purchasing self-approval), `HealthCheckService` and `Administration/Health` (stock balances vs ledger, paid-amount caches vs payments). Payment methods and registers management split out as SYS-03b.
+  - **Branch:** `claude/settings` · commit `0ca7ef2` · PR [#51](https://github.com/trrahad007/GarmentsPOS/pull/51)
+  - **Build:** 0 warnings. **Tests:** local 1184 passed / 18 skipped; **CI 1202/1202 passed**, including SQL Server.
+  - **Next task:** SYS-03b payment methods and cash registers management.
