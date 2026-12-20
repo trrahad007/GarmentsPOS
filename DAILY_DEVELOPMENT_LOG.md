@@ -198,3 +198,6 @@
   - **Next task:** RPT-02 profit and loss, or DSH-01 date-range filter (needed by the sales reports).
 - **22:55:** The owner approved; merged PR #38 (`81317b9`) after its last CI run and started RPT-02 on `claude/profit-and-loss`.
 - **23:10:** Completed **RPT-02** profit and loss: `ProfitAndLossService` covers sales and returns (net of VAT, returns on their completion day), cost of goods sold and returned at recorded costs, stock losses (adjustments and scrapped own-stock rejections), expenses by category, net profit, VAT collected and a day-by-day table, for Dhaka date presets or chosen dates (up to 366 days). New Reports area and page (Admin, Manager). The §9 definitions now spell out cost of returns and stock losses.
+  - **Branch:** `claude/profit-and-loss` · commit `f4b2279` · PR [#39](https://github.com/trrahad007/GarmentsPOS/pull/39)
+  - **Build:** 0 warnings. **Tests:** local 1032 passed / 18 skipped; **CI 1050/1050 passed**, including SQL Server.
+  - **Next task:** DSH-02 manager dashboard (real data), or RPT-01 daily/monthly sales reports.
