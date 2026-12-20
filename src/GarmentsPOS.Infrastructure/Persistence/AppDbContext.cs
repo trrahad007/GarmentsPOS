@@ -81,6 +81,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<StockAdjustmentLine> StockAdjustmentLines => Set<StockAdjustmentLine>();
 
+    public DbSet<StockTransfer> StockTransfers => Set<StockTransfer>();
+
+    public DbSet<StockTransferLine> StockTransferLines => Set<StockTransferLine>();
+
     public DbSet<RejectionResolution> RejectionResolutions => Set<RejectionResolution>();
 
     public DbSet<Customer> Customers => Set<Customer>();

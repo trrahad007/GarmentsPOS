@@ -100,24 +100,13 @@ public sealed class StockAdjustmentService(
         }
 
         // Codes are SKUs or barcodes of current (not removed) variants.
-        // SKUs are stored in capitals; text comparison is case-sensitive on some databases, so look up both spellings.
-        var codes = lines.SelectMany(l => new[] { l.Code, l.Code.ToUpperInvariant() }).Distinct(StringComparer.Ordinal).ToList();
-        var variants = await db.ProductVariants.AsNoTracking()
-            .Where(v => codes.Contains(v.Sku) || (v.Barcode != null && codes.Contains(v.Barcode)))
-            .Select(v => new { v.Id, v.Sku, v.Barcode }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var resolved = new List<(int VariantId, string Sku, int Change)>();
-        foreach (var line in lines)
+        var found = await VariantCodes.ResolveAsync(db, lines.Select(l => l.Code).ToList(), cancellationToken).ConfigureAwait(false);
+        if (found.IsFailure)
         {
-            var variant = variants.FirstOrDefault(v => string.Equals(v.Sku, line.Code, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(v.Barcode, line.Code, StringComparison.OrdinalIgnoreCase));
-            if (variant is null)
-            {
-                return Result<int>.Fail("adjustment.item", $"No item has the SKU or barcode \"{line.Code}\".");
-            }
-
-            resolved.Add((variant.Id, variant.Sku, line.QuantityChange));
+            return Result<int>.Fail("adjustment.item", found.Errors[0].Message);
         }
 
+        var resolved = found.Value.Select((v, i) => (v.VariantId, v.Sku, Change: lines[i].QuantityChange)).ToList();
         if (resolved.GroupBy(l => l.VariantId).Any(g => g.Count() > 1))
         {
             return Result<int>.Fail("adjustment.lines", "An item is listed twice. Put its whole change on one line.");

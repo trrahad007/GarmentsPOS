@@ -39,4 +39,5 @@
 | 2026-12-17 | RET-02 | `claude/purchase-returns` | `6c5aedb` | [#34](https://github.com/trrahad007/GarmentsPOS/pull/34) | Pass (0 warnings) | CI 980/980 passed (incl. SQL Server) | Merged 2026-12-17 (`937292e`) |
 | 2026-12-17 | FIN-04 | `claude/expenses` | `222fafb` | [#35](https://github.com/trrahad007/GarmentsPOS/pull/35) | Pass (0 warnings) | CI 1001/1001 passed (incl. SQL Server) | Merged 2026-12-20 (`255a9f4`) |
 | 2026-12-20 | POS-07 | `claude/concurrent-checkout-test` | `ee2b256` | [#36](https://github.com/trrahad007/GarmentsPOS/pull/36) | Pass (0 warnings) | CI 1004/1004 passed (incl. SQL Server) | Merged 2026-12-20 (`33ef8c7`) |
-| 2026-12-20 | INV-05 | `claude/stock-adjustments` | `dfe4a00` | [#37](https://github.com/trrahad007/GarmentsPOS/pull/37) | Pass (0 warnings) | CI 1026/1026 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-20 | INV-05 | `claude/stock-adjustments` | `dfe4a00` | [#37](https://github.com/trrahad007/GarmentsPOS/pull/37) | Pass (0 warnings) | CI 1026/1026 passed (incl. SQL Server) | Merged 2026-12-20 (`28d2b3f`) |
+| 2026-12-20 | INV-06 | `claude/stock-transfers` | `fdf3777` | [#38](https://github.com/trrahad007/GarmentsPOS/pull/38) | Pass (0 warnings) | CI 1042/1042 passed (incl. SQL Server) | Awaiting review |

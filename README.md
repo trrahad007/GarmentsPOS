@@ -196,6 +196,12 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 |---|---|
 | ![Request adjustment](docs/screenshots/stock-adjustment-create.png) | ![Adjustment](docs/screenshots/stock-adjustment-details.png) |
 
+## Stock transfers
+
+**Inventory → Transfers** moves goods between warehouses, for example from the back store onto the shop floor. Inventory officers and managers list the items by SKU or barcode; the transfer posts immediately, taking stock out of one warehouse and into the other together, or not at all. A transfer made by mistake can be moved back once, which records a second transfer the other way.
+
+![Stock transfer](docs/screenshots/stock-transfer-details.png)
+
 ## Purchase returns
 
 From a goods receipt, **Return to supplier** sends goods back: either goods already in stock (found faulty later) or goods rejected at receiving. Inventory officers and managers request a return with a reason; a manager approves it. On approval, goods from stock leave stock and their cost is credited against what we owe the supplier; rejected goods leave the rejections register (they were never owed). Once handed over, the return is marked as sent with a courier or challan reference. **Purchasing → Purchase returns** lists them by status, and the supplier statement shows each credit.
