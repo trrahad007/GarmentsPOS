@@ -264,3 +264,6 @@
 - **02:25:** Merged PR #51 (`9a7b75f`) after CI.
 - **Correction (02:25):** the clock times in this run's entries were first written as estimates and several were later than the actual time. They have been replaced with the times GitHub recorded: "Completed" = when the PR was opened, "Merged" = when it was merged.
 - **02:32:** Completed **SYS-03b** payments and registers: `TillSetupService` and `Administration/Till` (add/edit payment methods with fixed codes, reference rule, position, on/off; the cash method stays on; exchange credit hidden; add/edit registers in a sellable warehouse; an open register can't be switched off or moved). No migration.
+  - **Branch:** `claude/payment-methods-registers` · commit `f6da5f3` · PR [#52](https://github.com/trrahad007/GarmentsPOS/pull/52)
+  - **Build:** 0 warnings. **Tests:** local 1211 passed / 18 skipped; **CI 1229/1229 passed**, including SQL Server.
+  - **Next task:** DSH-03 admin dashboard.
