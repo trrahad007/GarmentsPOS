@@ -228,3 +228,6 @@
   - **Next task:** SUP-03 supplier receipts, returns, payments and balance in the portal.
 - **02:15:** Merged PR #44 (`4601fd4`) after CI and started SUP-03 on `claude/supplier-balances`.
 - **02:40:** Completed **SUP-03** supplier account in the portal: `SupplierFinanceService` (own supplier only), Account page (balance, receipts, payments, returns), receipt details, "Owed to you" on the dashboard; a supplier login without a linked supplier gets an explanatory page instead of a 404.
+  - **Branch:** `claude/supplier-balances` · commit `f1ccb52` · PR [#45](https://github.com/trrahad007/GarmentsPOS/pull/45)
+  - **Build:** 0 warnings. **Tests:** local 1065 passed / 18 skipped; **CI 1083/1083 passed**, including SQL Server.
+  - **Next task:** PUR-05 purchase order and receipt filters and print.
