@@ -216,6 +216,17 @@ Every figure comes from the records; nothing is estimated. Chart.js 4.6 is serve
 
 ![Manager dashboard](docs/screenshots/manager-dashboard.png)
 
+## Sales report
+
+**Reports → Sales report** shows sales by day or by month for any dates, excluding VAT:
+- sales, items, sales value, returns, net revenue and VAT;
+- gross profit, for admins and managers;
+- sales by category and money taken by payment method.
+
+Salespeople see **My sales**: the same report for their own sales only, without profit.
+
+![Sales report](docs/screenshots/sales-report.png)
+
 ## Profit and loss
 
 **Reports → Profit and loss** (admins and managers) shows, for today, yesterday, the last 7 or 30 days, this or last month, or chosen dates, all excluding VAT:

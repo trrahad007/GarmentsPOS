@@ -4,8 +4,16 @@ namespace GarmentsPOS.Application.Features.Reports;
 
 public sealed record SalesSummaryQuery(DateRangePreset Preset = DateRangePreset.Last7Days, DateOnly? From = null, DateOnly? To = null);
 
-/// <summary>One business day, every day of the range included (zero when nothing happened), for charts.</summary>
-public sealed record SalesDay(DateOnly Date, int Sales, decimal NetRevenue, decimal GrossProfit);
+/// <summary>One business day, every day of the range included (zero when nothing happened), for charts and reports.</summary>
+public sealed record SalesDay(DateOnly Date, int Sales, int Units, decimal GrossSales, int ReturnsCount, decimal Returns, decimal Tax, decimal CostOfGoodsSold)
+{
+    public decimal NetRevenue => GrossSales - Returns;
+
+    public decimal GrossProfit => NetRevenue - CostOfGoodsSold;
+}
+
+/// <summary>Net units and revenue by product category (sales less returns).</summary>
+public sealed record CategorySales(string Category, int Units, decimal NetRevenue);
 
 public sealed record TopProduct(int ProductId, string ProductName, int Units, decimal NetRevenue);
 
@@ -23,7 +31,9 @@ public sealed record SalesSummary(
     decimal CostOfGoodsSold,
     IReadOnlyList<SalesDay> Days,
     IReadOnlyList<TopProduct> TopProducts,
-    IReadOnlyList<PaymentMix> Payments)
+    IReadOnlyList<PaymentMix> Payments,
+    IReadOnlyList<CategorySales> Categories,
+    decimal Tax)
 {
     public decimal NetRevenue => GrossSales - Returns;
 

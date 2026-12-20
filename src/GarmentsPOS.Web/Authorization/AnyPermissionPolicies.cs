@@ -18,6 +18,9 @@ public static class AnyPermissionPolicies
     /// <summary>Managing (scrap) or restocking rejected goods.</summary>
     public const string Rejections = "any:inventory.rejections";
 
+    /// <summary>All sales figures, or a salesperson's own.</summary>
+    public const string SalesReports = "any:reports.sales";
+
     /// <summary>Requesting or approving stock adjustments.</summary>
     public const string StockAdjustments = "any:inventory.adjust";
 
@@ -29,6 +32,7 @@ public static class AnyPermissionPolicies
         [SalesHistory] = [Permissions.Sales.ViewOwn, Permissions.Sales.ViewAll],
         [SalesReturns] = [Permissions.Sales.ReturnsCreate, Permissions.Sales.ReturnsApprove],
         [Rejections] = [Permissions.Inventory.RejectionsManage, Permissions.Inventory.RejectionsRestock],
+        [SalesReports] = [Permissions.Reports.Sales, Permissions.Reports.SalesOwn],
         [StockAdjustments] = [Permissions.Inventory.AdjustRequest, Permissions.Inventory.AdjustApprove],
         [Expenses] = [Permissions.Finance.ExpensesManage, Permissions.Finance.BalancesView],
     };
