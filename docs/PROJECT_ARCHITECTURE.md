@@ -163,7 +163,7 @@ Deliberately **not** used: AutoMapper (explicit projections are clearer), Mediat
 | Scope vs. deadline (16 modules by 2027-01-04, ~24 days) | High | Roadmap marks must-have vs. stretch. Correct stock/money flows come before breadth |
 | SQL Server on an Apple-silicon Mac | Medium | Docker image runs under emulation; if unusable, use a remote dev SQL Server or Azure SQL. SQLite is **not** a substitute for the app database because concurrency behaviour differs |
 | Local workspace disk space | Medium | The local shell needs ~17 GB free; meanwhile work runs in the cloud workspace and is delivered via GitHub |
-| Overselling under concurrent checkouts | High | Atomic conditional `ExecuteUpdate` + `CHECK (QuantityOnHand >= 0)` + integration test with parallel checkouts |
+| Overselling under concurrent checkouts | High | Atomic conditional `ExecuteUpdate` + `CHECK (QuantityOnHand >= 0)` + integration tests with parallel checkouts (`CheckoutDatabaseTests`, POS-07: last units, multi-item carts in any order, repeated checkout key) |
 | Duplicate invoice numbers | High | `DocumentSequences` row locked with `UPDLOCK` inside the sale transaction + unique index on `InvoiceNumber` |
 | Rounding drift in discounts / VAT | Medium | One `PricingCalculator`, `decimal` everywhere, `MidpointRounding.AwayFromZero` to 2 dp at line level, documented proration of invoice discounts |
 | Dashboard aggregation slowing as sales grow | Medium | Covering indexes on `Sales(SaleDate, Status)` and `SaleLines(VariantId)`; daily summary table only if measured slow |

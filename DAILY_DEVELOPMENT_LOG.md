@@ -177,3 +177,12 @@
   - **Branch:** `claude/expenses` · commit `222fafb` · PR [#35](https://github.com/trrahad007/GarmentsPOS/pull/35)
   - **Build:** 0 warnings. **Tests:** local 988 passed / 13 skipped; **CI 1001/1001 passed**.
   - **Next task:** POS-07 concurrent checkout test, or RPT-02 profit and loss (now has expenses). Working window ended at 17:00; no new task started.
+
+## 2026-12-20 (Asia/Dhaka)
+
+- **20:32:** The owner asked for work outside the 9:00–17:00 window ("i know it's past 5 pm, but i need to do this"). Merged PR #35 (`255a9f4`) after its last CI run succeeded and started POS-07 on `claude/concurrent-checkout-test`.
+- **20:55:** Completed **POS-07** concurrent checkout tests on SQL Server (`CheckoutDatabaseTests`): 12 cashiers racing for the last 5 units (exactly 5 sales); 10 multi-item carts in different line orders, with stock running out mid-cart (no deadlock, no half carts); one checkout key sent four times at once (one sale). After each race: ledger, paid-amount caches, payments and stock rows all agree. Test support: `AmbientUser` and an optional `ICurrentUser` for `SqlServerServices.Build`. No application code changed.
+  - **Branch:** `claude/concurrent-checkout-test` · commit `ee2b256` · PR [#36](https://github.com/trrahad007/GarmentsPOS/pull/36)
+  - **Build:** 0 warnings. **Tests:** local 988 passed / 16 skipped (no Docker here); **CI 1004/1004 passed**, including the 16 SQL Server tests.
+  - **Note:** CI runs on pull requests only, so the new SQL Server tests first ran once the PR was opened.
+  - **Next task:** INV-05 stock adjustments with approval, or RPT-02 profit and loss.
