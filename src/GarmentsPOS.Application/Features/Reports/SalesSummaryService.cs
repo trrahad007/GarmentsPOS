@@ -39,9 +39,9 @@ public sealed class SalesSummaryService(IApplicationDbContext db, ICurrentUser c
         {
             own = null;
         }
-        else if (currentUser.HasPermission(Permissions.Reports.SalesOwn) && currentUser.EmployeeId is { } employee)
+        else if (currentUser.HasPermission(Permissions.Reports.SalesOwn))
         {
-            own = employee;
+            own = currentUser.EmployeeId ?? 0; // a login with no employee record has no sales of its own
         }
         else
         {
@@ -97,12 +97,20 @@ public sealed class SalesSummaryService(IApplicationDbContext db, ICurrentUser c
         {
             var daySales = sales.Where(s => s.Date == day).ToList();
             var dayReturns = returns.Where(r => r.Date == day).ToList();
-            var revenue = daySales.Sum(s => s.Net) - dayReturns.Sum(r => r.Net);
-            days.Add(new SalesDay(day, daySales.Count, revenue, revenue - daySales.Sum(s => s.Cost) + dayReturns.Sum(r => r.Cost)));
+            days.Add(new SalesDay(day, daySales.Count,
+                daySales.Sum(s => s.Lines.Sum(l => l.Quantity)) - dayReturns.Sum(r => r.Lines.Sum(l => l.Quantity)),
+                daySales.Sum(s => s.Net), dayReturns.Count, dayReturns.Sum(r => r.Net),
+                daySales.Sum(s => s.Tax) - dayReturns.Sum(r => r.Tax),
+                daySales.Sum(s => s.Cost) - dayReturns.Sum(r => r.Cost)));
         }
 
-        var top = sales.SelectMany(s => s.Lines).Select(l => (l.ProductId, l.ProductName, l.Quantity, l.Net))
-            .Concat(returns.SelectMany(r => r.Lines).Select(l => (l.ProductId, l.ProductName, Quantity: -l.Quantity, Net: -l.Net)))
+        var netLines = sales.SelectMany(s => s.Lines).Select(l => (l.ProductId, l.ProductName, l.CategoryName, l.Quantity, l.Net))
+            .Concat(returns.SelectMany(r => r.Lines).Select(l => (l.ProductId, l.ProductName, l.CategoryName, Quantity: -l.Quantity, Net: -l.Net)))
+            .ToList();
+        var categories = netLines.GroupBy(l => l.CategoryName)
+            .Select(g => new CategorySales(g.Key, g.Sum(l => l.Quantity), g.Sum(l => l.Net)))
+            .OrderByDescending(c => c.NetRevenue).ThenBy(c => c.Category).ToList();
+        var top = netLines
             .GroupBy(l => l.ProductId)
             .Select(g => new TopProduct(g.Key, g.First().ProductName, g.Sum(l => l.Quantity), g.Sum(l => l.Net)))
             .Where(p => p.Units > 0)
@@ -119,6 +127,7 @@ public sealed class SalesSummaryService(IApplicationDbContext db, ICurrentUser c
 
         return new SalesSummary(range, preset, sales.Count, sales.Sum(s => s.Lines.Sum(l => l.Quantity)) - returns.Sum(r => r.Lines.Sum(l => l.Quantity)),
             sales.Sum(s => s.Net), returns.Count, returns.Sum(r => r.Net), sales.Sum(s => s.Cost) - returns.Sum(r => r.Cost), days, top,
-            payments.GroupBy(p => p.Method).Select(g => new PaymentMix(g.Key, g.Sum(p => p.Amount))).OrderByDescending(p => p.Amount).ToList());
+            payments.GroupBy(p => p.Method).Select(g => new PaymentMix(g.Key, g.Sum(p => p.Amount))).OrderByDescending(p => p.Amount).ToList(),
+            categories, sales.Sum(s => s.Tax) - returns.Sum(r => r.Tax));
     }
 }

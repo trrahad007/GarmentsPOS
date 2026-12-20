@@ -206,3 +206,5 @@
   - **Branch:** `claude/manager-dashboard` · commit `d14c0a8` · PR [#40](https://github.com/trrahad007/GarmentsPOS/pull/40)
   - **Build:** 0 warnings. **Tests:** local 1035 passed / 18 skipped; **CI 1053/1053 passed**, including SQL Server.
   - **Next task:** RPT-01 daily/monthly sales reports.
+- **23:58:** Merged PR #40 (`eb6213c`) after CI and started RPT-01 on `claude/sales-reports`.
+- **00:15 (21 Dec):** Completed **RPT-01** sales report: by day or month, with sales, items, value, returns, net revenue, VAT, gross profit (only with `reports.profit`), categories and payment mix; salespeople see "My sales" (own only, no profit; a login without an employee record sees none). Reports area now admits every staff role; each report checks its own permission.

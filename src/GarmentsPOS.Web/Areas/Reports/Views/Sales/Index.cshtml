@@ -1,0 +1,168 @@
+@using GarmentsPOS.Web.Areas.Reports.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model SalesReportViewModel
+@{
+    var s = Model.Summary;
+    ViewData["Title"] = Model.OwnOnly ? "My sales" : "Sales report";
+    ViewData["Subtitle"] = s is null ? "Sales by day or month, excluding VAT." : $"{DateRangeFilter.Describe(s.Range)} · amounts exclude VAT{(Model.OwnOnly ? " · your sales only" : "")}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Reports"), new(Model.OwnOnly ? "My sales" : "Sales report") };
+    var periods = Model.Periods;
+}
+
+<section class="gp-panel">
+    <partial name="_DateRangeFilter" model='new DateRangeFilter(Model.Query.Preset, s?.Range, "sr")' />
+    <div class="gp-panel__body">
+        <nav class="gp-tabs" aria-label="Group by">
+            <a class="gp-tabs__link @(Model.Grouping == SalesGrouping.Day ? "is-active" : "")" aria-current="@(Model.Grouping == SalesGrouping.Day ? "page" : null)"
+               asp-action="Index" asp-route-preset="@Model.Query.Preset" asp-route-from="@s?.Range.From.ToString("yyyy-MM-dd")" asp-route-to="@s?.Range.To.ToString("yyyy-MM-dd")" asp-route-group="Day">By day</a>
+            <a class="gp-tabs__link @(Model.Grouping == SalesGrouping.Month ? "is-active" : "")" aria-current="@(Model.Grouping == SalesGrouping.Month ? "page" : null)"
+               asp-action="Index" asp-route-preset="@Model.Query.Preset" asp-route-from="@s?.Range.From.ToString("yyyy-MM-dd")" asp-route-to="@s?.Range.To.ToString("yyyy-MM-dd")" asp-route-group="Month">By month</a>
+        </nav>
+    </div>
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (s is not null && s.SalesCount == 0 && s.ReturnsCount == 0)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("receipt", "No sales in these dates", Model.OwnOnly ? "Sales you make at the point of sale appear here." : "Sales made at the point of sale appear here.")' />
+    </section>
+}
+else if (s is not null)
+{
+    <section class="gp-panel" aria-label="Totals">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Net revenue</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.NetRevenue)</div>
+                <div class="gp-figure__note">@s.SalesCount sales, @s.ReturnsCount returns</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Items sold</div>
+                <div class="gp-figure__value">@s.UnitsSold.ToString("N0")</div>
+                <div class="gp-figure__note">less items returned</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Average sale</div>
+                <div class="gp-figure__value gp-figure__value--text">@(s.AverageSale is { } avg ? Money.Format(avg) : "—")</div>
+                <div class="gp-figure__note">before returns</div>
+            </div>
+            @if (Model.CanSeeProfit)
+            {
+                <div class="gp-figure">
+                    <div class="gp-figure__label">Gross profit</div>
+                    <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.GrossProfit)</div>
+                    <div class="gp-figure__note">@(s.GrossMarginPercent is { } m ? $"{m:0.0}% margin" : "")</div>
+                </div>
+            }
+            <div class="gp-figure">
+                <div class="gp-figure__label">VAT collected</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.Tax)</div>
+                <div class="gp-figure__note">not part of revenue</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="sr-periods">
+        <div class="gp-panel__header"><h2 id="sr-periods">@(Model.Grouping == SalesGrouping.Month ? "By month" : "By day")</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@(Model.Grouping == SalesGrouping.Month ? "Month" : "Day")</th>
+                        <th scope="col" class="gp-num">Sales</th>
+                        <th scope="col" class="gp-num">Items</th>
+                        <th scope="col" class="gp-num">Sales value</th>
+                        <th scope="col" class="gp-num">Returns</th>
+                        <th scope="col" class="gp-num">Net revenue</th>
+                        <th scope="col" class="gp-num">VAT</th>
+                        @if (Model.CanSeeProfit)
+                        {
+                            <th scope="col" class="gp-num">Gross profit</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in periods)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@p.Label</td>
+                            <td class="gp-num">@p.Sales</td>
+                            <td class="gp-num">@p.Units</td>
+                            <td class="gp-num">@Money.Format(p.GrossSales)</td>
+                            <td class="gp-num">@Money.Format(-p.Returns)</td>
+                            <td class="gp-num">@Money.Format(p.NetRevenue)</td>
+                            <td class="gp-num">@Money.Format(p.Tax)</td>
+                            @if (Model.CanSeeProfit)
+                            {
+                                <td class="gp-num">@Money.Format(p.GrossProfit)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Total</th>
+                        <td class="gp-num">@s.SalesCount</td>
+                        <td class="gp-num">@s.UnitsSold</td>
+                        <td class="gp-num">@Money.Format(s.GrossSales)</td>
+                        <td class="gp-num">@Money.Format(-s.Returns)</td>
+                        <td class="gp-num"><strong>@Money.Format(s.NetRevenue)</strong></td>
+                        <td class="gp-num">@Money.Format(s.Tax)</td>
+                        @if (Model.CanSeeProfit)
+                        {
+                            <td class="gp-num">@Money.Format(s.GrossProfit)</td>
+                        }
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <div class="gp-grid">
+        <section class="gp-panel" aria-labelledby="sr-cat">
+            <div class="gp-panel__header"><h2 id="sr-cat">By category</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">Category</th><th scope="col" class="gp-num">Items</th><th scope="col" class="gp-num">Net revenue</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in s.Categories)
+                        {
+                            <tr><td>@c.Category</td><td class="gp-num">@c.Units</td><td class="gp-num">@Money.Format(c.NetRevenue)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="gp-panel" aria-labelledby="sr-pay">
+            <div class="gp-panel__header"><h2 id="sr-pay">Money taken</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">Paid by</th><th scope="col" class="gp-num">Amount</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in s.Payments)
+                        {
+                            <tr><td>@p.Method</td><td class="gp-num">@Money.Format(p.Amount)</td></tr>
+                        }
+                        @if (s.Payments.Count == 0)
+                        {
+                            <tr><td colspan="2" class="gp-muted">Nothing paid yet for these sales.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="gp-panel__body"><p class="gp-hint">Payments for the sales above, including VAT. Refunds are shown with returns.</p></div>
+        </section>
+    </div>
+}

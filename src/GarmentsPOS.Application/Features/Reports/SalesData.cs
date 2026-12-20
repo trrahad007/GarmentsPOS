@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GarmentsPOS.Application.Features.Reports;
 
 /// <summary>A sold or returned line, excluding VAT, with its recorded cost.</summary>
-internal sealed record LineFact(int ProductId, string ProductName, int Quantity, decimal Net, decimal Cost);
+internal sealed record LineFact(int ProductId, string ProductName, string CategoryName, int Quantity, decimal Net, decimal Cost);
 
 internal sealed record SaleFact(int Id, DateOnly Date, int SalespersonId, decimal Net, decimal Tax, decimal Cost, IReadOnlyList<LineFact> Lines);
 
@@ -36,7 +36,7 @@ internal static class SalesData
             .Select(s => new
             {
                 s.Id, s.BusinessDate, s.SalespersonId, s.GrandTotal, s.TaxTotal,
-                Lines = s.Lines.Select(l => new { l.Variant!.ProductId, ProductName = l.Variant.Product!.Name, l.Quantity, l.LineTotal, l.TaxAmount, l.UnitCost }).ToList(),
+                Lines = s.Lines.Select(l => new { l.Variant!.ProductId, ProductName = l.Variant.Product!.Name, CategoryName = l.Variant.Product.Category!.Name, l.Quantity, l.LineTotal, l.TaxAmount, l.UnitCost }).ToList(),
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
@@ -53,7 +53,7 @@ internal static class SalesData
                 r.BusinessDate, r.ApprovedAt, r.Sale!.SalespersonId,
                 Lines = r.Lines.Select(l => new
                 {
-                    l.SaleLine!.Variant!.ProductId, ProductName = l.SaleLine.Variant.Product!.Name, l.Quantity, l.RefundAmount, l.UnitCost,
+                    l.SaleLine!.Variant!.ProductId, ProductName = l.SaleLine.Variant.Product!.Name, CategoryName = l.SaleLine.Variant.Product.Category!.Name, l.Quantity, l.RefundAmount, l.UnitCost,
                     l.SaleLine.TaxAmount, SoldQuantity = l.SaleLine.Quantity,
                 }).ToList(),
             })
@@ -61,7 +61,7 @@ internal static class SalesData
 
         var saleFacts = sales.Select(s => new SaleFact(s.Id, s.BusinessDate, s.SalespersonId, s.GrandTotal - s.TaxTotal, s.TaxTotal,
                 s.Lines.Sum(l => Round(l.Quantity * l.UnitCost)),
-                s.Lines.Select(l => new LineFact(l.ProductId, l.ProductName, l.Quantity, l.LineTotal - l.TaxAmount, Round(l.Quantity * l.UnitCost))).ToList()))
+                s.Lines.Select(l => new LineFact(l.ProductId, l.ProductName, l.CategoryName, l.Quantity, l.LineTotal - l.TaxAmount, Round(l.Quantity * l.UnitCost))).ToList()))
             .ToList();
         var returnFacts = returns
             .Select(r => new { Date = r.ApprovedAt is { } approved ? calendar.ToBusinessDate(approved) : r.BusinessDate, r.SalespersonId, r.Lines })
@@ -71,7 +71,7 @@ internal static class SalesData
                 var lines = r.Lines.Select(l =>
                 {
                     var tax = l.SoldQuantity == 0 ? 0m : Round(l.TaxAmount * l.Quantity / l.SoldQuantity);
-                    return (Fact: new LineFact(l.ProductId, l.ProductName, l.Quantity, l.RefundAmount - tax, Round(l.Quantity * l.UnitCost)), Tax: tax);
+                    return (Fact: new LineFact(l.ProductId, l.ProductName, l.CategoryName, l.Quantity, l.RefundAmount - tax, Round(l.Quantity * l.UnitCost)), Tax: tax);
                 }).ToList();
                 return new ReturnFact(r.Date, r.SalespersonId, lines.Sum(l => l.Fact.Net), lines.Sum(l => l.Tax), lines.Sum(l => l.Fact.Cost), lines.Select(l => l.Fact).ToList());
             })
