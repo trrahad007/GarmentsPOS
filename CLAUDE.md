@@ -35,6 +35,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Audit log: `PasswordHash` is redacted; stamps, `AccessFailedCount`, `LastLoginAt` are never logged. Values are compared, so "mark everything modified" updates log only real changes.
 - Integration tests use `GarmentsWebApplicationFactory` (environment `Testing`).
 
+## User management (PPL-04)
+- `IUserAdministration` (Application/Features/Accounts) implemented by Infrastructure `UserAdministration` over `UserManager`; each method checks `users.view`/`users.manage` itself. Pages `Admin/Users` (list, details, form, reset password, activate/deactivate, unlock); Admin only.
+- Rules: every role except Admin needs a current employee (one login per employee); Supplier logins need an active supplier (no employee); nobody changes their own role, deactivates themselves or resets their own password here; the last active Admin can't be deactivated or demoted; edits carry Identity's `ConcurrencyStamp` (stale → `user.stale`). New and reset passwords are temporary (`MustChangePassword`). Role/link changes, deactivation and resets renew the security stamp (sessions end within 5 minutes). Resets write `UserActivity.PasswordReset` and never echo the password.
+
 ## Authorization (FND-05)
 - Deny-by-default: endpoints need a signed-in user unless `[AllowAnonymous]`. Protect actions with `[Authorize(Policy = Permissions.X.Y)]`; never `Roles = "…"`.
 - New permission → add a constant in `Permissions`, grant it in `RolePermissionMap`, update docs/ROLE_PERMISSIONS.md. New area → add it to `AreaAuthorizationConvention.AreaRoles`.

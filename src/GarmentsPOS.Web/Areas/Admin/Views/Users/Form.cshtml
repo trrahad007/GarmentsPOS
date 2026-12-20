@@ -1,0 +1,104 @@
+@using GarmentsPOS.Application.Security
+@using GarmentsPOS.Web.Areas.Admin.ViewModels
+@model UserFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add login" : "Edit login";
+    var crumbs = new List<Breadcrumb> { new("Administration"), new("Users", Url.Action("Index")) };
+    crumbs.AddRange(Model.IsNew ? [new("Add")] : [new(Model.FullName, Url.Action("Details", new { id = Model.Id })), new("Edit")]);
+    ViewData["Breadcrumbs"] = crumbs;
+    var action = Model.IsNew ? "Create" : "Edit";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+        @if (!Model.IsNew)
+        {
+            <input type="hidden" asp-for="ConcurrencyStamp" />
+        }
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="UserName"></label>
+                @if (Model.IsNew)
+                {
+                    <input class="gp-input" asp-for="UserName" autocomplete="off" required autofocus aria-describedby="un-hint" />
+                    <span class="gp-hint" id="un-hint">Used to sign in. Letters, digits, dots, hyphens and underscores. Can't be changed later.</span>
+                }
+                else
+                {
+                    <input class="gp-input" id="UserName" value="@Model.UserName" readonly />
+                }
+                <span asp-validation-for="UserName"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="FullName"></label>
+                <input class="gp-input" asp-for="FullName" autocomplete="off" required />
+                <span asp-validation-for="FullName"></span>
+            </div>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Email"></label>
+            <input class="gp-input" asp-for="Email" type="email" autocomplete="off" required />
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="Role"></label>
+            <select class="gp-input" asp-for="Role" aria-describedby="role-hint">
+                @foreach (var r in Roles.All)
+                {
+                    <option value="@r" selected="@(r == Model.Role)">@RoleLabels.Of(r)</option>
+                }
+            </select>
+            <span class="gp-hint" id="role-hint">The role decides what the login can see and do. Changing it signs them out within 5 minutes.</span>
+        </div>
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="EmployeeId"></label>
+                <select class="gp-input" asp-for="EmployeeId" aria-describedby="emp-hint">
+                    <option value="">No employee</option>
+                    @foreach (var e in Model.Options.Employees)
+                    {
+                        <option value="@e.Id" selected="@(e.Id == Model.EmployeeId)">@e.Name (@e.Code)</option>
+                    }
+                </select>
+                <span class="gp-hint" id="emp-hint">Required for every staff role except administrator. Only current employees without a login are listed.</span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="SupplierId"></label>
+                <select class="gp-input" asp-for="SupplierId" aria-describedby="sup-hint">
+                    <option value="">No supplier</option>
+                    @foreach (var s in Model.Options.Suppliers)
+                    {
+                        <option value="@s.Id" selected="@(s.Id == Model.SupplierId)">@s.Name (@s.Code)</option>
+                    }
+                </select>
+                <span class="gp-hint" id="sup-hint">Only for supplier portal logins: they see that supplier's orders and account.</span>
+            </div>
+        </div>
+
+        @if (Model.IsNew)
+        {
+            <div class="gp-field gp-field--narrow">
+                <label class="gp-label" asp-for="TemporaryPassword"></label>
+                <input class="gp-input" asp-for="TemporaryPassword" autocomplete="new-password" required aria-describedby="pw-hint" />
+                <span class="gp-hint" id="pw-hint">At least 8 characters with upper and lower case letters and a digit. They choose their own at first sign-in.</span>
+            </div>
+        }
+
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? "Add login" : "Save changes")</button>
+            @if (Model.IsNew)
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+            }
+            else
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            }
+        </div>
+    </form>
+</section>

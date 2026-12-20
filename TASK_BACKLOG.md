@@ -41,8 +41,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Done (PR #25) |
-| PPL-03 | Employee management | M | UI-04 | InReview (PR #49) |
-| PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Todo |
+| PPL-03 | Employee management | M | UI-04 | Done (PR #49) |
+| PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | InReview (PR #50) |
 
 ## Purchasing, inventory, supplier portal
 | ID | Task | Pri | Depends on | Status |

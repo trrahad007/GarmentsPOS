@@ -28,4 +28,5 @@ public enum UserActivity
     LockedOut,
     Logout,
     PasswordChanged,
+    PasswordReset,
 }

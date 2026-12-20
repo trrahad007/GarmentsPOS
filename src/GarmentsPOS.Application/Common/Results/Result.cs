@@ -50,4 +50,12 @@ public sealed class Result<T> : Result
     public static new Result<T> Fail(Error error) => new([error]);
 
     public static new Result<T> Fail(string code, string message) => Fail(new Error(code, message));
+
+    public static new Result<T> Fail(IEnumerable<Error> errors)
+    {
+        var list = errors.ToList();
+        return list.Count == 0
+            ? throw new ArgumentException("A failed result needs at least one error.", nameof(errors))
+            : new Result<T>(list);
+    }
 }
