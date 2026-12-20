@@ -13,6 +13,19 @@ public sealed record UserActivityRow(DateTime AtUtc, string? UserName, string Ac
 
 public sealed record ManagerDashboard(int ActiveEmployees, int ActiveSuppliers);
 
+/// <summary>A purchase order still to be received in full.</summary>
+public sealed record DeliveryRow(int Id, string PoNumber, string SupplierName, DateOnly? ExpectedDeliveryDate, int UnitsOutstanding, bool IsLate);
+
+/// <summary>The inventory officer's work list (DSH-05): deliveries to receive, rejections and adjustments waiting.</summary>
+public sealed record InventoryOverview(
+    int DeliveriesToReceive,
+    IReadOnlyList<DeliveryRow> NextDeliveries,
+    int RejectionsWaiting,
+    int RejectedUnitsWaiting,
+    int AdjustmentsWaiting,
+    int MyAdjustmentsWaiting,
+    int TransfersToday);
+
 public sealed record SupplierProfile(string SupplierCode, string SupplierName, string? CompanyName, string? ContactPerson, string? Phone, string? Email, string? Address, int PaymentTermsDays);
 
 /// <summary>Dashboard queries that need Identity data (implemented in Infrastructure).</summary>

@@ -1,13 +1,73 @@
-@model GarmentsPOS.Application.Features.Inventory.StockSummary
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model InventoryDashboardViewModel
 @{
+    var o = Model.Overview;
+    var canReceive = User.HasClaim(GarmentsPOS.Application.Security.AppClaimTypes.Permission, GarmentsPOS.Application.Security.Permissions.Purchasing.Receive);
     ViewData["Title"] = "Inventory dashboard";
     ViewData["Subtitle"] = "Stock, deliveries and rejections.";
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
 }
 
-<partial name="_StockSummary" model="Model" />
+@if (o is not null)
+{
+    <section class="gp-panel" aria-label="Work waiting">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Deliveries to receive</div>
+                <div class="gp-figure__value">@o.DeliveriesToReceive</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-area="Purchasing" asp-controller="Receipts" asp-action="Index">Goods receipts</a></div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Rejections waiting</div>
+                <div class="gp-figure__value">@o.RejectionsWaiting</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-controller="Rejections" asp-action="Index">@o.RejectedUnitsWaiting items to deal with</a></div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Adjustments waiting</div>
+                <div class="gp-figure__value">@o.AdjustmentsWaiting</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-controller="Adjustments" asp-action="Index" asp-route-status="PendingApproval">@o.MyAdjustmentsWaiting asked for by you</a></div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Transfers today</div>
+                <div class="gp-figure__value">@o.TransfersToday</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-controller="Transfers" asp-action="Index">Stock transfers</a></div>
+            </div>
+        </div>
+    </section>
 
-<section class="gp-panel">
-    <div class="gp-panel__header"><h2>Deliveries</h2></div>
-    <partial name="_EmptyState" model='new EmptyState("truck", "No deliveries expected", "Approved purchase orders waiting for delivery and goods receipts to inspect appear here.")' />
-</section>
+    <section class="gp-panel" aria-labelledby="inv-deliveries">
+        <div class="gp-panel__header">
+            <h2 id="inv-deliveries">Next deliveries</h2>
+            @if (o.DeliveriesToReceive > o.NextDeliveries.Count)
+            {
+                <a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Index">All purchase orders</a>
+            }
+        </div>
+        @if (o.NextDeliveries.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("truck", "No deliveries expected", "Approved purchase orders waiting for delivery appear here, soonest first.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">PO</th><th scope="col">Supplier</th><th scope="col">Expected</th><th scope="col" class="gp-num">Items to come</th><th scope="col"><span class="gp-visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var d in o.NextDeliveries)
+                        {
+                            <tr>
+                                <td><a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Details" asp-route-id="@d.Id"><code>@d.PoNumber</code></a></td>
+                                <td>@d.SupplierName</td>
+                                <td class="gp-nowrap">@(d.ExpectedDeliveryDate?.ToString("d MMM yyyy") ?? "Not given") @if (d.IsLate) { <span class="gp-badge gp-badge--danger">Late</span> }</td>
+                                <td class="gp-num">@d.UnitsOutstanding</td>
+                                <td><div class="gp-row-actions">@if (canReceive) { <a class="gp-link" asp-area="Purchasing" asp-controller="Receipts" asp-action="Create" asp-route-orderId="@d.Id">Receive</a> }</div></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+<partial name="_StockSummary" model="Model.Stock" />
