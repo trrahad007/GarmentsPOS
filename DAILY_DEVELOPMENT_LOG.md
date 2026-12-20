@@ -188,3 +188,6 @@
   - **Next task:** INV-05 stock adjustments with approval, or RPT-02 profit and loss.
 - **22:01:** The owner approved continuing tonight; merged PR #36 (`33ef8c7`) after its last CI run and started INV-05 on `claude/stock-adjustments`.
 - **22:16:** Completed **INV-05** stock adjustments with approval: `StockAdjustment`/`StockAdjustmentLine` (migration `AddStockAdjustments`), `StockAdjustmentService` (request by SKU or barcode with signed changes and a reason; direction rules per reason; on-hand checked at request and at approval; someone other than the requester decides; approval posts all lines by variant at average cost in one transaction; damaged goods can be held in Rejections), Inventory → Adjustments pages, rejections register shows "Damaged in stock" with links to the adjustment. The browser check showed negative money as "৳-280.00", so `Money.Format` now writes "−৳280.00" everywhere.
+  - **Branch:** `claude/stock-adjustments` · commit `dfe4a00` · PR [#37](https://github.com/trrahad007/GarmentsPOS/pull/37)
+  - **Build:** 0 warnings. **Tests:** local 1010 passed / 16 skipped; **CI 1026/1026 passed**, including SQL Server.
+  - **Next task:** INV-06 stock transfers, or RPT-02 profit and loss.
