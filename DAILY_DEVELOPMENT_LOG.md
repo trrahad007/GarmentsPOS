@@ -211,3 +211,8 @@
   - **Branch:** `claude/sales-reports` · commit `c74d0f3` · PR [#41](https://github.com/trrahad007/GarmentsPOS/pull/41)
   - **Build:** 0 warnings. **Tests:** local 1039 passed / 18 skipped; **CI 1057/1057 passed**, including SQL Server.
   - **Next task:** DSH-04 sales employee dashboard and DSH-05 inventory dashboard.
+- **00:20:** Merged PR #41 (`0a02a90`) after CI and started DSH-04/05 on `claude/role-dashboards`.
+- **00:40:** Completed **DSH-04** sales dashboard (own sales today and last 7 days with a chart, own register and expected cash, latest own invoices) and **DSH-05** inventory dashboard (deliveries to receive soonest first with late badge and a Receive link, rejections and adjustments waiting, transfers today, stock summary).
+  - **Branch:** `claude/role-dashboards` · commit `dbb08fe` · PR [#42](https://github.com/trrahad007/GarmentsPOS/pull/42)
+  - **Build:** 0 warnings. **Tests:** local 1041 passed / 18 skipped; **CI 1059/1059 passed**, including SQL Server.
+  - **Next task:** POS-08 held/parked sales (POS work comes before the remaining reports).

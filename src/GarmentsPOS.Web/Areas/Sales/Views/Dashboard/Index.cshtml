@@ -1,16 +1,116 @@
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model SalesDashboardViewModel
 @{
     ViewData["Title"] = "Sales dashboard";
-    ViewData["Subtitle"] = "Your sales and cash register for today.";
+    ViewData["Subtitle"] = "Your sales and cash register.";
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
+    var t = Model.Today;
+    var w = Model.Week;
+    var r = Model.Register;
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}
+
+@if (t is not null && w is not null)
+{
+    <section class="gp-panel" aria-label="Your sales">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Your sales today</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(t.NetRevenue)</div>
+                <div class="gp-figure__note">@t.SalesCount sales, @t.UnitsSold items</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Last 7 days</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(w.NetRevenue)</div>
+                <div class="gp-figure__note">@w.SalesCount sales@(w.ReturnsCount > 0 ? $", {w.ReturnsCount} returns" : "")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Average sale (7 days)</div>
+                <div class="gp-figure__value gp-figure__value--text">@(w.AverageSale is { } avg ? Money.Format(avg) : "—")</div>
+                <div class="gp-figure__note">excluding VAT</div>
+            </div>
+        </div>
+    </section>
 }
 
 <div class="gp-grid">
-    <section class="gp-panel">
-        <div class="gp-panel__header"><h2>Today&apos;s sales</h2></div>
-        <partial name="_EmptyState" model='new EmptyState("receipt", "No sales yet today", "Your invoices, total sales and recent receipts appear here after your first sale at the point of sale.")' />
+    <section class="gp-panel" aria-labelledby="sd-register">
+        <div class="gp-panel__header"><h2 id="sd-register">Cash register</h2></div>
+        @if (r is not null)
+        {
+            <div class="gp-figures">
+                <div class="gp-figure">
+                    <div class="gp-figure__label">@r.RegisterName is open</div>
+                    <div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Cash.ExpectedCash)</div>
+                    <div class="gp-figure__note">cash expected in the drawer · since @r.OpenedAtLocal.ToString("h:mm tt")</div>
+                </div>
+            </div>
+            <div class="gp-panel__body">
+                <div class="gp-form__actions">
+                    <a class="gp-button gp-button--primary" asp-controller="Pos" asp-action="Index">Point of sale</a>
+                    <a class="gp-button gp-button--secondary" asp-controller="Register" asp-action="Index">Count and close</a>
+                </div>
+            </div>
+        }
+        else if (Model.CanOperateRegister)
+        {
+            <partial name="_EmptyState" model='new EmptyState("wallet", "No register open", "Open a cash register with your starting float before you begin selling.")' />
+            <div class="gp-panel__body"><a class="gp-button gp-button--primary" asp-controller="Register" asp-action="Index">Open a register</a></div>
+        }
+        else
+        {
+            <partial name="_EmptyState" model='new EmptyState("wallet", "Registers are run by cashiers", "You don&apos;t operate a cash register.")' />
+        }
     </section>
-    <section class="gp-panel">
-        <div class="gp-panel__header"><h2>Cash register</h2></div>
-        <partial name="_EmptyState" model='new EmptyState("wallet", "No register open", "Open a cash register with your starting float before you begin selling. Registers become available with the point of sale.")' />
+
+    <section class="gp-panel" aria-labelledby="sd-week">
+        <div class="gp-panel__header"><h2 id="sd-week">Your last 7 days</h2></div>
+        @if (w is null || (w.SalesCount == 0 && w.ReturnsCount == 0))
+        {
+            <partial name="_EmptyState" model='new EmptyState("receipt", "No sales in the last 7 days", "Your sales appear here by day after you sell at the point of sale.")' />
+        }
+        else
+        {
+            <div class="gp-chart"><canvas data-gp-chart="@Model.WeekChart" role="img" aria-label="Your net revenue by day for the last 7 days"></canvas></div>
+        }
     </section>
 </div>
+
+<section class="gp-panel" aria-labelledby="sd-invoices">
+    <div class="gp-panel__header">
+        <h2 id="sd-invoices">Latest invoices</h2>
+        @if (Model.LatestInvoices.TotalCount > 0)
+        {
+            <a class="gp-link" asp-controller="Invoices" asp-action="Index">All invoices</a>
+        }
+    </div>
+    @if (Model.LatestInvoices.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("file-text", "No invoices yet", "Invoices you create at the point of sale appear here.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead><tr><th scope="col">Invoice</th><th scope="col">Time</th><th scope="col">Customer</th><th scope="col" class="gp-num">Items</th><th scope="col" class="gp-num">Total</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.LatestInvoices.Items)
+                    {
+                        <tr>
+                            <td><a class="gp-link" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.Id"><code>@i.InvoiceNumber</code></a></td>
+                            <td class="gp-nowrap">@i.SaleAtLocal.ToString("d MMM, h:mm tt")</td>
+                            <td>@(i.CustomerName ?? "Walk-in")</td>
+                            <td class="gp-num">@i.Quantity</td>
+                            <td class="gp-num">@Money.Format(i.GrandTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

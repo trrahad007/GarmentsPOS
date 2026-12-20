@@ -62,3 +62,5 @@ public static class StockLabels
 
     public static string Signed(int change) => change > 0 ? $"+{change:N0}" : change.ToString("N0", System.Globalization.CultureInfo.CurrentCulture).Replace("-", "−", StringComparison.Ordinal);
 }
+
+public sealed record InventoryDashboardViewModel(GarmentsPOS.Application.Features.Inventory.StockSummary Stock, GarmentsPOS.Application.Features.Dashboards.InventoryOverview? Overview);

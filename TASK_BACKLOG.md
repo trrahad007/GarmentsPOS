@@ -94,9 +94,9 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | DSH-01 | Date-range filter component (Dhaka business days) | M | UI-04 | Done (PR #40) |
 | DSH-02 | Manager dashboard (real data + Chart.js) | M | POS-04, PUR-04 | Done (PR #40) |
 | DSH-03 | Admin dashboard | M | DSH-02 | Todo |
-| DSH-04 | Sales employee dashboard | M | POS-04 | Todo |
-| DSH-05 | Inventory officer dashboard | M | PUR-04 | Todo |
-| RPT-01 | Daily / monthly sales reports | M | DSH-01 | InReview (PR #41) |
+| DSH-04 | Sales employee dashboard | M | POS-04 | InReview (PR #42) |
+| DSH-05 | Inventory officer dashboard | M | PUR-04 | InReview (PR #42) |
+| RPT-01 | Daily / monthly sales reports | M | DSH-01 | Done (PR #41) |
 | RPT-02 | Profit & loss | M | FIN-04 | Done (PR #39) |
 | RPT-03 | Purchase and supplier reports | M | FIN-03 | Todo |
 | RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Todo |
