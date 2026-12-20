@@ -188,6 +188,14 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 |---|---|
 | ![Rejections](docs/screenshots/rejections.png) | ![Rejection](docs/screenshots/rejection-details.png) |
 
+## Stock adjustments
+
+**Inventory → Adjustments** corrects stock after a count, damage, loss or found goods. Inventory officers and managers request an adjustment with a reason and the items (scan or type the SKU or barcode, then −2 to take two out or 3 to add three). Someone other than the requester approves it, and only then does stock change, at each item's average cost. Damaged goods can be held in the rejections register instead of being written off.
+
+| Request | Approved |
+|---|---|
+| ![Request adjustment](docs/screenshots/stock-adjustment-create.png) | ![Adjustment](docs/screenshots/stock-adjustment-details.png) |
+
 ## Purchase returns
 
 From a goods receipt, **Return to supplier** sends goods back: either goods already in stock (found faulty later) or goods rejected at receiving. Inventory officers and managers request a return with a reason; a manager approves it. On approval, goods from stock leave stock and their cost is credited against what we owe the supplier; rejected goods leave the rejections register (they were never owed). Once handed over, the return is marked as sent with a courier or challan reference. **Purchasing → Purchase returns** lists them by status, and the supplier statement shows each credit.

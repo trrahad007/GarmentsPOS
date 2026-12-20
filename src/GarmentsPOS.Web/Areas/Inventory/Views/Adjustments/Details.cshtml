@@ -1,0 +1,114 @@
+@using GarmentsPOS.Domain.Inventory
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model StockAdjustmentDetailsViewModel
+@{
+    var a = Model.Adjustment;
+    var (statusText, statusBadge) = StockAdjustmentLabels.Status(a.Status);
+    ViewData["Title"] = a.AdjustmentNumber;
+    ViewData["Subtitle"] = $"{StockAdjustmentLabels.Reason(a.Reason)} · {a.Warehouse} · requested {a.RequestedAtLocal:d MMM yyyy, h:mm tt}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Adjustments", Url.Action("Index")), new(a.AdjustmentNumber) };
+    var pending = a.Status == StockAdjustmentStatus.PendingApproval;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (a.Status == StockAdjustmentStatus.Rejected)
+{
+    <div class="gp-alert gp-alert--danger" role="status">Rejected@(a.RejectedBy is null ? "" : $" by {a.RejectedBy}"): @a.RejectionNote</div>
+}
+else if (pending)
+{
+    <div class="gp-alert gp-alert--warning" role="status">
+        Waiting for approval: stock hasn't changed yet.@(a.IsOwnRequest ? " You asked for it, so someone else has to decide." : "")
+    </div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Status</div>
+            <div class="gp-figure__value gp-figure__value--text"><span class="gp-badge @statusBadge">@statusText</span></div>
+            <div class="gp-figure__note">Requested by @(a.RequestedBy ?? "—")@(a.ApprovedBy is null ? "" : $", approved by {a.ApprovedBy}")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Value at cost</div>
+            <div class="gp-figure__value gp-figure__value--text">@(a.NetValue is { } v ? Money.Format(v) : "—")</div>
+            <div class="gp-figure__note">@(a.NetValue is null ? "Worked out at the average cost when approved" : "Net change, at average cost when posted")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Damaged goods</div>
+            <div class="gp-figure__value gp-figure__value--text">@(a.RejectionReason is null ? (a.Reason == StockAdjustmentReason.Damage ? "Written off" : "—") : "Held in rejections")</div>
+            <div class="gp-figure__note">@(a.RejectionReason ?? "")</div>
+        </div>
+    </div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>Details</dt><dd class="gp-pre-line">@a.Notes</dd>
+        </dl>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="adj-lines">
+    <div class="gp-panel__header"><h2 id="adj-lines">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour / size</th>
+                    <th scope="col" class="gp-num">Change</th>
+                    <th scope="col" class="gp-num">In stock now</th>
+                    <th scope="col" class="gp-num">Unit cost</th>
+                    <th scope="col" class="gp-num">Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in a.Lines)
+                {
+                    <tr>
+                        <td><code>@l.Sku</code><div class="gp-muted gp-cell-note">@l.ProductName</div></td>
+                        <td>@l.ColorName · @l.SizeName</td>
+                        <td class="gp-num">@StockAdjustmentLabels.Change(l.QuantityChange)</td>
+                        <td class="gp-num">@l.OnHandNow</td>
+                        <td class="gp-num">@(l.UnitCost is { } c ? Money.Format(c) : "—")</td>
+                        <td class="gp-num">@(l.Value is { } value ? Money.Format(value) : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@if (a.CanDecide)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="adj-decide">
+        <div class="gp-panel__header"><h2 id="adj-decide">Decide</h2></div>
+        <div class="gp-form">
+            <form method="post" asp-action="Approve" asp-route-id="@a.Id" data-gp-confirm="Approve @a.AdjustmentNumber? Stock in @a.Warehouse changes now." data-gp-confirm-action="Approve" data-gp-confirm-tone="primary">
+                <input type="hidden" name="version" value="@a.Version" />
+                <button type="submit" class="gp-button gp-button--primary">Approve and update stock</button>
+            </form>
+            <form method="post" asp-action="Reject" asp-route-id="@a.Id" class="gp-form gp-form--flush">
+                <input type="hidden" name="version" value="@a.Version" />
+                <div class="gp-field">
+                    <label class="gp-label" for="adj-reject">Reason to reject</label>
+                    <textarea class="gp-input gp-textarea" id="adj-reject" name="note" rows="2" maxlength="500">@Model.RejectionNote</textarea>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" class="gp-button gp-button--danger">Reject adjustment</button>
+                </div>
+            </form>
+        </div>
+    </section>
+}

@@ -59,6 +59,10 @@ public interface IApplicationDbContext
 
     DbSet<Rejection> Rejections { get; }
 
+    DbSet<StockAdjustment> StockAdjustments { get; }
+
+    DbSet<StockAdjustmentLine> StockAdjustmentLines { get; }
+
     DbSet<RejectionResolution> RejectionResolutions { get; }
 
     DbSet<PaymentMethod> PaymentMethods { get; }

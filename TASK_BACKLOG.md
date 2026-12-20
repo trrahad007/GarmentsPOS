@@ -51,7 +51,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-02 | Opening balance posting + demo stock seed through `StockService` | M | INV-01 | Done (PR #14) |
 | INV-03 | Stock views: by product, by size/colour, by warehouse; movement history; low-stock list | M | INV-01 | Done (PR #15) |
 | INV-04 | Rejections register and dispositions | M | PUR-04 | Done (PR #33) |
-| INV-05 | Stock adjustments with approval | M | INV-01 | Todo |
+| INV-05 | Stock adjustments with approval | M | INV-01 | InReview (PR #37) |
 | INV-06 | Stock transfers | S | INV-01 | Todo |
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
 | PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Done (PR #18) |
@@ -74,7 +74,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | Done (PR #27) |
 | POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Done (PR #28) |
 | POS-06 | Sale cancellation with full reversal | M | POS-04 | Done (PR #29) |
-| POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | InReview (PR #36) |
+| POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Done (PR #36) |
 | POS-08 | Held/parked sales | S | POS-04 | Todo |
 | FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | Done (PR #26) |
 | FIN-02 | Customer due collection + customer statement | M | POS-04 | Done (PR #30) |

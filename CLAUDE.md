@@ -89,6 +89,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Several menu items may share a controller (Stock / Low stock / Stock movements): the sidebar marks the exact action, else the controller's first item.
 - Table cells with actions stay real cells: `.gp-row-actions` lines children up inline (never `display: flex` on a `<td>`). Don't use `asp-validation-summary="All"`: its hidden `<li style>` breaks the CSP; render errors in a list by hand.
 
+## Stock adjustments (INV-05)
+- `StockAdjustmentService` (Application/Features/Inventory): `CreateAsync` (`inventory.adjust.request`; lines by SKU or barcode, signed change, one line per variant; Found = in only, Damage/LossOrTheft = out only; take-outs ≤ on hand; `ADJ-` number in the transaction; managers notified with a link), `ApproveAsync`/`RejectAsync` (`inventory.adjust.approve`, never the requester, version-checked). Approval saves the status first (claims the version), then `StockService.Increase/DecreaseAsync(AdjustmentIn/Out, StockSourceType.StockAdjustment)` by `VariantId` at the current `AverageCost`, rolling back on `stock.insufficient`; damaged lines with a `RejectionReasonId` also add `Rejections` (source `StockAdjustment`).
+- Pages: `Inventory/Adjustments` (any-of policy `AnyPermissionPolicies.StockAdjustments`). `Money.Format` shows negatives as `−৳280.00`.
+
 ## People (PPL-01)
 - Area `People` (Admin, Manager, InventoryOfficer). Suppliers: `SupplierService`; codes `SUP-####` from `NextCodeAsync` (highest ever + 1, removed rows included), fixed once created; names unique among current suppliers.
 - A login's usability is `AccountStatus.IsActiveAsync` (user active, and for portal logins the supplier active and not removed); `ApplicationSignInManager` and `AccountService` both use it. Identity data reaches Application through small interfaces (`IUserNames`, `IPortalAccounts`).

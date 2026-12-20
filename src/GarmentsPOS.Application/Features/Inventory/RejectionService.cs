@@ -170,7 +170,7 @@ public sealed class RejectionService(
                 ? db.GoodsReceipts.Where(g => g.Id == r.SourceId).Select(g => g.GrnNumber).FirstOrDefault()
                 : r.SourceType == RejectionSource.SalesReturn
                     ? db.SalesReturns.Where(s => s.Id == r.SourceId).Select(s => s.ReturnNumber).FirstOrDefault()
-                    : null,
+                    : db.StockAdjustments.Where(a => a.Id == r.SourceId).Select(a => a.AdjustmentNumber).FirstOrDefault(),
             SupplierName = r.SourceType == RejectionSource.GoodsReceipt
                 ? db.GoodsReceipts.IgnoreQueryFilters().Where(g => g.Id == r.SourceId).Select(g => g.Supplier!.SupplierName).FirstOrDefault()
                 : null,

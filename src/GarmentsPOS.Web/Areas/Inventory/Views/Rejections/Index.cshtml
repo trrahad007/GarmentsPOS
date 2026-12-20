@@ -25,6 +25,7 @@
             <option value="">From anywhere</option>
             <option value="GoodsReceipt" selected="@(q.Source == RejectionSource.GoodsReceipt)">Refused at receiving</option>
             <option value="SalesReturn" selected="@(q.Source == RejectionSource.SalesReturn)">Customer returns</option>
+            <option value="StockAdjustment" selected="@(q.Source == RejectionSource.StockAdjustment)">Damaged in stock</option>
         </select>
         <button type="submit" class="gp-button gp-button--secondary">Filter</button>
         @if (Model.IsFiltered)

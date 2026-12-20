@@ -27,7 +27,7 @@ public static class RejectionLabels
     {
         RejectionSource.GoodsReceipt => "Refused at receiving",
         RejectionSource.SalesReturn => "Customer return",
-        _ => "Stock adjustment",
+        _ => "Damaged in stock",
     };
 
     public static (string Text, string Badge) Disposition(RejectionDisposition disposition, int outstanding) => outstanding > 0

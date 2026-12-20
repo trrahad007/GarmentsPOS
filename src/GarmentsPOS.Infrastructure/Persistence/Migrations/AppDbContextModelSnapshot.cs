@@ -1138,6 +1138,134 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockAdjustment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdjustmentNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ApprovedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CreatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("RejectedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RejectionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("RejectionReasonId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("RequestedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("UpdatedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdjustmentNumber")
+                        .IsUnique();
+
+                    b.HasIndex("RejectionReasonId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("Status", "RequestedAt");
+
+                    b.ToTable("StockAdjustments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_StockAdjustments_Rejected", "[Status] <> 'Rejected' OR ([RejectedAt] IS NOT NULL AND [RejectionNote] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockAdjustmentLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("QuantityChange")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockAdjustmentId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("VariantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VariantId");
+
+                    b.HasIndex("StockAdjustmentId", "VariantId")
+                        .IsUnique();
+
+                    b.ToTable("StockAdjustmentLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_StockAdjustmentLines_Quantity", "[QuantityChange] <> 0");
+                        });
+                });
+
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockBalance", b =>
                 {
                     b.Property<int>("Id")
@@ -3020,6 +3148,43 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Navigation("Rejection");
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockAdjustment", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Inventory.RejectionReason", "RejectionReason")
+                        .WithMany()
+                        .HasForeignKey("RejectionReasonId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.Inventory.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("RejectionReason");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockAdjustmentLine", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Inventory.StockAdjustment", "StockAdjustment")
+                        .WithMany("Lines")
+                        .HasForeignKey("StockAdjustmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("StockAdjustment");
+
+                    b.Navigation("Variant");
+                });
+
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockBalance", b =>
                 {
                     b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
@@ -3433,6 +3598,11 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("GarmentsPOS.Domain.Inventory.Rejection", b =>
                 {
                     b.Navigation("Resolutions");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Inventory.StockAdjustment", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Purchasing.GoodsReceipt", b =>
