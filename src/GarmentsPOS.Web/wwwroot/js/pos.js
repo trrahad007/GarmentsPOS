@@ -341,6 +341,94 @@
         search.focus();
     }
 
+    // ---- Held sales (POS-08): park the cart, resume it later. Nothing is reserved; resuming prices it again. ----
+    const holdForm = $("[data-gp-pos-hold-form]");
+    const holdLabel = $("[data-gp-pos-hold-label]");
+    const heldBox = $("[data-gp-pos-held]");
+    const heldList = $("[data-gp-pos-held-list]");
+    const heldToggle = $("[data-gp-pos-held-toggle]");
+    const heldCount = $("[data-gp-pos-held-count]");
+
+    async function loadHeld() {
+        const result = await call(root.dataset.heldUrl);
+        const rows = result.ok ? result.data : [];
+        heldCount.textContent = String(rows.length);
+        heldList.replaceChildren();
+        if (rows.length === 0) {
+            heldList.append(el("li", { class: "gp-muted" }, "No sales on hold."));
+        }
+        rows.forEach((row) => {
+            const item = el("li", { class: "gp-pos__held-item" });
+            const text = el("div");
+            text.append(el("strong", {}, row.label || row.customerName || "Sale on hold"));
+            const time = new Date(row.heldAtLocal);
+            text.append(el("div", { class: "gp-muted" }, `${row.items} item${row.items === 1 ? "" : "s"}${row.label && row.customerName ? ` · ${row.customerName}` : ""} · held at ${time.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`));
+            const actions = el("div", { class: "gp-pos__held-actions" });
+            const resume = el("button", { type: "button", class: "gp-button gp-button--secondary" }, "Resume");
+            const discard = el("button", { type: "button", class: "gp-button gp-button--ghost" }, "Discard");
+            resume.addEventListener("click", () => resumeHeld(row.id));
+            discard.addEventListener("click", async () => {
+                const done = await call(`${root.dataset.heldUrl}/${encodeURIComponent(row.id)}/discard`, {});
+                if (done.ok || done.status === 204 || done.status === 404) { loadHeld(); }
+            });
+            actions.append(resume, discard);
+            item.append(text, actions);
+            heldList.append(item);
+        });
+    }
+
+    async function resumeHeld(id) {
+        if (state.lines.size > 0) {
+            gp.toast("info", "Hold or clear the current sale before resuming another.");
+            return;
+        }
+        const result = await call(`${root.dataset.heldUrl}/${encodeURIComponent(id)}/resume`, {});
+        if (!result.ok) {
+            gp.toast("error", result.status === 404 ? "That sale is no longer on hold." : (result.data?.detail ?? "The sale couldn't be resumed."));
+            loadHeld();
+            return;
+        }
+        const cart = result.data;
+        state.lines.clear();
+        cart.lines.forEach((l) => state.lines.set(l.variantId, {
+            variantId: l.variantId, sku: l.sku, name: l.productName, color: l.colorName, size: l.sizeName,
+            price: l.price, available: l.available, quantity: l.quantity, discount: Number(l.lineDiscount) || 0,
+        }));
+        $("[data-gp-pos-inv-discount]").value = cart.invoiceDiscount ? String(cart.invoiceDiscount.value) : "";
+        $("[data-gp-pos-inv-kind]").value = cart.invoiceDiscount && cart.invoiceDiscount.kind === 1 ? "percent" : "amount";
+        chooseCustomer(cart.customer ? { id: cart.customer.id, code: cart.customer.code, name: cart.customer.name, phone: cart.customer.phone, creditLimit: cart.customer.creditLimit } : null);
+        (cart.notices || []).forEach((notice) => gp.toast("info", notice));
+        heldBox.hidden = true;
+        heldToggle.setAttribute("aria-expanded", "false");
+        state.key = newKey();
+        changed();
+        loadHeld();
+    }
+
+    $("[data-gp-pos-hold]").addEventListener("click", () => {
+        if (state.lines.size === 0) { gp.toast("info", "Add items before holding a sale."); return; }
+        holdForm.hidden = false;
+        holdLabel.focus();
+    });
+    $("[data-gp-pos-hold-cancel]").addEventListener("click", () => { holdForm.hidden = true; holdLabel.value = ""; });
+    $("[data-gp-pos-hold-confirm]").addEventListener("click", async () => {
+        const body = cartBody();
+        body.label = holdLabel.value.trim() || null;
+        const result = await call(root.dataset.holdUrl, body);
+        if (!result.ok) { showError(result.data?.message ?? "The sale couldn't be held."); return; }
+        holdForm.hidden = true;
+        holdLabel.value = "";
+        gp.toast("success", "Sale on hold.");
+        newSale();
+        loadHeld();
+    });
+    heldToggle.addEventListener("click", () => {
+        const open = heldBox.hidden;
+        heldBox.hidden = !open;
+        heldToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) { loadHeld(); }
+    });
+
     $("[data-gp-pos-complete]").addEventListener("click", complete);
     $("[data-gp-pos-new]").addEventListener("click", newSale);
     $("[data-gp-pos-clear]").addEventListener("click", newSale);
@@ -355,4 +443,5 @@
     addTender();
     renderTotals();
     runSearch();
+    loadHeld();
 })();

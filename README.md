@@ -152,6 +152,10 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Point of sale](docs/screenshots/point-of-sale.png) | ![Sale complete](docs/screenshots/sale-complete.png) |
 
+## Held sales
+
+At the point of sale, **Hold** parks the cart (with an optional note) so the cashier can serve someone else; **On hold** lists their parked carts to resume or discard. Held carts keep nothing aside: resuming brings back today's prices and stock, and items no longer sold are left out with a message.
+
 ## Invoices
 
 **Sales → Invoices** lists sales newest first, searchable by invoice number, customer name or mobile number, with date and status filters. Salespeople see their own sales; managers and admins see everyone's and who sold each one. Each invoice shows its items, discounts, payments, cash received and change, and prints as an **80 mm receipt** (the page is as long as the receipt, so roll printers don't feed blank paper) or an **A4 invoice**. After a sale, **Print receipt** on the sale-complete panel opens the receipt and the print dialog. The shop name, address, phone, BIN and a closing line on invoices come from settings (`Shop.Name`, `Shop.Address`, `Shop.Phone`, `Shop.VatRegistration`, `Sales.InvoiceFooter`; the settings page is SYS-03).
