@@ -50,6 +50,9 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
     private static readonly string[] ExpenseCategories =
         ["Rent", "Electricity and utilities", "Salaries and wages", "Transport and delivery", "Packaging and bags", "Repairs and maintenance", "Tea and refreshments", "Other"];
 
+    /// <summary>Code of the internal payment method that carries a return's refund into an exchange sale.</summary>
+    public const string ExchangeCreditCode = GarmentsPOS.Application.Features.Sales.ExchangeService.CreditMethodCode;
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         foreach (var (group, names) in SizeScales)
@@ -108,6 +111,13 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
                 new PaymentMethod { Name = "bKash", Code = "BKASH", RequiresReference = true, SortOrder = 30 },
                 new PaymentMethod { Name = "Nagad", Code = "NAGAD", RequiresReference = true, SortOrder = 40 },
                 new PaymentMethod { Name = "Bank transfer", Code = "BANK", RequiresReference = true, SortOrder = 50 });
+        }
+
+        // The system's own exchange-credit method (RET-03) exists in every database, even ones seeded before it.
+        if (!await db.PaymentMethods.IgnoreQueryFilters().AnyAsync(m => m.Code == ExchangeCreditCode, cancellationToken).ConfigureAwait(false)
+            && !db.PaymentMethods.Local.Any(m => m.Code == ExchangeCreditCode))
+        {
+            db.PaymentMethods.Add(new PaymentMethod { Name = "Exchange credit", Code = ExchangeCreditCode, IsInternal = true, SortOrder = 900 });
         }
 
         if (!await db.CashRegisters.AnyAsync(cancellationToken).ConfigureAwait(false))

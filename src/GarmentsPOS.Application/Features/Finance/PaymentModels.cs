@@ -28,7 +28,8 @@ public sealed record PaymentRequest(
     int? SupplierId = null,
     int? CashRegisterSessionId = null,
     string? Notes = null,
-    bool RefundThroughSaleRegister = false);
+    bool RefundThroughSaleRegister = false,
+    bool AllowInternalMethod = false);
 
 public sealed record PostedPayment(int Id, string PaymentNumber);
 

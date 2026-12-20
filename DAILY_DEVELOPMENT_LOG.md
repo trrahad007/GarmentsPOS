@@ -221,3 +221,5 @@
   - **Branch:** `claude/held-sales` · commit `648ac14` · PR [#43](https://github.com/trrahad007/GarmentsPOS/pull/43)
   - **Build:** 0 warnings. **Tests:** local 1051 passed / 18 skipped; **CI 1069/1069 passed**, including SQL Server.
   - **Next task:** RET-03 exchange screen.
+- **01:15:** Merged PR #43 (`6b6d593`) after CI and started RET-03 on `claude/exchanges`.
+- **02:05:** Completed **RET-03** exchanges: `ExchangeService` (one transaction: return via `SalesReturnService`, refund as internal exchange credit, new sale via `CheckoutService`, difference paid), joinable transactions in return creation and checkout, `PaymentMethod.IsInternal` + seeded `EXCHANGE`, `SalesReturn.ExchangeSaleId` (migration `AddExchanges`), Exchange page and nav item. A page test exposed an endless loop in the exchange form's blank-row padding (it ran the machine out of memory); fixed, and the same pattern in the stock adjustment form (merged in PR #37) was rendering 50 rows instead of 6, now fixed with a regression check.

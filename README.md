@@ -152,6 +152,10 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 |---|---|
 | ![Point of sale](docs/screenshots/point-of-sale.png) | ![Sale complete](docs/screenshots/sale-complete.png) |
 
+## Exchanges
+
+**Sales → Exchange** swaps goods in one step: find the invoice, choose what comes back and what goes out (by SKU or barcode), check the totals, complete. The refund pays for the new items as exchange credit, so no cash goes in and out of the till; the customer pays any difference. Exchanges for something cheaper, or outside the return window, are taken as a normal return.
+
 ## Held sales
 
 At the point of sale, **Hold** parks the cart (with an optional note) so the cashier can serve someone else; **On hold** lists their parked carts to resume or discard. Held carts keep nothing aside: resuming brings back today's prices and stock, and items no longer sold are left out with a message.

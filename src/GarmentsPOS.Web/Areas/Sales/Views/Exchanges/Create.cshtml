@@ -1,0 +1,185 @@
+@using GarmentsPOS.Domain.Sales
+@using GarmentsPOS.Web.Areas.Sales.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ExchangeFormViewModel
+@{
+    var s = Model.Sale;
+    var q = Model.Quote;
+    ViewData["Title"] = $"Exchange on {s.InvoiceNumber}";
+    ViewData["Subtitle"] = $"{s.SaleAtLocal:d MMM yyyy} · {s.CustomerName ?? "Walk-in customer"} · total {Money.Format(s.GrandTotal)}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Exchange", Url.Action("Index")), new(s.InvoiceNumber) };
+    var index = 0;
+    var itemIndex = 0;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (!Model.HasRegister)
+{
+    <div class="gp-alert gp-alert--warning" role="status">Open your cash register first: the new items are sold through it. <a class="gp-link" asp-controller="Register" asp-action="Index">Cash register</a></div>
+}
+
+@if (!s.CanReturn)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("inbox", "Nothing to exchange", s.Status == SaleStatus.Cancelled ? $"{s.InvoiceNumber} was cancelled." : $"Everything on {s.InvoiceNumber} has already been returned or is waiting for approval.")' />
+    </section>
+}
+else
+{
+    <div class="gp-alert gp-alert--info" role="status">
+        The refund for what comes back pays for the new items at today's prices; the customer pays any difference. The new items must cost at least the refund. Exchanges outside the return window (@(s.WithinWindow ? "this one is inside it" : "this one is outside it")) or above @Money.Format(s.AutoApproveLimit) need a manager, so take those as a return.
+    </div>
+
+    <form method="post" asp-action="Create" asp-route-sale="@s.SaleId">
+        <input type="hidden" name="Exchange.Key" value="@Model.Input.Key" />
+        <section class="gp-panel" aria-labelledby="ex-back">
+            <div class="gp-panel__header"><h2 id="ex-back">Coming back</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr><th scope="col">Item</th><th scope="col" class="gp-num">Can return</th><th scope="col" class="gp-num">Refund each</th><th scope="col">Quantity</th><th scope="col">Condition</th><th scope="col">If damaged</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in s.Lines.Where(l => l.Returnable > 0))
+                        {
+                            var input = Model.InputFor(line.SaleLineId);
+                            <tr>
+                                <td>@line.ProductName <span class="gp-muted gp-cell-note">@line.ColorName · @line.SizeName · @line.Sku</span></td>
+                                <td class="gp-num">@line.Returnable</td>
+                                <td class="gp-num">@Money.Format(Math.Round(line.NetUnitPrice, 2, MidpointRounding.AwayFromZero))</td>
+                                <td>
+                                    <input type="hidden" name="Exchange.Lines[@index].SaleLineId" value="@line.SaleLineId" />
+                                    <label class="gp-visually-hidden" for="ex-qty-@index">Quantity of @line.ProductName coming back</label>
+                                    <input class="gp-input gp-input--qty" id="ex-qty-@index" type="number" name="Exchange.Lines[@index].Quantity" min="0" max="@line.Returnable" step="1" value="@(input?.Quantity ?? 0)" />
+                                </td>
+                                <td>
+                                    <label class="gp-visually-hidden" for="ex-cond-@index">Condition of @line.ProductName</label>
+                                    <select class="gp-input" id="ex-cond-@index" name="Exchange.Lines[@index].Condition">
+                                        <option value="Resellable" selected="@(input?.Condition != ReturnCondition.Damaged)">Back to stock</option>
+                                        <option value="Damaged" selected="@(input?.Condition == ReturnCondition.Damaged)">Damaged</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <label class="gp-visually-hidden" for="ex-reason-@index">What is wrong with @line.ProductName</label>
+                                    <select class="gp-input" id="ex-reason-@index" name="Exchange.Lines[@index].RejectionReasonId">
+                                        <option value="">—</option>
+                                        @foreach (var (id, name) in Model.DamageReasons)
+                                        {
+                                            <option value="@id" selected="@(input?.RejectionReasonId == id)">@name</option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="gp-panel__body">
+                <div class="gp-field">
+                    <label class="gp-label" for="ex-why">Why is it being exchanged?</label>
+                    <input class="gp-input" id="ex-why" name="Exchange.Reason" value="@Model.Input.Reason" maxlength="500" placeholder="e.g. Wrong size" required />
+                </div>
+            </div>
+        </section>
+
+        <section class="gp-panel" aria-labelledby="ex-out">
+            <div class="gp-panel__header"><h2 id="ex-out">Going out instead</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">SKU or barcode</th><th scope="col">Quantity</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.Input.ItemRowsToShow())
+                        {
+                            <tr>
+                                <td>
+                                    <label class="gp-visually-hidden" for="ex-code-@itemIndex">New item @(itemIndex + 1) SKU or barcode</label>
+                                    <input class="gp-input" id="ex-code-@itemIndex" name="Exchange.Items[@itemIndex].Code" value="@item.Code" maxlength="60" autocomplete="off" />
+                                </td>
+                                <td>
+                                    <label class="gp-visually-hidden" for="ex-iqty-@itemIndex">New item @(itemIndex + 1) quantity</label>
+                                    <input class="gp-input gp-input--qty" id="ex-iqty-@itemIndex" type="number" min="1" step="1" name="Exchange.Items[@itemIndex].Quantity" value="@(item.Quantity == 0 ? "" : item.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                                </td>
+                            </tr>
+                            itemIndex++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (q is not null)
+            {
+                <div class="table-responsive">
+                    <table class="table gp-table">
+                        <thead><tr><th scope="col">New item</th><th scope="col" class="gp-num">Qty</th><th scope="col" class="gp-num">Price</th><th scope="col" class="gp-num">Line total</th></tr></thead>
+                        <tbody>
+                            @foreach (var l in q.NewLines)
+                            {
+                                <tr>
+                                    <td>@l.ProductName <span class="gp-muted gp-cell-note">@l.ColorName · @l.SizeName · @l.Sku@(l.Available < l.Pricing.Quantity ? $" · only {l.Available} in stock" : "")</span></td>
+                                    <td class="gp-num">@l.Pricing.Quantity</td>
+                                    <td class="gp-num">@Money.Format(l.Pricing.UnitPrice)</td>
+                                    <td class="gp-num">@Money.Format(l.Pricing.LineTotal)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="gp-panel gp-form-panel" aria-labelledby="ex-money">
+            <div class="gp-panel__header"><h2 id="ex-money">Money</h2></div>
+            <div class="gp-form">
+                @if (q is not null)
+                {
+                    <div class="gp-figures">
+                        <div class="gp-figure"><div class="gp-figure__label">Refund as credit</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(q.Credit)</div><div class="gp-figure__note">@(q.DueReduced > 0 ? $"{Money.Format(q.DueReduced)} first clears what was still due" : "for the items coming back")</div></div>
+                        <div class="gp-figure"><div class="gp-figure__label">New items</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(q.NewTotal)</div><div class="gp-figure__note">at today's prices</div></div>
+                        <div class="gp-figure"><div class="gp-figure__label">Customer pays</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(q.ToPay)</div><div class="gp-figure__note">@(q.ToPay == 0 ? "an even swap" : "the difference")</div></div>
+                    </div>
+                }
+                else
+                {
+                    <p class="gp-hint">Choose what comes back and what goes out, then work out the totals.</p>
+                }
+                <div class="gp-form__row">
+                    <div class="gp-field">
+                        <label class="gp-label" for="ex-method">Difference paid by</label>
+                        <select class="gp-input" id="ex-method" name="Exchange.PaymentMethodId">
+                            @foreach (var m in Model.Methods)
+                            {
+                                <option value="@m.Id" selected="@(Model.Input.PaymentMethodId is null ? m.IsCash : Model.Input.PaymentMethodId == m.Id)">@m.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="gp-field">
+                        <label class="gp-label" for="ex-amount">Amount handed over (৳)</label>
+                        <input class="gp-input" id="ex-amount" name="Exchange.Amount" type="number" min="0" step="0.01" value="@(Model.Input.Amount > 0 ? Money.Input(Model.Input.Amount) : q is not null && q.ToPay > 0 ? Money.Input(q.ToPay) : "")" />
+                    </div>
+                    <div class="gp-field">
+                        <label class="gp-label" for="ex-ref">Reference</label>
+                        <input class="gp-input" id="ex-ref" name="Exchange.Reference" value="@Model.Input.Reference" maxlength="100" autocomplete="off" placeholder="Card slip or transaction ID" />
+                    </div>
+                </div>
+                <div class="gp-form__actions">
+                    <button type="submit" name="step" value="quote" class="gp-button gp-button--secondary">Work out totals</button>
+                    @if (q is not null)
+                    {
+                        <button type="submit" name="step" value="complete" class="gp-button gp-button--primary" data-gp-confirm="Complete the exchange? The goods come back and the new sale is made now." data-gp-confirm-action="Complete exchange" data-gp-confirm-tone="primary">Complete exchange</button>
+                    }
+                </div>
+            </div>
+        </section>
+    </form>
+}

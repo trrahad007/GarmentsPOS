@@ -39,7 +39,7 @@ public sealed class ExpenseService(
 
         var categories = await db.ExpenseCategories.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
             .Select(c => new ExpenseOption(c.Id, c.Name)).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var methods = await db.PaymentMethods.AsNoTracking().Where(m => m.IsActive).OrderBy(m => m.SortOrder)
+        var methods = await db.PaymentMethods.AsNoTracking().Where(m => m.IsActive && !m.IsInternal).OrderBy(m => m.SortOrder)
             .Select(m => new ExpenseMethodOption(m.Id, m.Name, m.IsCash, m.RequiresReference)).ToListAsync(cancellationToken).ConfigureAwait(false);
         var session = await OwnOpenSessionAsync(cancellationToken).ConfigureAwait(false);
         decimal? drawer = session is null ? null : await registers.ExpectedCashInOpenSessionAsync(session.Value.Id, cancellationToken).ConfigureAwait(false);
@@ -74,7 +74,7 @@ public sealed class ExpenseService(
             return Result<int>.Fail("expense.category", "Choose a category.");
         }
 
-        var method = await db.PaymentMethods.AsNoTracking().Where(m => m.Id == request.PaymentMethodId && m.IsActive)
+        var method = await db.PaymentMethods.AsNoTracking().Where(m => m.Id == request.PaymentMethodId && m.IsActive && !m.IsInternal)
             .Select(m => new { m.Name, m.IsCash, m.RequiresReference }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (method is null)
         {

@@ -21,6 +21,9 @@ public sealed class PaymentMethod : Entity
     /// <summary>Card slip number or mobile-banking transaction ID required.</summary>
     public bool RequiresReference { get; set; }
 
+    /// <summary>A method the system uses itself (exchange credit): never offered on forms, refused unless the caller allows it.</summary>
+    public bool IsInternal { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public int SortOrder { get; set; }

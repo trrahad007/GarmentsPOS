@@ -237,8 +237,8 @@ public sealed class PaymentService(
         }
 
         var method = await db.PaymentMethods.AsNoTracking().Where(m => m.Id == request.PaymentMethodId)
-            .Select(m => new { m.Name, m.IsActive, m.IsCash, m.RequiresReference }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        if (method is not { IsActive: true })
+            .Select(m => new { m.Name, m.IsActive, m.IsCash, m.RequiresReference, m.IsInternal }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (method is not { IsActive: true } || (method.IsInternal && !request.AllowInternalMethod))
         {
             return new Error("payment.method", "Choose an active payment method.");
         }

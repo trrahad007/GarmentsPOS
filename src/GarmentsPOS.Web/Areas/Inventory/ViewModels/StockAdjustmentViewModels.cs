@@ -42,7 +42,8 @@ public sealed class StockAdjustmentFormViewModel
     public IReadOnlyList<StockAdjustmentLineInput> RowsToShow()
     {
         var rows = Lines.Where(l => !string.IsNullOrWhiteSpace(l.Code) || l.QuantityChange != 0).ToList();
-        while (rows.Count < Math.Max(BlankRows, rows.Count + 2) && rows.Count < StockAdjustmentService.MaxLines)
+        var target = Math.Min(Math.Max(BlankRows, rows.Count + 2), StockAdjustmentService.MaxLines); // computed once
+        while (rows.Count < target)
         {
             rows.Add(new StockAdjustmentLineInput());
         }

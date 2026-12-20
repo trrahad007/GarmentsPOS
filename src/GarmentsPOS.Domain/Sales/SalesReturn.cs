@@ -87,6 +87,9 @@ public sealed class SalesReturn : AuditableEntity, IFinancialRecord, IConcurrenc
 
     public Guid Version { get; set; }
 
+    /// <summary>The sale this return was exchanged for (RET-03): its refund paid for that sale as exchange credit.</summary>
+    public int? ExchangeSaleId { get; set; }
+
     public List<SalesReturnLine> Lines { get; } = [];
 }
 

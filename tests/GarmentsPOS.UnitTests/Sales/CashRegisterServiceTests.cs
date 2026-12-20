@@ -78,9 +78,10 @@ public sealed class CashRegisterServiceTests : IAsyncLifetime
         await _host.ReferenceSeeder.SeedAsync(_ct); // a second run adds nothing
 
         var methods = await _host.Db.PaymentMethods.AsNoTracking().OrderBy(m => m.SortOrder).ToListAsync(_ct);
-        Assert.Equal(["CASH", "CARD", "BKASH", "NAGAD", "BANK"], methods.Select(m => m.Code));
+        Assert.Equal(["CASH", "CARD", "BKASH", "NAGAD", "BANK", "EXCHANGE"], methods.Select(m => m.Code));
         Assert.Equal(["CASH"], methods.Where(m => m.IsCash).Select(m => m.Code));
-        Assert.All(methods.Where(m => !m.IsCash), m => Assert.True(m.RequiresReference));
+        Assert.Equal(["EXCHANGE"], methods.Where(m => m.IsInternal).Select(m => m.Code)); // exchange credit (RET-03): never on forms
+        Assert.All(methods.Where(m => !m.IsCash && !m.IsInternal), m => Assert.True(m.RequiresReference));
         var main = await _host.Db.Warehouses.Where(w => w.IsDefault).Select(w => w.Id).SingleAsync(_ct);
         Assert.Equal(2, await _host.Db.CashRegisters.CountAsync(r => r.WarehouseId == main, _ct));
     }

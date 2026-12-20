@@ -2484,6 +2484,9 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsCash")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsInternal")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -2748,6 +2751,9 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("ExchangeSaleId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("MoneyRefund")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -2820,6 +2826,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("ExchangeSaleId");
 
                     b.HasIndex("RefundPaymentMethodId");
 
@@ -3713,6 +3721,11 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.HasOne("GarmentsPOS.Domain.People.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.Sales.Sale", null)
+                        .WithMany()
+                        .HasForeignKey("ExchangeSaleId")
                         .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("GarmentsPOS.Domain.Sales.PaymentMethod", null)

@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Exchange";
+    ViewData["Subtitle"] = "Goods come back and new goods go out in one step. Start from the customer's invoice.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Exchange") };
+    var error = ViewData["SearchError"] as string;
+}
+
+<section class="gp-panel gp-form-panel" aria-labelledby="ex-find">
+    <div class="gp-panel__header"><h2 id="ex-find">Find the invoice</h2></div>
+    <form class="gp-form" method="get" asp-action="Index">
+        @if (error is not null)
+        {
+            <div class="gp-alert gp-alert--danger" role="alert">@error</div>
+        }
+        <div class="gp-field">
+            <label class="gp-label" for="ex-invoice">Invoice number</label>
+            <input class="gp-input" id="ex-invoice" name="invoice" value="@(ViewData["Search"] as string)" placeholder="INV-2026-000123" autocomplete="off" required autofocus />
+        </div>
+        <div class="gp-form__actions"><button type="submit" class="gp-button gp-button--primary">Find</button></div>
+    </form>
+</section>

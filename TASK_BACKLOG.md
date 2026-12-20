@@ -75,7 +75,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Done (PR #28) |
 | POS-06 | Sale cancellation with full reversal | M | POS-04 | Done (PR #29) |
 | POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Done (PR #36) |
-| POS-08 | Held/parked sales | S | POS-04 | InReview (PR #43) |
+| POS-08 | Held/parked sales | S | POS-04 | Done (PR #43) |
 | FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | Done (PR #26) |
 | FIN-02 | Customer due collection + customer statement | M | POS-04 | Done (PR #30) |
 | FIN-03 | Supplier payments + payables | M | PUR-04, FIN-01 | Done (PR #32) |
@@ -86,7 +86,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | RET-01 | Sales returns (returnable qty, condition, refund calc, approval, slip) | M | POS-04 | Done (PR #31) |
 | RET-02 | Purchase returns (in-stock and rejected cases, approval, supplier credit) | M | PUR-04, INV-04 | Done (PR #34) |
-| RET-03 | Exchange screen | S | RET-01 | Todo |
+| RET-03 | Exchange screen | S | RET-01 | InReview (PR #44) |
 
 ## Dashboards, reports, system
 | ID | Task | Pri | Depends on | Status |

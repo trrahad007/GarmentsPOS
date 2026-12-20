@@ -125,6 +125,8 @@ internal sealed class SalesReturnConfiguration : IEntityTypeConfiguration<SalesR
         builder.Property(r => r.Version).IsConcurrencyToken();
 
         builder.HasOne(r => r.Sale).WithMany().HasForeignKey(r => r.SaleId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<Sale>().WithMany().HasForeignKey(r => r.ExchangeSaleId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(r => r.ExchangeSaleId);
         builder.HasOne(r => r.Customer).WithMany().HasForeignKey(r => r.CustomerId).IsRequired(false).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasOne<GarmentsPOS.Domain.Inventory.Warehouse>().WithMany().HasForeignKey(r => r.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasOne<PaymentMethod>().WithMany().HasForeignKey(r => r.RefundPaymentMethodId).OnDelete(DeleteBehavior.ClientNoAction);
