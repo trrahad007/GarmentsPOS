@@ -274,6 +274,19 @@ A supplier's page (for managers and admins) shows what the shop owes them, their
 |---|---|---|
 | ![Supplier account](docs/screenshots/supplier-account.png) | ![Pay supplier](docs/screenshots/pay-supplier.png) | ![Supplier statement](docs/screenshots/supplier-statement.png) |
 
+## Supplier account (portal)
+
+Suppliers see **Account** in their portal:
+- what the shop owes them, net of goods returned and payments made;
+- every delivery received, with their invoice number, accepted value, returns, payments and what is still owed;
+- each delivery's items, including refused quantities and why;
+- payments made to them, with the receipts they settle;
+- goods sent back to them once approved.
+
+They only ever see their own records, and nothing internal.
+
+![Supplier account](docs/screenshots/supplier-account.png)
+
 ## Expenses
 
 **Finance → Expenses** records what the shop spends (rent, bills, wages, tea…) by category, with how it was paid. A manager with a register open can take the cash from that drawer, which lowers the cash expected when it is closed. Expenses are never changed or deleted: a mistake is voided with a reason. The list filters by dates, category and status and shows the posted total. Managers keep the categories under **Finance → Expense categories**; admins can read expenses.

@@ -1,0 +1,126 @@
+@using GarmentsPOS.Application.Features.SupplierPortal
+@using GarmentsPOS.Domain.Purchasing
+@using GarmentsPOS.Web.Formatting
+@model SupplierAccountView
+@{
+    var b = Model.Balance;
+    ViewData["Title"] = "Your account";
+    ViewData["Subtitle"] = "Goods we received from you, what we sent back and what we paid.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Account") };
+}
+
+<section class="gp-panel" aria-label="Balance">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Owed to you</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(b.Owed)</div>
+            <div class="gp-figure__note">@(b.Credit > 0 ? $"{Money.Format(b.Credit)} credit from returns" : "after returns and payments")</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Goods accepted</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(b.Accepted)</div>
+            <div class="gp-figure__note">at your agreed prices</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Returned to you</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(b.Returned)</div>
+            <div class="gp-figure__note">credited against what we owe</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Paid to you</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(b.Paid)</div>
+            <div class="gp-figure__note">all payments so far</div>
+        </div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="acc-receipts">
+    <div class="gp-panel__header"><h2 id="acc-receipts">Goods received</h2></div>
+    @if (Model.Receipts.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("truck", "No deliveries received yet", "Each delivery the shop accepts from you appears here with what is still owed for it.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr><th scope="col">Receipt</th><th scope="col">Received</th><th scope="col">Your invoice</th><th scope="col">Order</th><th scope="col" class="gp-num">Accepted</th><th scope="col" class="gp-num">Returned</th><th scope="col" class="gp-num">Paid</th><th scope="col" class="gp-num">Owed</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Receipts)
+                    {
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Receipt" asp-route-id="@r.Id">@r.GrnNumber</a></td>
+                            <td class="gp-nowrap">@r.ReceivedOn.ToString("d MMM yyyy")</td>
+                            <td>@(r.InvoiceNumber ?? "—")</td>
+                            <td class="gp-nowrap">@r.PoNumber</td>
+                            <td class="gp-num">@Money.Format(r.Accepted)</td>
+                            <td class="gp-num">@Money.Format(r.Returned)</td>
+                            <td class="gp-num">@Money.Format(r.Paid)</td>
+                            <td class="gp-num">@Money.Format(r.Outstanding)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div class="gp-grid">
+    <section class="gp-panel" aria-labelledby="acc-payments">
+        <div class="gp-panel__header"><h2 id="acc-payments">Payments to you</h2></div>
+        @if (Model.Payments.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("wallet", "No payments yet", "Payments the shop makes to you appear here with the receipts they settle.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">Payment</th><th scope="col">Date</th><th scope="col">Paid by</th><th scope="col">For</th><th scope="col" class="gp-num">Amount</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Payments)
+                        {
+                            <tr>
+                                <td class="gp-nowrap">@p.PaymentNumber</td>
+                                <td class="gp-nowrap">@p.PaidOn.ToString("d MMM yyyy")</td>
+                                <td>@p.Method@(p.Reference is null ? "" : $", ref. {p.Reference}")</td>
+                                <td class="gp-cell-wrap">@string.Join(", ", p.Receipts)</td>
+                                <td class="gp-num">@Money.Format(p.Amount)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="gp-panel" aria-labelledby="acc-returns">
+        <div class="gp-panel__header"><h2 id="acc-returns">Goods sent back to you</h2></div>
+        @if (Model.Returns.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("package", "Nothing sent back", "Goods the shop returns to you appear here once approved, with the credit they give.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">Return</th><th scope="col">From</th><th scope="col">Status</th><th scope="col" class="gp-num">Items</th><th scope="col" class="gp-num">Credit</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.Returns)
+                        {
+                            <tr>
+                                <td><span class="gp-nowrap">@r.ReturnNumber</span><div class="gp-muted gp-cell-note">@r.ApprovedOn.ToString("d MMM yyyy") · @r.Reason</div></td>
+                                <td class="gp-nowrap">@r.GrnNumber</td>
+                                <td>@(r.Status == PurchaseReturnStatus.Dispatched ? $"Sent{(r.DispatchReference is null ? "" : $", ref. {r.DispatchReference}")}" : "Being sent")</td>
+                                <td class="gp-num">@r.Items</td>
+                                <td class="gp-num">@Money.Format(r.Credit)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

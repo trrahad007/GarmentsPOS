@@ -32,6 +32,14 @@
                 <div class="gp-figure__value gp-figure__value--text">@Money.Format(orders.OpenOrdersValue)</div>
                 <div class="gp-figure__note">at agreed prices</div>
             </div>
+            @if (Model.Balance is { } balance)
+            {
+                <div class="gp-figure">
+                    <div class="gp-figure__label">Owed to you</div>
+                    <div class="gp-figure__value gp-figure__value--text">@Money.Format(balance.Owed)</div>
+                    <div class="gp-figure__note"><a class="gp-link" asp-controller="Account" asp-action="Index">Your account</a></div>
+                </div>
+            }
         </div>
     </section>
 }
