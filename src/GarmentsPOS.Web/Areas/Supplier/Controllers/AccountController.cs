@@ -1,5 +1,6 @@
 using GarmentsPOS.Application.Features.SupplierPortal;
 using GarmentsPOS.Application.Security;
+using GarmentsPOS.Web.Areas.Supplier.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,4 +20,10 @@ public sealed class AccountController(SupplierFinanceService finance) : Controll
     [Authorize(Policy = Permissions.SupplierPortal.FinanceView)]
     public async Task<IActionResult> Receipt(int id, CancellationToken cancellationToken) =>
         await finance.GetReceiptAsync(id, cancellationToken) is { } receipt ? View(receipt) : NotFound();
+
+    /// <summary>The supplier's copy of a goods received note as an A4 document. Own receipts only.</summary>
+    [HttpGet("receipts/{id:int}/print")]
+    [Authorize(Policy = Permissions.SupplierPortal.FinanceView)]
+    public async Task<IActionResult> PrintReceipt(int id, bool auto, CancellationToken cancellationToken) =>
+        await finance.GetReceiptAsync(id, cancellationToken) is { } receipt ? View(new SupplierReceiptPrintViewModel(receipt, auto)) : NotFound();
 }

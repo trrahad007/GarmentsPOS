@@ -8,6 +8,10 @@
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Account", Url.Action("Index")), new(r.GrnNumber) };
 }
 
+@section PageActions {
+    <a class="gp-button gp-button--ghost" asp-action="PrintReceipt" asp-route-id="@r.Id" target="_blank" rel="noopener">Print</a>
+}
+
 <section class="gp-panel">
     <div class="gp-figures">
         <div class="gp-figure"><div class="gp-figure__label">Accepted value</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Accepted)</div></div>

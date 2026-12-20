@@ -18,15 +18,20 @@ namespace GarmentsPOS.Web.Areas.Supplier.Controllers;
 public sealed class OrdersController(SupplierPortalService portal) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? q, SupplierOrderStage? stage, int? page, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, SupplierOrderStage? stage, DateOnly? from, DateOnly? to, int? page, CancellationToken cancellationToken)
     {
-        var query = new SupplierOrderQuery(q, stage, page);
+        var query = new SupplierOrderQuery(q, stage, page, From: from, To: to);
         return View(new SupplierOrdersViewModel(await portal.ListAsync(query, cancellationToken), query));
     }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
         await portal.GetAsync(id, cancellationToken) is { } order ? View(order) : NotFound();
+
+    /// <summary>The supplier's copy of the order as an A4 document (same filter as the details page: another supplier's → 404).</summary>
+    [HttpGet("{id:int}/print")]
+    public async Task<IActionResult> Print(int id, bool auto, CancellationToken cancellationToken) =>
+        await portal.GetAsync(id, cancellationToken) is { } order ? View(new SupplierOrderPrintViewModel(order, auto)) : NotFound();
 
     [HttpPost("{id:int}/confirm")]
     [Authorize(Policy = Permissions.SupplierPortal.OrdersRespond)]

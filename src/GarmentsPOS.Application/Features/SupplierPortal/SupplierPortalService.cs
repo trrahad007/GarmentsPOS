@@ -65,6 +65,17 @@ public sealed class SupplierPortalService(
             orders = orders.Where(p => statuses.Contains(p.Status));
         }
 
+        var (from, to) = DateFilter.Ordered(query.From, query.To);
+        if (from is { } fromDate)
+        {
+            orders = orders.Where(p => p.OrderDate >= fromDate);
+        }
+
+        if (to is { } toDate)
+        {
+            orders = orders.Where(p => p.OrderDate <= toDate);
+        }
+
         var page = await orders
             .OrderByDescending(p => p.ApprovedAt).ThenByDescending(p => p.Id)
             .Select(p => new

@@ -6,7 +6,7 @@ namespace GarmentsPOS.Web.Areas.Supplier.ViewModels;
 
 public sealed record SupplierOrdersViewModel(PagedResult<SupplierOrderRow> Rows, SupplierOrderQuery Query)
 {
-    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Stage is not null;
+    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Stage is not null || Query.From is not null || Query.To is not null;
 }
 
 public sealed record SupplierDashboardViewModel(SupplierProfile? Profile, SupplierPortalSummary Orders, SupplierBalance? Balance = null);
@@ -25,3 +25,7 @@ public static class SupplierStageLabels
         _ => (stage.ToString(), "gp-badge--neutral"),
     };
 }
+
+public sealed record SupplierOrderPrintViewModel(SupplierOrderDetails Order, bool AutoPrint);
+
+public sealed record SupplierReceiptPrintViewModel(SupplierReceiptDetails Receipt, bool AutoPrint);

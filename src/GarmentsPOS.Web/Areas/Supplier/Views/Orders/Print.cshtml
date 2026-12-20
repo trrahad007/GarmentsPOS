@@ -1,0 +1,90 @@
+@using GarmentsPOS.Application.Common.Settings
+@using GarmentsPOS.Application.Features.SupplierPortal
+@using GarmentsPOS.Web.Areas.Supplier.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model SupplierOrderPrintViewModel
+@inject AppSettings Settings
+@{
+    Layout = "_PrintLayout";
+    var o = Model.Order;
+    var shop = await Settings.GetShopProfileAsync();
+    ViewData["Title"] = o.PoNumber;
+    ViewData["AutoPrint"] = Model.AutoPrint;
+    var banner = o.Stage switch
+    {
+        SupplierOrderStage.Cancelled => "Cancelled by the shop: do not deliver",
+        SupplierOrderStage.Declined => "You declined this order",
+        SupplierOrderStage.Closed => "Closed: nothing more to deliver",
+        _ => null,
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/print-a4.css" asp-append-version="true" />
+}
+
+<nav class="gp-print-toolbar" aria-label="Print">
+    <button type="button" class="gp-button gp-button--primary" data-gp-print>Print</button>
+    <a class="gp-button gp-button--ghost" asp-action="Details" asp-route-id="@o.Id">Back to order</a>
+</nav>
+
+<article class="gp-invoice gp-invoice--a4" aria-label="Purchase order @o.PoNumber">
+    @if (banner is not null)
+    {
+        <p class="gp-invoice__void">@banner</p>
+    }
+
+    <header class="gp-invoice__head">
+        <div class="gp-invoice__shop">
+            <h1 class="gp-invoice__shop-name">@shop.Name</h1>
+            @if (shop.Address is not null) { <p class="gp-pre-line">@shop.Address</p> }
+            @if (shop.Phone is not null) { <p>Phone @shop.Phone</p> }
+            <p><strong>Purchase order</strong></p>
+        </div>
+        <dl class="gp-invoice__meta">
+            <dt>Order</dt><dd class="gp-invoice__number">@o.PoNumber</dd>
+            <dt>Date</dt><dd>@o.OrderDate.ToString("d MMM yyyy")</dd>
+            <dt>Deliver to</dt><dd>@o.DeliverTo</dd>
+            @if (o.DeliverToLocation is not null) { <dt>Address</dt><dd class="gp-pre-line">@o.DeliverToLocation</dd> }
+            <dt>Deliver by</dt><dd>@(o.ExpectedDeliveryDate?.ToString("d MMM yyyy") ?? "As agreed")</dd>
+            <dt>Status</dt><dd>@SupplierStageLabels.Of(o.Stage).Text</dd>
+        </dl>
+    </header>
+
+    <table class="gp-invoice__lines">
+        <thead>
+            <tr>
+                <th scope="col">SKU</th>
+                <th scope="col">Item</th>
+                <th scope="col">Barcode</th>
+                <th scope="col" class="gp-num">Ordered</th>
+                <th scope="col" class="gp-num">Received</th>
+                <th scope="col" class="gp-num">Unit price</th>
+                <th scope="col" class="gp-num">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in o.Lines)
+            {
+                <tr>
+                    <td>@l.Sku</td>
+                    <td>@l.ProductName, @l.ColorName · @l.SizeName</td>
+                    <td>@(l.Barcode ?? "—")</td>
+                    <td class="gp-num">@l.QuantityOrdered.ToString("N0")</td>
+                    <td class="gp-num">@l.QuantityReceived.ToString("N0")</td>
+                    <td class="gp-num">@Money.Format(l.UnitCost)</td>
+                    <td class="gp-num">@Money.Format(l.LineTotal)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <dl class="gp-invoice__totals">
+        <dt>Units</dt><dd>@o.Lines.Sum(l => l.QuantityOrdered).ToString("N0")</dd>
+        <dt class="gp-invoice__grand">Order total</dt><dd class="gp-invoice__grand">@Money.Format(o.TotalAmount)</dd>
+    </dl>
+
+    <footer class="gp-invoice__foot">
+        <p>Please quote @o.PoNumber on your delivery challan and invoice. Goods are checked on arrival; items refused at inspection are not paid for.</p>
+    </footer>
+</article>

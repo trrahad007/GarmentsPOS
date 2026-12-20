@@ -14,6 +14,10 @@
     var canRespond = Model.CanRespond && (await AuthorizationService.AuthorizeAsync(User, Permissions.SupplierPortal.OrdersRespond)).Succeeded;
 }
 
+@section PageActions {
+    <a class="gp-button gp-button--ghost" asp-action="Print" asp-route-id="@Model.Id" target="_blank" rel="noopener">Print</a>
+}
+
 @switch (Model.Stage)
 {
     case SupplierOrderStage.AwaitingYourConfirmation when !canRespond:
