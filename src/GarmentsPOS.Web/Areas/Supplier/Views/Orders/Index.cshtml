@@ -22,6 +22,10 @@
                 <option value="@s" selected="@(s == q.Stage)">@SupplierStageLabels.Of(s).Text</option>
             }
         </select>
+        <label class="gp-visually-hidden" for="so-from">Ordered from</label>
+        <input class="gp-input" id="so-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" title="Ordered from" />
+        <label class="gp-visually-hidden" for="so-to">Ordered to</label>
+        <input class="gp-input" id="so-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" title="Ordered to" />
         <button type="submit" class="gp-button gp-button--secondary">Search</button>
         @if (Model.IsFiltered)
         {
@@ -32,7 +36,7 @@
     @if (Model.Rows.TotalCount == 0)
     {
         <partial name="_EmptyState" model='Model.IsFiltered
-            ? new EmptyState("inbox", "No orders match", "Try another PO number or status.")
+            ? new EmptyState("inbox", "No orders match", "Try another PO number, status or dates.")
             : new EmptyState("file-text", "No purchase orders yet", "When the shop approves an order to you, it appears here.")' />
     }
     else

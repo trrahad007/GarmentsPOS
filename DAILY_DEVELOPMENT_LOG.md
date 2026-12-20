@@ -236,3 +236,5 @@
   - **Branch:** `claude/purchasing-lists` · commit `f410ddb` · PR [#46](https://github.com/trrahad007/GarmentsPOS/pull/46)
   - **Build:** 0 warnings. **Tests:** local 1074 passed / 18 skipped; **CI 1092/1092 passed**, including SQL Server.
   - **Next task:** SUP-04 supplier portal polish (order print, filters).
+- **03:50:** Merged PR #46 (`82848e8`) after CI and started SUP-04 on `claude/supplier-portal-polish`.
+- **04:15:** Completed **SUP-04**: order-date filter on the supplier's order list; A4 supplier copies of their purchase orders (deliver-to address, barcodes, received so far; cancelled/declined/closed banners) and goods received notes (accepted/refused with reasons, returned, paid, still owed). Both load through the supplier filters (another supplier's id → 404) and carry no internal notes.

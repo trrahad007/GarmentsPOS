@@ -74,6 +74,51 @@ public sealed class SupplierAccountPagesTests(SqliteWebApplicationFactory factor
     }
 
     [Fact]
+    public async Task Suppliers_print_their_own_orders_and_receipts_without_internal_notes()
+    {
+        var mine = await SupplierWithHistoryAsync(accepted: 4_000m, paid: 1_000m, returned: 0m);
+        var theirs = await SupplierWithHistoryAsync(accepted: 2_000m, paid: 0m, returned: 0m);
+        var myPo = "PO-" + mine.Grn[4..];
+        var myOrder = await factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.PoNumber == myPo).Select(p => p.Id).SingleAsync(_ct));
+        var theirOrder = await factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.SupplierId == theirs.SupplierId).Select(p => p.Id).SingleAsync(_ct));
+        using var portal = await PortalAsync(mine.SupplierId);
+
+        Assert.Contains($"/Supplier/Orders/{myOrder}/print", await portal.GetStringAsync(new Uri($"/Supplier/Orders/{myOrder}", UriKind.Relative), _ct), StringComparison.Ordinal);
+        var order = WebUtility.HtmlDecode(await portal.GetStringAsync(new Uri($"/Supplier/Orders/{myOrder}/print", UriKind.Relative), _ct));
+        Assert.Contains(myPo, order, StringComparison.Ordinal);
+        Assert.Contains("Purchase order", order, StringComparison.Ordinal);
+        Assert.DoesNotContain("Internal note", order, StringComparison.Ordinal);
+
+        Assert.Contains($"/Supplier/Account/receipts/{mine.ReceiptId}/print", await portal.GetStringAsync(new Uri($"/Supplier/Account/receipts/{mine.ReceiptId}", UriKind.Relative), _ct), StringComparison.Ordinal);
+        var receipt = WebUtility.HtmlDecode(await portal.GetStringAsync(new Uri($"/Supplier/Account/receipts/{mine.ReceiptId}/print", UriKind.Relative), _ct));
+        Assert.Contains("Goods received note", receipt, StringComparison.Ordinal);
+        Assert.Contains(mine.Grn, receipt, StringComparison.Ordinal);
+        Assert.Contains("৳3,000.00", receipt, StringComparison.Ordinal); // still owed: 4,000 − 1,000
+
+        foreach (var html in new[] { order, receipt })
+        {
+            Assert.DoesNotContain(" style=\"", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch("<script(?![^>]*\\ssrc=)", html);
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, (await portal.GetAsync(new Uri($"/Supplier/Orders/{theirOrder}/print", UriKind.Relative), _ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await portal.GetAsync(new Uri($"/Supplier/Account/receipts/{theirs.ReceiptId}/print", UriKind.Relative), _ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_supplier_order_list_filters_by_order_date()
+    {
+        var mine = await SupplierWithHistoryAsync(accepted: 400m, paid: 0m, returned: 0m); // ordered 1 Dec 2026
+        var myPo = "PO-" + mine.Grn[4..];
+        using var portal = await PortalAsync(mine.SupplierId);
+
+        Assert.Contains(myPo, await portal.GetStringAsync(new Uri("/Supplier/Orders?from=2026-12-01&to=2026-12-01", UriKind.Relative), _ct), StringComparison.Ordinal);
+        var later = await portal.GetStringAsync(new Uri("/Supplier/Orders?from=2026-12-02", UriKind.Relative), _ct);
+        Assert.DoesNotContain(myPo, later, StringComparison.Ordinal);
+        Assert.Contains("No orders match", later, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Staff_cannot_open_the_supplier_account_pages()
     {
         var userName = $"stf{Guid.NewGuid():N}"[..12];

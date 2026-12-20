@@ -14,7 +14,9 @@ public enum SupplierOrderStage
     Cancelled,
 }
 
-public sealed record SupplierOrderQuery(string? Search = null, SupplierOrderStage? Stage = null, int? Page = null, int? PageSize = null);
+/// <summary>The supplier's order list filter. <see cref="From"/>/<see cref="To"/> are order dates (inclusive); either may be left out.</summary>
+public sealed record SupplierOrderQuery(string? Search = null, SupplierOrderStage? Stage = null, int? Page = null, int? PageSize = null,
+    DateOnly? From = null, DateOnly? To = null);
 
 public sealed record SupplierOrderRow(
     int Id,
