@@ -16,9 +16,9 @@ public sealed class OrdersController(PurchaseOrderService orders, GoodsReceiptSe
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
-    public async Task<IActionResult> Index(string? q, PurchaseOrderStatus? status, int? supplierId, int? page, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, PurchaseOrderStatus? status, int? supplierId, DateOnly? from, DateOnly? to, int? page, CancellationToken cancellationToken)
     {
-        var query = new PurchaseOrderQuery(q, status, supplierId, page);
+        var query = new PurchaseOrderQuery(q, status, supplierId, page, From: from, To: to);
         return View(new PurchaseOrderListViewModel(await orders.ListAsync(query, cancellationToken), query, Has(Permissions.Purchasing.PurchaseOrdersCreate)));
     }
 
@@ -36,6 +36,12 @@ public sealed class OrdersController(PurchaseOrderService orders, GoodsReceiptSe
                 Has(Permissions.Purchasing.Receive),
                 await receipts.ForOrderAsync(id, cancellationToken)))
             : NotFound();
+
+    /// <summary>The order as an A4 document to send to the supplier (internal notes are left out).</summary>
+    [HttpGet("{id:int}/print")]
+    [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
+    public async Task<IActionResult> Print(int id, bool auto, CancellationToken cancellationToken) =>
+        await orders.GetAsync(id, cancellationToken) is { } order ? View(new PurchaseOrderPrintViewModel(order, auto)) : NotFound();
 
     [HttpGet("new")]
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersCreate)]

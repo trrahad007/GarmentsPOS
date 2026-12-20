@@ -12,6 +12,7 @@
 }
 
 @section PageActions {
+    <a class="gp-button gp-button--ghost" asp-action="Print" asp-route-id="@Model.Id" target="_blank" rel="noopener">Print</a>
     @if (canPay && Model.Outstanding > 0)
     {
         <a class="gp-button gp-button--primary" asp-area="People" asp-controller="SupplierAccounts" asp-action="Pay" asp-route-supplierId="@Model.SupplierId" asp-route-receipt="@Model.Id">Pay this receipt</a>

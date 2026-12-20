@@ -134,6 +134,81 @@ public sealed class GoodsReceiptPageTests(SqliteWebApplicationFactory factory) :
         }
     }
 
+    [Fact]
+    public async Task Orders_and_receipts_print_as_A4_documents_without_internal_notes()
+    {
+        var order = await OrderAsync(PurchaseOrderStatus.Approved);
+        await factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.Id == order.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Notes, "Internal margin note"), _ct));
+        using var client = await SignedInAsync(Roles.InventoryOfficer);
+        var poNumber = await factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.Id == order.Id).Select(p => p.PoNumber).SingleAsync(_ct));
+
+        Assert.Contains($"/Purchasing/Orders/{order.Id}/print", await client.GetStringAsync(new Uri($"/Purchasing/Orders/{order.Id}", UriKind.Relative), _ct), StringComparison.Ordinal);
+        var poPrint = await client.GetStringAsync(new Uri($"/Purchasing/Orders/{order.Id}/print", UriKind.Relative), _ct);
+        Assert.Contains("Purchase order", poPrint, StringComparison.Ordinal);
+        Assert.Contains(poNumber, poPrint, StringComparison.Ordinal);
+        Assert.DoesNotContain("Internal margin note", poPrint, StringComparison.Ordinal);
+        Assert.DoesNotContain("not an order", poPrint, StringComparison.Ordinal);
+
+        var response = await client.SubmitAsync($"/Purchasing/Receipts/new/{order.Id}", $"/Purchasing/Receipts/new/{order.Id}", new Dictionary<string, string>
+        {
+            ["Version"] = order.Version.ToString(),
+            ["SupplierInvoiceNumber"] = "PRN-" + order.Id,
+            ["Lines[0].PurchaseOrderLineId"] = order.LineId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["Lines[0].Accepted"] = "4",
+        });
+        var receiptUrl = response.Headers.Location!.OriginalString;
+        Assert.Contains(receiptUrl + "/print", await client.GetStringAsync(new Uri(receiptUrl, UriKind.Relative), _ct), StringComparison.Ordinal);
+        var grnPrint = await client.GetStringAsync(new Uri(receiptUrl + "/print", UriKind.Relative), _ct);
+        Assert.Contains("Goods received note", grnPrint, StringComparison.Ordinal);
+        Assert.Contains("PRN-" + order.Id, grnPrint, StringComparison.Ordinal);
+        Assert.Contains(poNumber, grnPrint, StringComparison.Ordinal);
+
+        foreach (var html in new[] { poPrint, grnPrint })
+        {
+            Assert.DoesNotContain(" style=\"", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch("<script(?![^>]*\\ssrc=)", html);
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/Purchasing/Orders/999999/print", UriKind.Relative), _ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/Purchasing/Receipts/999999/print", UriKind.Relative), _ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_unapproved_order_prints_marked_as_not_an_order()
+    {
+        var order = await OrderAsync(PurchaseOrderStatus.PendingApproval);
+        using var client = await SignedInAsync(Roles.Manager);
+
+        var html = await client.GetStringAsync(new Uri($"/Purchasing/Orders/{order.Id}/print", UriKind.Relative), _ct);
+
+        Assert.Contains("Awaiting approval: not an order yet", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Lists_filter_by_date_and_print_pages_are_staff_only()
+    {
+        var order = await OrderAsync(PurchaseOrderStatus.Approved);
+        using var client = await SignedInAsync(Roles.Manager);
+        var poNumber = await factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.Id == order.Id).Select(p => p.PoNumber).SingleAsync(_ct));
+
+        var rowLink = $"href=\"/Purchasing/Orders/{order.Id}\"";
+        Assert.Contains(rowLink, await client.GetStringAsync(new Uri($"/Purchasing/Orders?from=2026-12-16&to=2026-12-16&q={poNumber}", UriKind.Relative), _ct), StringComparison.Ordinal);
+        var outside = await client.GetStringAsync(new Uri($"/Purchasing/Orders?from=2026-12-17&q={poNumber}", UriKind.Relative), _ct);
+        Assert.DoesNotContain(rowLink, outside, StringComparison.Ordinal);
+        Assert.Contains("No purchase orders match", outside, StringComparison.Ordinal);
+        Assert.Contains("value=\"2026-12-17\"", outside, StringComparison.Ordinal);
+        Assert.Contains("No receipts match", await client.GetStringAsync(new Uri("/Purchasing/Receipts?from=2000-01-01&to=2000-01-02", UriKind.Relative), _ct), StringComparison.Ordinal);
+
+        var supplierId = await factory.QueryAsync(db => db.PurchaseOrders.Where(p => p.Id == order.Id).Select(p => p.SupplierId).SingleAsync(_ct));
+        var userName = $"grp{Guid.NewGuid():N}"[..12];
+        await factory.CreateUserAsync(userName, Roles.Supplier, u => u.SupplierId = supplierId);
+        using var supplier = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await supplier.SignInAsync(userName, SqliteWebApplicationFactory.Password);
+        var denied = await supplier.GetAsync(new Uri($"/Purchasing/Orders/{order.Id}/print", UriKind.Relative), _ct);
+        Assert.StartsWith("http://localhost/Account/AccessDenied", denied.Headers.Location?.ToString(), StringComparison.Ordinal);
+    }
+
     private Task<(int Id, Guid Version, int LineId, int VariantId)> OrderAsync(PurchaseOrderStatus status) => factory.QueryAsync(async db =>
     {
         var code = "G" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();

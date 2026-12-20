@@ -48,6 +48,17 @@ public sealed class PurchaseOrderService(
             orders = orders.Where(p => p.SupplierId == supplierId);
         }
 
+        var (from, to) = DateFilter.Ordered(query.From, query.To);
+        if (from is { } fromDate)
+        {
+            orders = orders.Where(p => p.OrderDate >= fromDate);
+        }
+
+        if (to is { } toDate)
+        {
+            orders = orders.Where(p => p.OrderDate <= toDate);
+        }
+
         return await orders
             .OrderByDescending(p => p.OrderDate).ThenByDescending(p => p.Id)
             .Select(p => new PurchaseOrderRow(

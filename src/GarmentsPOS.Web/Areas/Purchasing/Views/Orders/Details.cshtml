@@ -11,6 +11,7 @@
 }
 
 @section PageActions {
+    <a class="gp-button gp-button--ghost" asp-action="Print" asp-route-id="@o.Id" target="_blank" rel="noopener">Print</a>
     @if (Model.ShowReceive)
     {
         <a class="gp-button gp-button--primary" asp-controller="Receipts" asp-action="Create" asp-route-orderId="@o.Id"><icon name="truck" /> Receive goods</a>

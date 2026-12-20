@@ -204,6 +204,25 @@ public sealed class PurchaseOrderServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_list_filters_by_order_date_inclusively_and_swaps_reversed_dates()
+    {
+        var older = await CreateAsync();
+        await CreateAsync(); // today, 11 Dec
+        await _host.Db.PurchaseOrders.Where(p => p.Id == older).ExecuteUpdateAsync(s => s.SetProperty(p => p.OrderDate, new DateOnly(2026, 12, 1)), _ct);
+
+        async Task<int> CountAsync(DateOnly? from, DateOnly? to) =>
+            (await Orders.ListAsync(new PurchaseOrderQuery(From: from, To: to), _ct)).TotalCount;
+
+        Assert.Equal(2, await CountAsync(null, null));
+        Assert.Equal(1, await CountAsync(new DateOnly(2026, 12, 2), null));
+        Assert.Equal(1, await CountAsync(null, new DateOnly(2026, 12, 1)));
+        Assert.Equal(2, await CountAsync(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 11)));
+        Assert.Equal(1, await CountAsync(new DateOnly(2026, 12, 11), new DateOnly(2026, 12, 11)));
+        Assert.Equal(2, await CountAsync(new DateOnly(2026, 12, 11), new DateOnly(2026, 12, 1))); // reversed: swapped
+        Assert.Equal(0, await CountAsync(new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 10)));
+    }
+
+    [Fact]
     public async Task Orderable_variants_suggest_the_average_cost()
     {
         await _host.Db.ProductVariants.Where(v => v.Id == _variants[1]).ExecuteUpdateAsync(s => s.SetProperty(v => v.AverageCost, 187.25m), _ct);

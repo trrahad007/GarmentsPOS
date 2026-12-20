@@ -49,7 +49,9 @@ public sealed class GoodsReceiptInput
     public IReadOnlyList<GoodsReceiptLineInput> Lines { get; set; } = [];
 }
 
-public sealed record GoodsReceiptQuery(string? Search = null, int? SupplierId = null, int? Page = null, int? PageSize = null);
+/// <summary>List filter. <see cref="From"/> and <see cref="To"/> are business dates received (inclusive, Dhaka); either may be left out.</summary>
+public sealed record GoodsReceiptQuery(string? Search = null, int? SupplierId = null, int? Page = null, int? PageSize = null,
+    DateOnly? From = null, DateOnly? To = null);
 
 public sealed record GoodsReceiptRow(
     int Id,
