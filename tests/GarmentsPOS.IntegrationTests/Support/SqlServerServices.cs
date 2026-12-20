@@ -19,7 +19,8 @@ internal static class SqlServerServices
 {
     public static readonly DateTime Now = new(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc);
 
-    public static ServiceProvider Build(string serverConnectionString, string databasePrefix)
+    /// <param name="currentUser">Who the services act as; the anonymous seeder by default.</param>
+    public static ServiceProvider Build(string serverConnectionString, string databasePrefix, ICurrentUser? currentUser = null)
     {
         var connectionString = new SqlConnectionStringBuilder(serverConnectionString)
         {
@@ -32,7 +33,7 @@ internal static class SqlServerServices
         services.AddHttpContextAccessor();
         services.AddSingleton<IClock>(clock);
         services.AddSingleton<IBusinessCalendar>(new BusinessCalendar(clock, BusinessCalendar.FindTimeZone(null)));
-        services.AddSingleton<ICurrentUser>(new SystemUser(userName: "seeder"));
+        services.AddSingleton<ICurrentUser>(currentUser ?? new SystemUser(userName: "seeder"));
         services.AddSingleton<IRequestContext>(new NoRequest());
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddDbContext<AppDbContext>((sp, o) => o
