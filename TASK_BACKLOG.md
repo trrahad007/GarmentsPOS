@@ -62,7 +62,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | SUP-01 | Supplier portal dashboard + PO list/detail (own only) | M | PUR-02 | Done (PR #20) |
 | SUP-02 | Supplier confirm/decline PO (with reason, notifications) | S | SUP-01 | Done (PR #21) |
 | SUP-02b | Supplier shipment submission/updates | M | SUP-02, PUR-03 | Todo |
-| SUP-03 | Supplier receipts, returns, payments and balance views | M | FIN-03 | Todo |
+| SUP-03 | Supplier receipts, returns, payments and balance views | M | FIN-03 | InReview (PR #45) |
 | SUP-04 | Supplier portal polish (invoice print, filters) | S | SUP-03 | Todo |
 
 ## POS and finance
@@ -86,7 +86,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | RET-01 | Sales returns (returnable qty, condition, refund calc, approval, slip) | M | POS-04 | Done (PR #31) |
 | RET-02 | Purchase returns (in-stock and rejected cases, approval, supplier credit) | M | PUR-04, INV-04 | Done (PR #34) |
-| RET-03 | Exchange screen | S | RET-01 | InReview (PR #44) |
+| RET-03 | Exchange screen | S | RET-01 | Done (PR #44) |
 
 ## Dashboards, reports, system
 | ID | Task | Pri | Depends on | Status |

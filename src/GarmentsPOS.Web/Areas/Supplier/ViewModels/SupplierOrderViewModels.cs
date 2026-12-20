@@ -9,7 +9,7 @@ public sealed record SupplierOrdersViewModel(PagedResult<SupplierOrderRow> Rows,
     public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Stage is not null;
 }
 
-public sealed record SupplierDashboardViewModel(SupplierProfile? Profile, SupplierPortalSummary Orders);
+public sealed record SupplierDashboardViewModel(SupplierProfile? Profile, SupplierPortalSummary Orders, SupplierBalance? Balance = null);
 
 public static class SupplierStageLabels
 {

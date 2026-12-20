@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = "Your account";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Account") };
+}
+
+<section class="gp-panel">
+    <partial name="_EmptyState" model='new EmptyState("building-2", "No supplier linked", "Your login isn’t linked to a supplier account, so there is no balance to show. Ask the shop’s administrator to link it.")' />
+</section>

@@ -1,0 +1,41 @@
+@using GarmentsPOS.Application.Features.SupplierPortal
+@using GarmentsPOS.Web.Formatting
+@model SupplierReceiptDetails
+@{
+    var r = Model.Receipt;
+    ViewData["Title"] = r.GrnNumber;
+    ViewData["Subtitle"] = $"Received {r.ReceivedOn:d MMM yyyy} against {r.PoNumber}{(r.InvoiceNumber is null ? "" : $" · your invoice {r.InvoiceNumber}")}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Account", Url.Action("Index")), new(r.GrnNumber) };
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure"><div class="gp-figure__label">Accepted value</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Accepted)</div></div>
+        <div class="gp-figure"><div class="gp-figure__label">Returned</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Returned)</div></div>
+        <div class="gp-figure"><div class="gp-figure__label">Paid</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Paid)</div></div>
+        <div class="gp-figure"><div class="gp-figure__label">Still owed</div><div class="gp-figure__value gp-figure__value--text">@Money.Format(r.Outstanding)</div></div>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="rc-lines">
+    <div class="gp-panel__header"><h2 id="rc-lines">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead><tr><th scope="col">Item</th><th scope="col">Colour / size</th><th scope="col" class="gp-num">Accepted</th><th scope="col" class="gp-num">Refused</th><th scope="col">Why refused</th><th scope="col" class="gp-num">Price</th><th scope="col" class="gp-num">Value</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model.Lines)
+                {
+                    <tr>
+                        <td><code>@l.Sku</code><div class="gp-muted gp-cell-note">@l.ProductName</div></td>
+                        <td>@l.ColorName · @l.SizeName</td>
+                        <td class="gp-num">@l.Accepted</td>
+                        <td class="gp-num">@l.Rejected</td>
+                        <td>@(l.RejectionReason ?? "—")</td>
+                        <td class="gp-num">@Money.Format(l.UnitCost)</td>
+                        <td class="gp-num">@Money.Format(l.Value)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

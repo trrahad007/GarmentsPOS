@@ -46,4 +46,5 @@
 | 2026-12-20 | RPT-01 | `claude/sales-reports` | `c74d0f3` | [#41](https://github.com/trrahad007/GarmentsPOS/pull/41) | Pass (0 warnings) | CI 1057/1057 passed (incl. SQL Server) | Merged 2026-12-20 (`0a02a90`) |
 | 2026-12-20 | DSH-04/05 | `claude/role-dashboards` | `dbb08fe` | [#42](https://github.com/trrahad007/GarmentsPOS/pull/42) | Pass (0 warnings) | CI 1059/1059 passed (incl. SQL Server) | Merged 2026-12-21 (`5b7b413`) |
 | 2026-12-21 | POS-08 | `claude/held-sales` | `648ac14` | [#43](https://github.com/trrahad007/GarmentsPOS/pull/43) | Pass (0 warnings) | CI 1069/1069 passed (incl. SQL Server) | Merged 2026-12-21 (`6b6d593`) |
-| 2026-12-21 | RET-03 | `claude/exchanges` | `844ec31` | [#44](https://github.com/trrahad007/GarmentsPOS/pull/44) | Pass (0 warnings) | CI 1077/1077 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-21 | RET-03 | `claude/exchanges` | `844ec31` | [#44](https://github.com/trrahad007/GarmentsPOS/pull/44) | Pass (0 warnings) | CI 1077/1077 passed (incl. SQL Server) | Merged 2026-12-21 (`4601fd4`) |
+| 2026-12-21 | SUP-03 | `claude/supplier-balances` | `f1ccb52` | [#45](https://github.com/trrahad007/GarmentsPOS/pull/45) | Pass (0 warnings) | CI 1083/1083 passed (incl. SQL Server) | Awaiting review |
