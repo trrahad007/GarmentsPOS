@@ -51,8 +51,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-02 | Opening balance posting + demo stock seed through `StockService` | M | INV-01 | Done (PR #14) |
 | INV-03 | Stock views: by product, by size/colour, by warehouse; movement history; low-stock list | M | INV-01 | Done (PR #15) |
 | INV-04 | Rejections register and dispositions | M | PUR-04 | Done (PR #33) |
-| INV-05 | Stock adjustments with approval | M | INV-01 | InReview (PR #37) |
-| INV-06 | Stock transfers | S | INV-01 | Todo |
+| INV-05 | Stock adjustments with approval | M | INV-01 | Done (PR #37) |
+| INV-06 | Stock transfers | S | INV-01 | InReview (PR #38) |
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
 | PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Done (PR #18) |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |

@@ -1,0 +1,91 @@
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model StockTransferFormViewModel
+@{
+    var f = Model.Form!;
+    ViewData["Title"] = "Move stock";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Transfers", Url.Action("Index")), new("Move stock") };
+    var index = 0;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<form method="post" asp-action="Create" data-gp-confirm="Move these items now? Stock changes in both warehouses straight away." data-gp-confirm-action="Move stock" data-gp-confirm-tone="primary">
+    <section class="gp-panel gp-form-panel" aria-labelledby="tr-where">
+        <div class="gp-panel__header"><h2 id="tr-where">Where</h2></div>
+        <div class="gp-form">
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" for="tr-from">From</label>
+                    <select class="gp-input" id="tr-from" name="FromWarehouseId" required>
+                        @foreach (var w in f.Warehouses)
+                        {
+                            <option value="@w.Id" selected="@(Model.FromWarehouseId == w.Id)">@w.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" for="tr-to">To</label>
+                    <select class="gp-input" id="tr-to" name="ToWarehouseId" required>
+                        @foreach (var w in f.Warehouses)
+                        {
+                            <option value="@w.Id" selected="@(Model.ToWarehouseId == w.Id)">@w.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="tr-notes">Notes</label>
+                <textarea class="gp-input gp-textarea" id="tr-notes" name="Notes" rows="2" maxlength="500">@Model.Notes</textarea>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="tr-items">
+        <div class="gp-panel__header"><h2 id="tr-items">Items</h2></div>
+        <div class="gp-panel__body">
+            <p class="gp-hint">Scan or type the SKU or barcode and how many to move. Leave unused rows empty.</p>
+        </div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">SKU or barcode</th>
+                        <th scope="col">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in Model.RowsToShow())
+                    {
+                        <tr>
+                            <td>
+                                <label class="gp-visually-hidden" for="tr-code-@index">Item @(index + 1) SKU or barcode</label>
+                                <input class="gp-input" id="tr-code-@index" name="Lines[@index].Code" value="@line.Code" maxlength="60" autocomplete="off" />
+                            </td>
+                            <td>
+                                <label class="gp-visually-hidden" for="tr-qty-@index">Item @(index + 1) quantity</label>
+                                <input class="gp-input gp-input--qty" id="tr-qty-@index" type="number" min="1" step="1" name="Lines[@index].Quantity" value="@(line.Quantity == 0 ? "" : line.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))" inputmode="numeric" />
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__body">
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--primary">Move stock</button>
+                <a class="gp-button gp-button--ghost" asp-action="Index">Cancel</a>
+            </div>
+        </div>
+    </section>
+</form>

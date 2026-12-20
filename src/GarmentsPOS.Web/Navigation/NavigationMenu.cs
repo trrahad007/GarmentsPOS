@@ -45,6 +45,7 @@ public static class NavigationMenu
         new("Stock movements", "history", "Inventory", "Stock", "Movements", Permissions.Inventory.View, InventorySection),
         new("Rejections", "package-x", "Inventory", "Rejections", "Index", AnyPermissionPolicies.Rejections, InventorySection),
         new("Adjustments", "clipboard-list", "Inventory", "Adjustments", "Index", AnyPermissionPolicies.StockAdjustments, InventorySection),
+        new("Transfers", "truck", "Inventory", "Transfers", "Index", Permissions.Inventory.Transfer, InventorySection),
         new("Opening stock", "boxes", "Inventory", "OpeningStock", "Index", Permissions.Inventory.OpeningBalance, InventorySection),
         new("Purchase orders", "file-text", "Purchasing", "Orders", "Index", Permissions.Purchasing.PurchaseOrdersView, PurchasingSection),
         new("Goods receipts", "truck", "Purchasing", "Receipts", "Index", Permissions.Purchasing.PurchaseOrdersView, PurchasingSection),

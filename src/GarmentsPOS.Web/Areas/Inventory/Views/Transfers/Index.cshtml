@@ -1,0 +1,71 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model StockTransferListViewModel
+@{
+    ViewData["Title"] = "Stock transfers";
+    ViewData["Subtitle"] = "Goods moved between warehouses, for example from the back room onto the shop floor.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Transfers") };
+    var q = Model.Query;
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--primary" asp-action="Create">Move stock</a>
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
+        <label class="gp-visually-hidden" for="tr-warehouse">Warehouse</label>
+        <select class="gp-input" id="tr-warehouse" name="warehouseId">
+            <option value="">Any warehouse</option>
+            @foreach (var w in Model.Warehouses)
+            {
+                <option value="@w.Id" selected="@(q.WarehouseId == w.Id)">@w.Name</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("truck", "No transfers match", "Try another warehouse.")
+            : new EmptyState("truck", "No transfers yet", "Move stock between warehouses with \"Move stock\".")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Transfer</th>
+                        <th scope="col">Moved</th>
+                        <th scope="col">From</th>
+                        <th scope="col">To</th>
+                        <th scope="col" class="gp-num">Units</th>
+                        <th scope="col"><span class="gp-visually-hidden">Note</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@t.Id">@t.TransferNumber</a></td>
+                            <td class="gp-nowrap">@t.CompletedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td>@t.FromWarehouse</td>
+                            <td>@t.ToWarehouse</td>
+                            <td class="gp-num">@t.Units</td>
+                            <td>@if (t.IsReversal) { <span class="gp-badge gp-badge--neutral">Moved back</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

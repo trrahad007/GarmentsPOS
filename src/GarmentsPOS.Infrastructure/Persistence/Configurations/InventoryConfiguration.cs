@@ -124,3 +124,33 @@ internal sealed class StockAdjustmentLineConfiguration : IEntityTypeConfiguratio
         builder.HasIndex(l => l.VariantId);
     }
 }
+
+internal sealed class StockTransferConfiguration : IEntityTypeConfiguration<StockTransfer>
+{
+    public void Configure(EntityTypeBuilder<StockTransfer> builder)
+    {
+        builder.ToTable("StockTransfers", t => t.HasCheckConstraint("CK_StockTransfers_Warehouses", "[FromWarehouseId] <> [ToWarehouseId]"));
+        builder.Property(t => t.TransferNumber).HasMaxLength(30).IsRequired();
+        builder.Property(t => t.Notes).HasMaxLength(StockTransfer.NotesLength);
+        builder.Property(t => t.CompletedById).HasMaxLength(450);
+        builder.HasOne(t => t.FromWarehouse).WithMany().HasForeignKey(t => t.FromWarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(t => t.ToWarehouse).WithMany().HasForeignKey(t => t.ToWarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne<StockTransfer>().WithMany().HasForeignKey(t => t.ReversesTransferId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasMany(t => t.Lines).WithOne(l => l.StockTransfer).HasForeignKey(l => l.StockTransferId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(t => t.TransferNumber).IsUnique();
+        builder.HasIndex(t => t.CompletedAt);
+        builder.HasIndex(t => t.ReversesTransferId);
+    }
+}
+
+internal sealed class StockTransferLineConfiguration : IEntityTypeConfiguration<StockTransferLine>
+{
+    public void Configure(EntityTypeBuilder<StockTransferLine> builder)
+    {
+        builder.ToTable("StockTransferLines", t => t.HasCheckConstraint("CK_StockTransferLines_Quantity", "[Quantity] > 0"));
+        builder.Property(l => l.UnitCost).HasPrecision(18, 4);
+        builder.HasOne(l => l.Variant).WithMany().HasForeignKey(l => l.VariantId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => new { l.StockTransferId, l.VariantId }).IsUnique();
+        builder.HasIndex(l => l.VariantId);
+    }
+}

@@ -1,0 +1,98 @@
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model StockTransferDetailsViewModel
+@{
+    var t = Model.Transfer;
+    ViewData["Title"] = t.TransferNumber;
+    ViewData["Subtitle"] = $"{t.FromWarehouse} → {t.ToWarehouse} · {t.CompletedAtLocal:d MMM yyyy, h:mm tt}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Transfers", Url.Action("Index")), new(t.TransferNumber) };
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (t.ReversesTransferId is { } reverses)
+{
+    <div class="gp-alert gp-alert--info" role="status">This moves <a class="gp-link" asp-action="Details" asp-route-id="@reverses">@t.ReversesNumber</a> back.</div>
+}
+else if (t.ReversedById is { } reversedBy)
+{
+    <div class="gp-alert gp-alert--info" role="status">Moved back by <a class="gp-link" asp-action="Details" asp-route-id="@reversedBy">@t.ReversedByNumber</a>.</div>
+}
+
+<section class="gp-panel">
+    <div class="gp-figures">
+        <div class="gp-figure">
+            <div class="gp-figure__label">Units moved</div>
+            <div class="gp-figure__value gp-figure__value--text">@t.Units</div>
+            <div class="gp-figure__note">From @t.FromWarehouse to @t.ToWarehouse</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Value at cost</div>
+            <div class="gp-figure__value gp-figure__value--text">@Money.Format(t.Value)</div>
+            <div class="gp-figure__note">Average cost when moved; it doesn't change</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Moved by</div>
+            <div class="gp-figure__value gp-figure__value--text">@(t.CompletedBy ?? "—")</div>
+            <div class="gp-figure__note">@t.CompletedAtLocal.ToString("d MMM yyyy, h:mm tt")</div>
+        </div>
+    </div>
+    @if (t.Notes is not null)
+    {
+        <div class="gp-panel__body">
+            <dl class="gp-details"><dt>Notes</dt><dd class="gp-pre-line">@t.Notes</dd></dl>
+        </div>
+    }
+</section>
+
+<section class="gp-panel" aria-labelledby="tr-lines">
+    <div class="gp-panel__header"><h2 id="tr-lines">Items</h2></div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Colour / size</th>
+                    <th scope="col" class="gp-num">Moved</th>
+                    <th scope="col" class="gp-num">Now in @t.FromWarehouse</th>
+                    <th scope="col" class="gp-num">Now in @t.ToWarehouse</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in t.Lines)
+                {
+                    <tr>
+                        <td><code>@l.Sku</code><div class="gp-muted gp-cell-note">@l.ProductName</div></td>
+                        <td>@l.ColorName · @l.SizeName</td>
+                        <td class="gp-num">@l.Quantity</td>
+                        <td class="gp-num">@l.FromOnHand</td>
+                        <td class="gp-num">@l.ToOnHand</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@if (t.CanReverse)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="tr-undo">
+        <div class="gp-panel__header"><h2 id="tr-undo">Moved by mistake?</h2></div>
+        <form method="post" asp-action="Reverse" asp-route-id="@t.Id" class="gp-form" data-gp-confirm="Move everything on @t.TransferNumber back from @t.ToWarehouse to @t.FromWarehouse?" data-gp-confirm-action="Move back">
+            <p>Moving it back makes a new transfer the other way, so both stay on record.</p>
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--secondary">Move everything back</button>
+            </div>
+        </form>
+    </section>
+}
