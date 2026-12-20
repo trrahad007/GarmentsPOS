@@ -202,6 +202,20 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 
 ![Stock transfer](docs/screenshots/stock-transfer-details.png)
 
+## Manager dashboard
+
+The manager's home page shows, for the last 7 days or any other dates:
+- net revenue, gross profit and margin, and average sale;
+- what customers owe and what the shop owes suppliers;
+- a chart of revenue and gross profit by day;
+- the approvals waiting (purchase orders, customer returns, stock adjustments, returns to suppliers);
+- best sellers and money taken by payment method;
+- the stock summary.
+
+Every figure comes from the records; nothing is estimated. Chart.js 4.6 is served from `wwwroot/lib/chartjs` (MIT licence), not a CDN.
+
+![Manager dashboard](docs/screenshots/manager-dashboard.png)
+
 ## Profit and loss
 
 **Reports → Profit and loss** (admins and managers) shows, for today, yesterday, the last 7 or 30 days, this or last month, or chosen dates, all excluding VAT:
