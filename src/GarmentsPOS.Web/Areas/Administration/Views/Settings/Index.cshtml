@@ -1,0 +1,108 @@
+@using GarmentsPOS.Web.Areas.Administration.ViewModels
+@model SettingsFormViewModel
+@{
+    ViewData["Title"] = "Settings";
+    ViewData["Subtitle"] = "How the shop sells, takes returns and approves. Changes apply from the next transaction.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Settings") };
+}
+
+<form class="gp-form" method="post" asp-action="Index" novalidate>
+    <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+
+    <section class="gp-panel gp-form-panel" aria-labelledby="set-shop">
+        <div class="gp-panel__header"><h2 id="set-shop">Shop details</h2></div>
+        <div class="gp-panel__body">
+            <p class="gp-hint">Printed on invoices, receipts and purchase orders. Empty details are left off.</p>
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="ShopName"></label>
+                    <input class="gp-input" asp-for="ShopName" required autocomplete="organization" />
+                    <span asp-validation-for="ShopName"></span>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="ShopPhone"></label>
+                    <input class="gp-input" asp-for="ShopPhone" type="tel" autocomplete="off" />
+                    <span asp-validation-for="ShopPhone"></span>
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="ShopAddress"></label>
+                <textarea class="gp-input gp-textarea" asp-for="ShopAddress" rows="3"></textarea>
+                <span asp-validation-for="ShopAddress"></span>
+            </div>
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="ShopVatRegistration"></label>
+                    <input class="gp-input" asp-for="ShopVatRegistration" autocomplete="off" />
+                    <span asp-validation-for="ShopVatRegistration"></span>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="InvoiceFooter"></label>
+                    <input class="gp-input" asp-for="InvoiceFooter" autocomplete="off" placeholder="Exchange within 7 days with this receipt." />
+                    <span asp-validation-for="InvoiceFooter"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel gp-form-panel" aria-labelledby="set-sales">
+        <div class="gp-panel__header"><h2 id="set-sales">Selling</h2></div>
+        <div class="gp-panel__body">
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="VatRatePercent"></label>
+                    <input class="gp-input gp-num" asp-for="VatRatePercent" type="number" min="0" max="100" step="0.01" aria-describedby="vat-hint" />
+                    <span class="gp-hint" id="vat-hint">Prices already include VAT; invoices show the VAT part.</span>
+                    <span asp-validation-for="VatRatePercent"></span>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="MaxDiscountPercent"></label>
+                    <input class="gp-input gp-num" asp-for="MaxDiscountPercent" type="number" min="0" max="100" step="0.01" aria-describedby="disc-hint" />
+                    <span class="gp-hint" id="disc-hint">Larger discounts need a manager's approval at the till.</span>
+                    <span asp-validation-for="MaxDiscountPercent"></span>
+                </div>
+            </div>
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="RegisterVarianceThreshold"></label>
+                    <input class="gp-input gp-num" asp-for="RegisterVarianceThreshold" type="number" min="0" step="0.01" aria-describedby="var-hint" />
+                    <span class="gp-hint" id="var-hint">Managers are told when a register closes further over or short than this.</span>
+                    <span asp-validation-for="RegisterVarianceThreshold"></span>
+                </div>
+                <div class="gp-field gp-check">
+                    <input type="checkbox" asp-for="CancelSameDayOnly" />
+                    <label asp-for="CancelSameDayOnly"></label>
+                    <span class="gp-hint">Older sales are corrected with a return instead.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel gp-form-panel" aria-labelledby="set-returns">
+        <div class="gp-panel__header"><h2 id="set-returns">Returns and approvals</h2></div>
+        <div class="gp-panel__body">
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="ReturnWindowDays"></label>
+                    <input class="gp-input gp-num" asp-for="ReturnWindowDays" type="number" min="0" max="365" step="1" aria-describedby="win-hint" />
+                    <span class="gp-hint" id="win-hint">Returns inside the window and under the limit are approved on the spot.</span>
+                    <span asp-validation-for="ReturnWindowDays"></span>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" asp-for="ReturnAutoApproveLimit"></label>
+                    <input class="gp-input gp-num" asp-for="ReturnAutoApproveLimit" type="number" min="0" step="0.01" />
+                    <span asp-validation-for="ReturnAutoApproveLimit"></span>
+                </div>
+            </div>
+            <div class="gp-check">
+                <input type="checkbox" asp-for="BlockPurchaseOrderSelfApproval" />
+                <label asp-for="BlockPurchaseOrderSelfApproval"></label>
+                <span class="gp-hint">Applies to purchase orders and purchase returns. Sales returns are never approved by the person who took them.</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="gp-form__actions">
+        <button type="submit" class="gp-button gp-button--primary">Save settings</button>
+    </div>
+</form>

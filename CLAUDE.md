@@ -203,6 +203,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Area `Administration` (Admin, Manager): `Administration/Audit` (list with record type, record id, action, user and Dhaka-day filters; details with before/after values, IP and request ID), any-of policy `AnyPermissionPolicies.Audit`. Don't name an area `System`: it would shadow the `System` namespace in Web code.
 - `AuditLogService` (Application/Features/Administration) is read-only. `audit.view.all` sees everything; `audit.view.business` sees only `AuditLogService.BusinessEntityNames`, an allowlist built from the Domain Catalog/Inventory/Purchasing/Sales/Finance namespaces plus `Customer` and `Supplier`. New administrative types stay hidden by default. Entries the user may not see behave as missing (404).
 
+## Settings and health check (SYS-03)
+- `SettingsService` (`settings.business`, Admin+Manager): reads through `AppSettings` (defaults filled in) and upserts the Settings rows invariant-culture; percentages 0–100 with ≤2 dp, taka with ≤2 dp; empty optional shop details are stored as "" (read as not set). New business settings: add the key to `AppSettings`, `BusinessSettings` and the page.
+- `HealthCheckService` (`system.health`, Admin): `StockService.FindMismatchesAsync` + `PaymentService.FindReceiptMismatchesAsync`, labelled with SKU/warehouse and document numbers. Read-only. Pages `Administration/Settings`, `Administration/Health`.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -1,0 +1,65 @@
+@using GarmentsPOS.Application.Features.Administration
+@using GarmentsPOS.Web.Formatting
+@model HealthReport
+@{
+    ViewData["Title"] = "Health check";
+    ViewData["Subtitle"] = $"Checked {Model.CheckedAtLocal:d MMM yyyy, h:mm:ss tt}. Reload the page to check again.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Health check") };
+}
+
+@if (Model.IsHealthy)
+{
+    <div class="gp-alert gp-alert--success" role="status">
+        Everything adds up: every stock balance equals its movements, and every paid amount equals its posted payments.
+    </div>
+}
+else
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        Some figures don't add up. Nothing has been changed; note the items below and contact support before correcting anything.
+    </div>
+}
+
+<section class="gp-panel" aria-labelledby="hc-stock">
+    <div class="gp-panel__header"><h2 id="hc-stock">Stock balances against movements</h2></div>
+    @if (Model.Stock.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("circle-check", "All stock balances match", "Each item and warehouse holds exactly the sum of its recorded movements.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead><tr><th scope="col">SKU</th><th scope="col">Warehouse</th><th scope="col" class="gp-num">On hand</th><th scope="col" class="gp-num">Movements add up to</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Stock)
+                    {
+                        <tr><td><code>@i.Sku</code></td><td>@i.Warehouse</td><td class="gp-num">@i.OnHand.ToString("N0")</td><td class="gp-num">@i.LedgerTotal.ToString("N0")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="gp-panel" aria-labelledby="hc-pay">
+    <div class="gp-panel__header"><h2 id="hc-pay">Paid amounts against payments</h2></div>
+    @if (Model.Payments.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("circle-check", "All paid amounts match", "Every invoice, goods receipt and return shows exactly what its posted payments add up to.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead><tr><th scope="col">Document</th><th scope="col" class="gp-num">Shown as paid</th><th scope="col" class="gp-num">Payments add up to</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Payments)
+                    {
+                        <tr><td><code>@i.Document</code></td><td class="gp-num">@Money.Format(i.Cached)</td><td class="gp-num">@Money.Format(i.FromPayments)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -42,7 +42,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Done (PR #25) |
 | PPL-03 | Employee management | M | UI-04 | Done (PR #49) |
-| PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | InReview (PR #50) |
+| PPL-04 | User management (create, roles, link employee/supplier, activate, reset password) | M | FND-06, PPL-01, PPL-03 | Done (PR #50) |
 
 ## Purchasing, inventory, supplier portal
 | ID | Task | Pri | Depends on | Status |
@@ -104,7 +104,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
 | SYS-01 | Audit log viewer | M | FND-03 | Done (PR #48) |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
-| SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Todo |
+| SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | InReview (PR #51): settings + health check |
+| SYS-03b | Payment methods and cash registers management | S | SYS-03 | Todo |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |
 | AI-01 | AI assistant tool layer (read-only business queries, role-filtered) | S | RPT-04 | Todo |
 | AI-02 | AI assistant UI + `AIQueryLogs` | S | AI-01 | Todo |
