@@ -1,0 +1,99 @@
+@using GarmentsPOS.Web.Areas.Admin.ViewModels
+@model UserDetailsViewModel
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.FullName;
+    ViewData["Subtitle"] = $"{u.UserName} · {RoleLabels.Of(u.Role)}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Users", Url.Action("Index")), new(u.FullName) };
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--secondary" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+    @if (!u.IsCurrentUser)
+    {
+        @if (u.IsActive)
+        {
+            <form method="post" asp-action="Deactivate" asp-route-id="@u.Id"
+                  data-gp-confirm="Deactivate @u.UserName? They can't sign in, and open sessions end within 5 minutes. Their history stays."
+                  data-gp-confirm-action="Deactivate">
+                <input type="hidden" name="stamp" value="@u.ConcurrencyStamp" />
+                <button type="submit" class="gp-button gp-button--secondary">Deactivate</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-action="Activate" asp-route-id="@u.Id" data-gp-confirm="Let @u.UserName sign in again?" data-gp-confirm-action="Activate" data-gp-confirm-tone="primary">
+                <input type="hidden" name="stamp" value="@u.ConcurrencyStamp" />
+                <button type="submit" class="gp-button gp-button--secondary">Activate</button>
+            </form>
+        }
+    }
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors) { <li>@error</li> }
+        </ul>
+    </div>
+}
+
+@if (!u.IsActive)
+{
+    <div class="gp-alert gp-alert--warning" role="status">This login is inactive and can't sign in.</div>
+}
+
+<section class="gp-panel">
+    <div class="gp-panel__header"><h2>Login</h2></div>
+    <div class="gp-panel__body">
+        <dl class="gp-details">
+            <dt>User name</dt><dd><code>@u.UserName</code></dd>
+            <dt>Email</dt><dd>@(u.Email ?? "—")</dd>
+            <dt>Role</dt><dd>@RoleLabels.Of(u.Role)</dd>
+            <dt>Employee</dt><dd>@(u.EmployeeName ?? "—")</dd>
+            <dt>Supplier</dt><dd>@(u.SupplierName ?? "—")</dd>
+            <dt>Status</dt>
+            <dd>
+                <span class="gp-badge @(u.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(u.IsActive ? "Active" : "Inactive")</span>
+                @if (u.LockedOut) { <span class="gp-badge gp-badge--warning">Locked after failed sign-ins</span> }
+                @if (u.MustChangePassword) { <span class="gp-badge gp-badge--info">Must choose a new password</span> }
+            </dd>
+            <dt>Last signed in</dt><dd>@(u.LastLoginAtLocal?.ToString("d MMM yyyy, h:mm tt") ?? "Never")</dd>
+            <dt>Created</dt><dd>@u.CreatedAtLocal.ToString("d MMM yyyy")</dd>
+        </dl>
+    </div>
+</section>
+
+@if (u.LockedOut)
+{
+    <section class="gp-panel" aria-labelledby="usr-unlock">
+        <div class="gp-panel__header"><h2 id="usr-unlock">Locked out</h2></div>
+        <div class="gp-panel__body">
+            <p>Too many wrong passwords. The lock lifts by itself after 15 minutes, or you can lift it now.</p>
+            <form method="post" asp-action="Unlock" asp-route-id="@u.Id">
+                <button type="submit" class="gp-button gp-button--secondary">Unlock now</button>
+            </form>
+        </div>
+    </section>
+}
+
+@if (!u.IsCurrentUser)
+{
+    <section class="gp-panel gp-form-panel" aria-labelledby="usr-reset">
+        <div class="gp-panel__header"><h2 id="usr-reset">Reset password</h2></div>
+        <form class="gp-form" method="post" asp-action="ResetPassword" asp-route-id="@u.Id"
+              data-gp-confirm="Reset @u.UserName's password? Their open sessions end and they must choose a new password when they sign in."
+              data-gp-confirm-action="Reset password">
+            <input type="hidden" name="stamp" value="@u.ConcurrencyStamp" />
+            <div class="gp-field gp-field--narrow">
+                <label class="gp-label" for="temporaryPassword">Temporary password</label>
+                <input class="gp-input" id="temporaryPassword" name="temporaryPassword" type="password" autocomplete="new-password" required aria-describedby="reset-hint" />
+                <span class="gp-hint" id="reset-hint">At least 8 characters with upper and lower case letters and a digit. Tell them in person.</span>
+            </div>
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--secondary">Reset password</button>
+            </div>
+        </form>
+    </section>
+}

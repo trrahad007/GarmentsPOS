@@ -192,3 +192,10 @@ The matrix above is implemented in code; these files are the source of truth and
 `/Administration/Audit` admits `audit.view.all` (Admin) and `audit.view.business` (Manager).
 - Managers see business records only: catalog, stock, purchasing, sales, finance, customers and suppliers. User accounts, roles, employees and settings are left out, and opening one of those entries returns 404.
 - The log is read-only for everyone.
+
+## User management pages (PPL-04)
+
+`/Admin/Users` needs `users.view` / `users.manage`, which only Admin holds, and the service checks the permission again.
+- Staff logins other than Admin are linked to a current employee (one each). Supplier logins are linked to an active supplier.
+- An administrator can't change their own role, deactivate themselves or reset their own password there (they use "Change password" instead).
+- The last active administrator can't be removed.

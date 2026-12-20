@@ -1,0 +1,82 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Application.Features.People
+@using GarmentsPOS.Application.Security
+@using GarmentsPOS.Web.Areas.Admin.ViewModels
+@model UserListViewModel
+@{
+    ViewData["Title"] = "Users";
+    ViewData["Subtitle"] = "Logins, their roles and who they belong to.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Users") };
+    var q = Model.Query;
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--primary" asp-action="Create">Add login</a>
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="usr-search">Search logins</label>
+        <input class="gp-input gp-filters__search" id="usr-search" type="search" name="q" value="@q.Search" placeholder="User name, name or email" autocomplete="off" />
+        <label class="gp-visually-hidden" for="usr-role">Role</label>
+        <select class="gp-input" id="usr-role" name="role">
+            <option value="">Any role</option>
+            @foreach (var r in Roles.All)
+            {
+                <option value="@r" selected="@(r == q.Role)">@RoleLabels.Of(r)</option>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="usr-status">Status</label>
+        <select class="gp-input" id="usr-status" name="status">
+            <option value="All" selected="@(q.Status == ActiveFilter.All)">Active and inactive</option>
+            <option value="Active" selected="@(q.Status == ActiveFilter.Active)">Active only</option>
+            <option value="Inactive" selected="@(q.Status == ActiveFilter.Inactive)">Inactive only</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No logins match", "Try another name, role or status.")
+            : new EmptyState("user", "No logins yet", "Add a login for each member of staff and each supplier who uses the portal.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">User name</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Belongs to</th>
+                        <th scope="col">Last signed in</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@row.Id">@row.FullName</a></td>
+                            <td><code>@row.UserName</code></td>
+                            <td>@RoleLabels.Of(row.Role)</td>
+                            <td>@(row.LinkedTo ?? "—")</td>
+                            <td class="gp-nowrap">@(row.LastLoginAtLocal?.ToString("d MMM yyyy, h:mm tt") ?? "Never")</td>
+                            <td>
+                                <span class="gp-badge @(row.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(row.IsActive ? "Active" : "Inactive")</span>
+                                @if (row.LockedOut) { <span class="gp-badge gp-badge--warning">Locked</span> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+    }
+</section>

@@ -251,3 +251,5 @@
   - **Branch:** `claude/employees` · commit `7f01074` · PR [#49](https://github.com/trrahad007/GarmentsPOS/pull/49)
   - **Build:** 0 warnings. **Tests:** local 1125 passed / 18 skipped; **CI 1143/1143 passed**, including SQL Server.
   - **Next task:** PPL-04 user management (create logins, roles, link employee/supplier, activate, reset password).
+- **06:45:** Merged PR #49 (`3ffdaa0`) after CI and started PPL-04 on `claude/user-management`.
+- **07:40:** Completed **PPL-04** user management: `IUserAdministration`/`UserAdministration` (create with temporary password and role, link to employee or supplier, edit with concurrency stamp, activate/deactivate, reset password, unlock; self and last-admin protection; security stamp renewed on role/link/status/password changes) and the `Admin/Users` pages.
