@@ -54,4 +54,5 @@
 | 2026-12-21 | PPL-03 | `claude/employees` | `7f01074` | [#49](https://github.com/trrahad007/GarmentsPOS/pull/49) | Pass (0 warnings) | CI 1143/1143 passed (incl. SQL Server) | Merged 2026-12-21 (`3ffdaa0`) |
 | 2026-12-21 | PPL-04 | `claude/user-management` | `2b5092f` | [#50](https://github.com/trrahad007/GarmentsPOS/pull/50) | Pass (0 warnings) | CI 1179/1179 passed (incl. SQL Server) | Merged 2026-12-21 (`2535439`) |
 | 2026-12-21 | SYS-03 | `claude/settings` | `0ca7ef2` | [#51](https://github.com/trrahad007/GarmentsPOS/pull/51) | Pass (0 warnings) | CI 1202/1202 passed (incl. SQL Server) | Merged 2026-12-21 (`9a7b75f`) |
-| 2026-12-21 | SYS-03b | `claude/payment-methods-registers` | `f6da5f3` | [#52](https://github.com/trrahad007/GarmentsPOS/pull/52) | Pass (0 warnings) | CI 1229/1229 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-21 | SYS-03b | `claude/payment-methods-registers` | `f6da5f3` | [#52](https://github.com/trrahad007/GarmentsPOS/pull/52) | Pass (0 warnings) | CI 1229/1229 passed (incl. SQL Server) | Merged 2026-12-21 (`a503b17`) |
+| 2026-12-21 | DSH-03 | `claude/admin-dashboard` | `14282e8` | [#53](https://github.com/trrahad007/GarmentsPOS/pull/53) | Pass (0 warnings) | CI 1231/1231 passed (incl. SQL Server) | Awaiting review |

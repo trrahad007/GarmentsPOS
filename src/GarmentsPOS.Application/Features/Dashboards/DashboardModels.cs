@@ -7,7 +7,9 @@ public sealed record AdminDashboard(
     int InactiveUsers,
     int LockedOutUsers,
     int ActiveSuppliers,
-    IReadOnlyList<UserActivityRow> RecentActivity);
+    IReadOnlyList<UserActivityRow> RecentActivity,
+    int FailedSignInsLast24Hours = 0,
+    int MustChangePassword = 0);
 
 public sealed record UserActivityRow(DateTime AtUtc, string? UserName, string Activity, string? IpAddress, bool IsWarning);
 
