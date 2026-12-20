@@ -27,6 +27,9 @@ public static class AnyPermissionPolicies
     /// <summary>Recording expenses, or reading the shop's money figures.</summary>
     public const string Expenses = "any:finance.expenses";
 
+    /// <summary>The whole audit log, or business records only.</summary>
+    public const string Audit = "any:audit.view";
+
     public static IReadOnlyDictionary<string, string[]> All { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         [SalesHistory] = [Permissions.Sales.ViewOwn, Permissions.Sales.ViewAll],
@@ -35,6 +38,7 @@ public static class AnyPermissionPolicies
         [SalesReports] = [Permissions.Reports.Sales, Permissions.Reports.SalesOwn],
         [StockAdjustments] = [Permissions.Inventory.AdjustRequest, Permissions.Inventory.AdjustApprove],
         [Expenses] = [Permissions.Finance.ExpensesManage, Permissions.Finance.BalancesView],
+        [Audit] = [Permissions.Administration.AuditViewBusiness, Permissions.Administration.AuditViewAll],
     };
 
     /// <summary>Whether <paramref name="user"/> passes <paramref name="policyOrPermission"/> (a permission or one of these policies).</summary>

@@ -1,0 +1,85 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Administration
+@using GarmentsPOS.Web.Areas.Administration.ViewModels
+@model AuditLogListViewModel
+@{
+    ViewData["Title"] = "Audit log";
+    ViewData["Subtitle"] = Model.BusinessOnly
+        ? "Who changed which business record, and when. User accounts, roles, employees and settings are shown to administrators only."
+        : "Who changed which record, and when. Entries can't be edited or deleted.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Audit log") };
+    var q = Model.Query;
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="audit-entity">Record type</label>
+        <select class="gp-input" id="audit-entity" name="entity">
+            <option value="">All record types</option>
+            @foreach (var name in Model.EntityNames)
+            {
+                <option value="@name" selected="@(name == q.Entity)">@name</option>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="audit-id">Record id</label>
+        <input class="gp-input" id="audit-id" type="search" name="entityId" value="@q.EntityId" placeholder="Record id" autocomplete="off" />
+        <label class="gp-visually-hidden" for="audit-action">What happened</label>
+        <select class="gp-input" id="audit-action" name="action">
+            <option value="">Any change</option>
+            @foreach (var a in Enum.GetValues<AuditAction>())
+            {
+                <option value="@a" selected="@(a == q.Action)">@AuditLabels.Action(a).Text</option>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="audit-user">User</label>
+        <input class="gp-input" id="audit-user" type="search" name="user" value="@q.User" placeholder="User" autocomplete="off" />
+        <label class="gp-visually-hidden" for="audit-from">From</label>
+        <input class="gp-input" id="audit-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" title="From" />
+        <label class="gp-visually-hidden" for="audit-to">To</label>
+        <input class="gp-input" id="audit-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" title="To" />
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No entries match", "Try another record type, user or dates.")
+            : new EmptyState("shield-check", "Nothing recorded yet", "Changes to records appear here as people work.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">User</th>
+                        <th scope="col">What happened</th>
+                        <th scope="col">Record</th>
+                        <th scope="col">Fields</th>
+                        <th scope="col"><span class="gp-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        var (text, badge) = AuditLabels.Action(row.Action);
+                        <tr>
+                            <td class="gp-nowrap">@row.AtLocal.ToString("d MMM yyyy, h:mm:ss tt")</td>
+                            <td>@(row.UserName ?? "System")</td>
+                            <td><span class="gp-badge @badge">@text</span></td>
+                            <td><a class="gp-link" asp-action="Index" asp-route-entity="@row.EntityName" asp-route-entityId="@row.EntityId">@row.EntityName #@row.EntityId</a></td>
+                            <td class="gp-cell-wrap">@string.Join(", ", row.ChangedFields)</td>
+                            <td><span class="gp-row-actions"><a class="gp-link" asp-action="Details" asp-route-id="@row.Id">Details</a></span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+    }
+</section>
