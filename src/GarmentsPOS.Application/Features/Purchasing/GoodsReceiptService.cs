@@ -277,6 +277,19 @@ public sealed class GoodsReceiptService(
             receipts = receipts.Where(g => g.SupplierId == supplierId);
         }
 
+        var (from, to) = DateFilter.Ordered(query.From, query.To);
+        if (from is { } fromDate)
+        {
+            var startUtc = calendar.ToUtcRange(new DateRange(fromDate, fromDate)).StartUtc;
+            receipts = receipts.Where(g => g.ReceivedAt >= startUtc);
+        }
+
+        if (to is { } toDate)
+        {
+            var endUtc = calendar.ToUtcRange(new DateRange(toDate, toDate)).EndUtcExclusive;
+            receipts = receipts.Where(g => g.ReceivedAt < endUtc);
+        }
+
         var page = await receipts.OrderByDescending(g => g.ReceivedAt).ThenByDescending(g => g.Id)
             .Select(g => new
             {

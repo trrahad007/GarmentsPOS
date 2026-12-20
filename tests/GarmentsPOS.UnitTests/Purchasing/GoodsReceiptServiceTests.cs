@@ -304,4 +304,22 @@ public sealed class GoodsReceiptServiceTests : IAsyncLifetime
         Assert.Single(await Receipts.ForOrderAsync(orderId, _ct));
         Assert.Empty((await Receipts.ListAsync(new GoodsReceiptQuery("nothing-like-this"), _ct)).Items);
     }
+
+    [Fact]
+    public async Task The_list_filters_by_the_Dhaka_day_received()
+    {
+        var orderId = await ApprovedOrderAsync();
+        var id = (await ReceiveAsync(orderId, "INV-7", (_medium, 3, 0))).Value;
+        // 18:30 UTC on 10 Dec is 00:30 on 11 Dec in Dhaka: it belongs to the 11th.
+        await _host.Db.GoodsReceipts.Where(g => g.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(g => g.ReceivedAt, new DateTime(2026, 12, 10, 18, 30, 0, DateTimeKind.Utc)), _ct);
+
+        async Task<int> CountAsync(DateOnly? from, DateOnly? to) =>
+            (await Receipts.ListAsync(new GoodsReceiptQuery(From: from, To: to), _ct)).TotalCount;
+
+        Assert.Equal(1, await CountAsync(new DateOnly(2026, 12, 11), new DateOnly(2026, 12, 11)));
+        Assert.Equal(0, await CountAsync(null, new DateOnly(2026, 12, 10)));
+        Assert.Equal(0, await CountAsync(new DateOnly(2026, 12, 12), null));
+        Assert.Equal(1, await CountAsync(new DateOnly(2026, 12, 11), new DateOnly(2026, 12, 5))); // reversed: swapped
+    }
 }

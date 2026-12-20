@@ -1,0 +1,83 @@
+@using GarmentsPOS.Application.Common.Settings
+@using GarmentsPOS.Web.Areas.Purchasing.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model GoodsReceiptPrintViewModel
+@inject AppSettings Settings
+@{
+    Layout = "_PrintLayout";
+    var g = Model.Receipt;
+    var shop = await Settings.GetShopProfileAsync();
+    ViewData["Title"] = g.GrnNumber;
+    ViewData["AutoPrint"] = Model.AutoPrint;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/print-a4.css" asp-append-version="true" />
+}
+
+<nav class="gp-print-toolbar" aria-label="Print">
+    <button type="button" class="gp-button gp-button--primary" data-gp-print>Print</button>
+    <a class="gp-button gp-button--ghost" asp-action="Details" asp-route-id="@g.Id">Back to receipt</a>
+</nav>
+
+<article class="gp-invoice gp-invoice--a4" aria-label="Goods received note @g.GrnNumber">
+    <header class="gp-invoice__head">
+        <div class="gp-invoice__shop">
+            <h1 class="gp-invoice__shop-name">@shop.Name</h1>
+            @if (shop.Address is not null) { <p class="gp-pre-line">@shop.Address</p> }
+            @if (shop.Phone is not null) { <p>Phone @shop.Phone</p> }
+            <p><strong>Goods received note</strong></p>
+        </div>
+        <dl class="gp-invoice__meta">
+            <dt>Receipt</dt><dd class="gp-invoice__number">@g.GrnNumber</dd>
+            <dt>Received</dt><dd>@g.ReceivedAtLocal.ToString("d MMM yyyy, h:mm tt")</dd>
+            <dt>Supplier</dt><dd>@g.SupplierName (@g.SupplierCode)</dd>
+            <dt>Purchase order</dt><dd>@g.PoNumber</dd>
+            <dt>Their invoice</dt><dd>@(g.SupplierInvoiceNumber ?? "—")</dd>
+            <dt>Warehouse</dt><dd>@g.WarehouseName</dd>
+            <dt>Received by</dt><dd>@(g.ReceivedBy ?? "—")</dd>
+        </dl>
+    </header>
+
+    <table class="gp-invoice__lines">
+        <thead>
+            <tr>
+                <th scope="col">SKU</th>
+                <th scope="col">Item</th>
+                <th scope="col" class="gp-num">Received</th>
+                <th scope="col" class="gp-num">Accepted</th>
+                <th scope="col" class="gp-num">Refused</th>
+                <th scope="col">Reason</th>
+                <th scope="col" class="gp-num">Unit price</th>
+                <th scope="col" class="gp-num">Accepted value</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in g.Lines)
+            {
+                <tr>
+                    <td>@l.Sku</td>
+                    <td>@l.ProductName, @l.ColorName · @l.SizeName</td>
+                    <td class="gp-num">@l.QuantityReceived.ToString("N0")</td>
+                    <td class="gp-num">@l.QuantityAccepted.ToString("N0")</td>
+                    <td class="gp-num">@l.QuantityRejected.ToString("N0")</td>
+                    <td>@(l.QuantityRejected > 0 ? l.RejectionReason ?? "—" : "")</td>
+                    <td class="gp-num">@Money.Format(l.UnitCost)</td>
+                    <td class="gp-num">@Money.Format(l.AcceptedValue)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <dl class="gp-invoice__totals">
+        <dt>Units accepted</dt><dd>@g.Lines.Sum(l => l.QuantityAccepted).ToString("N0")</dd>
+        <dt>Units refused</dt><dd>@g.Lines.Sum(l => l.QuantityRejected).ToString("N0")</dd>
+        <dt class="gp-invoice__grand">Accepted total</dt><dd class="gp-invoice__grand">@Money.Format(g.AcceptedTotal)</dd>
+    </dl>
+
+    <footer class="gp-invoice__foot">
+        @if (g.Notes is not null) { <p class="gp-pre-line">@g.Notes</p> }
+        <p>Refused goods are held apart and returned or settled separately.</p>
+        <p>Checked by: ______________________ &nbsp; Delivered by (supplier): ______________________</p>
+    </footer>
+</article>

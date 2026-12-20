@@ -14,9 +14,9 @@ public sealed class ReceiptsController(GoodsReceiptService receipts) : Controlle
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
-    public async Task<IActionResult> Index(string? q, int? supplierId, int? page, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, int? supplierId, DateOnly? from, DateOnly? to, int? page, CancellationToken cancellationToken)
     {
-        var query = new GoodsReceiptQuery(q, supplierId, page);
+        var query = new GoodsReceiptQuery(q, supplierId, page, From: from, To: to);
         return View(new GoodsReceiptListViewModel(await receipts.ListAsync(query, cancellationToken), query));
     }
 
@@ -24,6 +24,12 @@ public sealed class ReceiptsController(GoodsReceiptService receipts) : Controlle
     [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
         await receipts.GetAsync(id, cancellationToken) is { } receipt ? View(receipt) : NotFound();
+
+    /// <summary>The goods received note as an A4 document for filing or for the supplier's delivery person.</summary>
+    [HttpGet("{id:int}/print")]
+    [Authorize(Policy = Permissions.Purchasing.PurchaseOrdersView)]
+    public async Task<IActionResult> Print(int id, bool auto, CancellationToken cancellationToken) =>
+        await receipts.GetAsync(id, cancellationToken) is { } receipt ? View(new GoodsReceiptPrintViewModel(receipt, auto)) : NotFound();
 
     [HttpGet("new/{orderId:int}")]
     [Authorize(Policy = Permissions.Purchasing.Receive)]

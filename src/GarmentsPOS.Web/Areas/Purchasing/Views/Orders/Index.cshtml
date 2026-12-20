@@ -34,6 +34,10 @@
                 <option value="@s" selected="@(s == q.Status)">@PurchaseOrderLabels.Status(s).Text</option>
             }
         </select>
+        <label class="gp-visually-hidden" for="po-from">Ordered from</label>
+        <input class="gp-input" id="po-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" title="Ordered from" />
+        <label class="gp-visually-hidden" for="po-to">Ordered to</label>
+        <input class="gp-input" id="po-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" title="Ordered to" />
         <button type="submit" class="gp-button gp-button--secondary">Search</button>
         @if (Model.IsFiltered)
         {
@@ -44,7 +48,7 @@
     @if (Model.Rows.TotalCount == 0)
     {
         <partial name="_EmptyState" model='Model.IsFiltered
-            ? new EmptyState("inbox", "No purchase orders match", "Try another number, supplier or status.")
+            ? new EmptyState("inbox", "No purchase orders match", "Try another number, supplier, status or dates.")
             : new EmptyState("file-text", "No purchase orders yet", Model.CanCreate ? "Create a draft, add the sizes and colours you need, then submit it for approval." : "Purchase orders raised by managers and inventory officers appear here.")' />
     }
     else

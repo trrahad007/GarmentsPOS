@@ -17,6 +17,10 @@
         }
         <label class="gp-visually-hidden" for="grn-search">Search</label>
         <input class="gp-input gp-filters__search" id="grn-search" type="search" name="q" value="@q.Search" placeholder="GRN, PO, invoice number or supplier" autocomplete="off" />
+        <label class="gp-visually-hidden" for="grn-from">Received from</label>
+        <input class="gp-input" id="grn-from" type="date" name="from" value="@q.From?.ToString("yyyy-MM-dd")" title="Received from" />
+        <label class="gp-visually-hidden" for="grn-to">Received to</label>
+        <input class="gp-input" id="grn-to" type="date" name="to" value="@q.To?.ToString("yyyy-MM-dd")" title="Received to" />
         <button type="submit" class="gp-button gp-button--secondary">Search</button>
         @if (Model.IsFiltered)
         {
@@ -27,7 +31,7 @@
     @if (Model.Rows.TotalCount == 0)
     {
         <partial name="_EmptyState" model='Model.IsFiltered
-            ? new EmptyState("inbox", "No receipts match", "Try another number or supplier.")
+            ? new EmptyState("inbox", "No receipts match", "Try another number, supplier or dates.")
             : new EmptyState("truck", "No goods received yet", "Open an approved purchase order and choose Receive goods when the delivery arrives.")' />
     }
     else

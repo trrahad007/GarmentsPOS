@@ -231,3 +231,5 @@
   - **Branch:** `claude/supplier-balances` · commit `f1ccb52` · PR [#45](https://github.com/trrahad007/GarmentsPOS/pull/45)
   - **Build:** 0 warnings. **Tests:** local 1065 passed / 18 skipped; **CI 1083/1083 passed**, including SQL Server.
   - **Next task:** PUR-05 purchase order and receipt filters and print.
+- **03:05:** Merged PR #45 (`7107d43`) after CI and started PUR-05 on `claude/purchasing-lists`.
+- **03:30:** Completed **PUR-05**: from/to date filters on the purchase order list (order date) and goods receipt list (Dhaka day received; reversed dates are swapped), and A4 print pages for purchase orders (without internal notes; unapproved, cancelled and declined orders are marked "not an order") and goods received notes. Print buttons on both detail pages.

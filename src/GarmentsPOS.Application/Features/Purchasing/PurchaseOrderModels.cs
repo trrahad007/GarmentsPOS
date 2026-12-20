@@ -2,7 +2,9 @@ using GarmentsPOS.Domain.Purchasing;
 
 namespace GarmentsPOS.Application.Features.Purchasing;
 
-public sealed record PurchaseOrderQuery(string? Search = null, PurchaseOrderStatus? Status = null, int? SupplierId = null, int? Page = null, int? PageSize = null);
+/// <summary>List filter. <see cref="From"/> and <see cref="To"/> are order dates (inclusive); either may be left out.</summary>
+public sealed record PurchaseOrderQuery(string? Search = null, PurchaseOrderStatus? Status = null, int? SupplierId = null, int? Page = null, int? PageSize = null,
+    DateOnly? From = null, DateOnly? To = null);
 
 public sealed record PurchaseOrderRow(
     int Id,

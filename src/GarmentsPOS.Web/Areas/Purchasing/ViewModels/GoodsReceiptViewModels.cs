@@ -6,7 +6,7 @@ namespace GarmentsPOS.Web.Areas.Purchasing.ViewModels;
 
 public sealed record GoodsReceiptListViewModel(PagedResult<GoodsReceiptRow> Rows, GoodsReceiptQuery Query)
 {
-    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.SupplierId is not null;
+    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.SupplierId is not null || Query.From is not null || Query.To is not null;
 }
 
 /// <summary>One row of the receiving form. Empty boxes bind as null and count as 0.</summary>
@@ -48,3 +48,5 @@ public sealed class ReceiveGoodsViewModel
         Lines = Lines.Select(l => new GoodsReceiptLineInput(l.PurchaseOrderLineId, l.Accepted ?? 0, l.Rejected ?? 0, l.RejectionReasonId, l.Notes)).ToList(),
     };
 }
+
+public sealed record GoodsReceiptPrintViewModel(GoodsReceiptDetails Receipt, bool AutoPrint);

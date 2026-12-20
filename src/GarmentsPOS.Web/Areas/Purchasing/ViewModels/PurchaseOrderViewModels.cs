@@ -8,7 +8,7 @@ namespace GarmentsPOS.Web.Areas.Purchasing.ViewModels;
 
 public sealed record PurchaseOrderListViewModel(PagedResult<PurchaseOrderRow> Rows, PurchaseOrderQuery Query, bool CanCreate)
 {
-    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status is not null || Query.SupplierId is not null;
+    public bool IsFiltered => !string.IsNullOrEmpty(Query.Search) || Query.Status is not null || Query.SupplierId is not null || Query.From is not null || Query.To is not null;
 }
 
 public sealed record PurchaseOrderDetailsViewModel(
@@ -125,4 +125,18 @@ public static class PurchaseOrderLabels
 
     public static string Cost(decimal cost) =>
         "৳" + (decimal.Round(cost, 2) == cost ? cost.ToString("#,##0.00", System.Globalization.CultureInfo.InvariantCulture) : cost.ToString("#,##0.00##", System.Globalization.CultureInfo.InvariantCulture));
+}
+
+public sealed record PurchaseOrderPrintViewModel(PurchaseOrderDetails Order, bool AutoPrint)
+{
+    /// <summary>Why the printout is not a valid order to deliver against, or null when it is.</summary>
+    public string? NotValidBecause => Order.Status switch
+    {
+        PurchaseOrderStatus.Draft => "Draft: not an order yet",
+        PurchaseOrderStatus.PendingApproval => "Awaiting approval: not an order yet",
+        PurchaseOrderStatus.Rejected => "Not approved: not a valid order",
+        PurchaseOrderStatus.Cancelled => "Cancelled: do not deliver",
+        PurchaseOrderStatus.SupplierRejected => "Declined by the supplier",
+        _ => null,
+    };
 }
