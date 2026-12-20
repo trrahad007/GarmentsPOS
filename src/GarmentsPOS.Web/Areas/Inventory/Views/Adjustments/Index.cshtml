@@ -1,0 +1,77 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.Inventory
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model StockAdjustmentListViewModel
+@{
+    ViewData["Title"] = "Stock adjustments";
+    ViewData["Subtitle"] = "Corrections for damage, loss, counts and found goods. Stock changes only once someone else approves.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Adjustments") };
+    var q = Model.Query;
+}
+
+@section PageActions {
+    @if (Model.CanRequest)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create">Request adjustment</a>
+    }
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
+        <label class="gp-visually-hidden" for="adj-status">Status</label>
+        <select class="gp-input" id="adj-status" name="status">
+            <option value="">Any status</option>
+            <option value="PendingApproval" selected="@(q.Status == StockAdjustmentStatus.PendingApproval)">Waiting for approval</option>
+            <option value="Approved" selected="@(q.Status == StockAdjustmentStatus.Approved)">Posted</option>
+            <option value="Rejected" selected="@(q.Status == StockAdjustmentStatus.Rejected)">Rejected</option>
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("clipboard-list", "No adjustments match", "Try another status.")
+            : new EmptyState("clipboard-list", "No stock adjustments yet", "Request one when a count, damage or loss means stock is wrong.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Adjustment</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Warehouse</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col" class="gp-num">Added</th>
+                        <th scope="col" class="gp-num">Taken out</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Rows.Items)
+                    {
+                        var (statusText, statusBadge) = StockAdjustmentLabels.Status(a.Status);
+                        <tr>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@a.Id">@a.AdjustmentNumber</a></td>
+                            <td class="gp-nowrap">@a.RequestedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
+                            <td>@a.Warehouse</td>
+                            <td>@StockAdjustmentLabels.Reason(a.Reason)</td>
+                            <td class="gp-num">@(a.UnitsIn > 0 ? $"+{a.UnitsIn}" : "—")</td>
+                            <td class="gp-num">@(a.UnitsOut > 0 ? $"−{a.UnitsOut}" : "—")</td>
+                            <td><span class="gp-badge @statusBadge">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__footer">
+            <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+        </div>
+    }
+</section>

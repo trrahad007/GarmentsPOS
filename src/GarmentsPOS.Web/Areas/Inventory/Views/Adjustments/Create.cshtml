@@ -1,0 +1,103 @@
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@model StockAdjustmentFormViewModel
+@{
+    var f = Model.Form!;
+    ViewData["Title"] = "Request stock adjustment";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Inventory"), new("Adjustments", Url.Action("Index")), new("Request") };
+    var index = 0;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<form method="post" asp-action="Create">
+    <section class="gp-panel gp-form-panel" aria-labelledby="adj-what">
+        <div class="gp-panel__header"><h2 id="adj-what">What happened</h2></div>
+        <div class="gp-form">
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" for="adj-warehouse">Warehouse</label>
+                    <select class="gp-input" id="adj-warehouse" name="WarehouseId" required>
+                        @foreach (var w in f.Warehouses)
+                        {
+                            <option value="@w.Id" selected="@(Model.WarehouseId == w.Id)">@w.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="gp-field">
+                    <label class="gp-label" for="adj-reason">Reason</label>
+                    <select class="gp-input" id="adj-reason" name="Reason" required>
+                        @foreach (var (value, text) in StockAdjustmentLabels.Reasons)
+                        {
+                            <option value="@value" selected="@(Model.Reason == value)">@text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="adj-notes">Details</label>
+                <textarea class="gp-input gp-textarea" id="adj-notes" name="Notes" rows="2" maxlength="500" required>@Model.Notes</textarea>
+                <p class="gp-hint">For example "Monthly count, two short on the shelf" or "Water damage from the roof leak".</p>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" for="adj-hold">Damaged goods</label>
+                <select class="gp-input" id="adj-hold" name="RejectionReasonId">
+                    <option value="">Write them off</option>
+                    @foreach (var r in f.RejectionReasons)
+                    {
+                        <option value="@r.Id" selected="@(Model.RejectionReasonId == r.Id)">Hold in rejections: @r.Name</option>
+                    }
+                </select>
+                <p class="gp-hint">Only for the "Damaged" reason. Held goods can later be repaired back into stock or written off from the rejections register.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="adj-items">
+        <div class="gp-panel__header"><h2 id="adj-items">Items</h2></div>
+        <div class="gp-panel__body">
+            <p class="gp-hint">Scan or type the SKU or barcode. Enter how much changes: −2 takes two out of stock, 3 adds three. Leave unused rows empty.</p>
+        </div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">SKU or barcode</th>
+                        <th scope="col">Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in Model.RowsToShow())
+                    {
+                        <tr>
+                            <td>
+                                <label class="gp-visually-hidden" for="adj-code-@index">Item @(index + 1) SKU or barcode</label>
+                                <input class="gp-input" id="adj-code-@index" name="Lines[@index].Code" value="@line.Code" maxlength="60" autocomplete="off" />
+                            </td>
+                            <td>
+                                <label class="gp-visually-hidden" for="adj-qty-@index">Item @(index + 1) change</label>
+                                <input class="gp-input gp-input--qty" id="adj-qty-@index" type="number" step="1" name="Lines[@index].QuantityChange" value="@(line.QuantityChange == 0 ? "" : line.QuantityChange.ToString(System.Globalization.CultureInfo.InvariantCulture))" inputmode="numeric" />
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__body">
+            <div class="gp-form__actions">
+                <button type="submit" class="gp-button gp-button--primary">Request adjustment</button>
+                <a class="gp-button gp-button--ghost" asp-action="Index">Cancel</a>
+            </div>
+        </div>
+    </section>
+</form>

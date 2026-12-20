@@ -77,6 +77,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Rejection> Rejections => Set<Rejection>();
 
+    public DbSet<StockAdjustment> StockAdjustments => Set<StockAdjustment>();
+
+    public DbSet<StockAdjustmentLine> StockAdjustmentLines => Set<StockAdjustmentLine>();
+
     public DbSet<RejectionResolution> RejectionResolutions => Set<RejectionResolution>();
 
     public DbSet<Customer> Customers => Set<Customer>();

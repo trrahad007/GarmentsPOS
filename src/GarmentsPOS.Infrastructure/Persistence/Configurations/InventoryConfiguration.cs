@@ -91,3 +91,36 @@ internal sealed class RejectionResolutionConfiguration : IEntityTypeConfiguratio
         builder.HasIndex(r => new { r.Disposition, r.ResolvedAt });
     }
 }
+
+internal sealed class StockAdjustmentConfiguration : IEntityTypeConfiguration<StockAdjustment>
+{
+    public void Configure(EntityTypeBuilder<StockAdjustment> builder)
+    {
+        builder.ToTable("StockAdjustments", t =>
+            t.HasCheckConstraint("CK_StockAdjustments_Rejected", "[Status] <> 'Rejected' OR ([RejectedAt] IS NOT NULL AND [RejectionNote] IS NOT NULL)"));
+        builder.Property(a => a.AdjustmentNumber).HasMaxLength(30).IsRequired();
+        builder.Property(a => a.Notes).HasMaxLength(StockAdjustment.NotesLength).IsRequired();
+        builder.Property(a => a.RejectionNote).HasMaxLength(StockAdjustment.NotesLength);
+        builder.Property(a => a.RequestedById).HasMaxLength(450);
+        builder.Property(a => a.ApprovedById).HasMaxLength(450);
+        builder.Property(a => a.RejectedById).HasMaxLength(450);
+        builder.Property(a => a.Version).IsConcurrencyToken();
+        builder.HasOne(a => a.Warehouse).WithMany().HasForeignKey(a => a.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(a => a.RejectionReason).WithMany().HasForeignKey(a => a.RejectionReasonId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasMany(a => a.Lines).WithOne(l => l.StockAdjustment).HasForeignKey(l => l.StockAdjustmentId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(a => a.AdjustmentNumber).IsUnique();
+        builder.HasIndex(a => new { a.Status, a.RequestedAt });
+    }
+}
+
+internal sealed class StockAdjustmentLineConfiguration : IEntityTypeConfiguration<StockAdjustmentLine>
+{
+    public void Configure(EntityTypeBuilder<StockAdjustmentLine> builder)
+    {
+        builder.ToTable("StockAdjustmentLines", t => t.HasCheckConstraint("CK_StockAdjustmentLines_Quantity", "[QuantityChange] <> 0"));
+        builder.Property(l => l.UnitCost).HasPrecision(18, 4);
+        builder.HasOne(l => l.Variant).WithMany().HasForeignKey(l => l.VariantId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => new { l.StockAdjustmentId, l.VariantId }).IsUnique();
+        builder.HasIndex(l => l.VariantId);
+    }
+}

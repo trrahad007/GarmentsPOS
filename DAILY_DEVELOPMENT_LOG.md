@@ -186,3 +186,5 @@
   - **Build:** 0 warnings. **Tests:** local 988 passed / 16 skipped (no Docker here); **CI 1004/1004 passed**, including the 16 SQL Server tests.
   - **Note:** CI runs on pull requests only, so the new SQL Server tests first ran once the PR was opened.
   - **Next task:** INV-05 stock adjustments with approval, or RPT-02 profit and loss.
+- **22:01:** The owner approved continuing tonight; merged PR #36 (`33ef8c7`) after its last CI run and started INV-05 on `claude/stock-adjustments`.
+- **22:16:** Completed **INV-05** stock adjustments with approval: `StockAdjustment`/`StockAdjustmentLine` (migration `AddStockAdjustments`), `StockAdjustmentService` (request by SKU or barcode with signed changes and a reason; direction rules per reason; on-hand checked at request and at approval; someone other than the requester decides; approval posts all lines by variant at average cost in one transaction; damaged goods can be held in Rejections), Inventory → Adjustments pages, rejections register shows "Damaged in stock" with links to the adjustment. The browser check showed negative money as "৳-280.00", so `Money.Format` now writes "−৳280.00" everywhere.

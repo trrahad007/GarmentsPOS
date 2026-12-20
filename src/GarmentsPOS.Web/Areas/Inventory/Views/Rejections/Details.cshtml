@@ -21,6 +21,10 @@
     {
         <a class="gp-button gp-button--secondary" asp-area="Sales" asp-controller="Returns" asp-action="Details" asp-route-id="@returnId">Open @r.SourceNumber</a>
     }
+    else if (r.Source == RejectionSource.StockAdjustment && d.SourceId is { } adjustmentId)
+    {
+        <a class="gp-button gp-button--secondary" asp-controller="Adjustments" asp-action="Details" asp-route-id="@adjustmentId">Open @r.SourceNumber</a>
+    }
 }
 
 @if (Model.Errors.Count > 0)
