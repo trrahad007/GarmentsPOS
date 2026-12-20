@@ -65,6 +65,7 @@ public static class NavigationMenu
         new("Users", "key-round", "Admin", "Users", "Index", Permissions.Administration.UsersView, SystemSection),
         new("Audit log", "shield-check", "Administration", "Audit", "Index", AnyPermissionPolicies.Audit, SystemSection),
         new("Settings", "settings", "Administration", "Settings", "Index", Permissions.Administration.SettingsBusiness, SystemSection),
+        new("Payments and registers", "wallet", "Administration", "TillSetup", "Index", Permissions.Administration.SettingsBusiness, SystemSection),
         new("Health check", "circle-check", "Administration", "Health", "Index", Permissions.Administration.SystemHealth, SystemSection),
     ];
 

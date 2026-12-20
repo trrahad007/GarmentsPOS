@@ -1,0 +1,69 @@
+@using GarmentsPOS.Web.Areas.Administration.ViewModels
+@model TillSetupViewModel
+@{
+    ViewData["Title"] = "Payments and registers";
+    ViewData["Subtitle"] = "How customers can pay, and the tills that take the money. Switch off what you no longer use; history stays.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Payments and registers") };
+}
+
+<section class="gp-panel" aria-labelledby="till-methods">
+    <div class="gp-panel__header">
+        <h2 id="till-methods">Payment methods</h2>
+        <a class="gp-button gp-button--secondary gp-button--small" asp-action="NewMethod">Add payment method</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr><th scope="col">Name</th><th scope="col">Code</th><th scope="col">Reference</th><th scope="col" class="gp-num">Payments</th><th scope="col">Status</th><th scope="col"><span class="gp-visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Methods)
+                {
+                    <tr>
+                        <td>@m.Name @if (m.IsCash) { <span class="gp-badge gp-badge--info">Cash drawer</span> }</td>
+                        <td><code>@m.Code</code></td>
+                        <td>@(m.RequiresReference ? "Required" : "—")</td>
+                        <td class="gp-num">@m.Payments.ToString("N0")</td>
+                        <td><span class="gp-badge @(m.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(m.IsActive ? "Offered" : "Off")</span></td>
+                        <td><span class="gp-row-actions"><a class="gp-link" asp-action="EditMethod" asp-route-id="@m.Id">Edit</a></span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="gp-panel" aria-labelledby="till-registers">
+    <div class="gp-panel__header">
+        <h2 id="till-registers">Cash registers</h2>
+        <a class="gp-button gp-button--secondary gp-button--small" asp-action="NewRegister">Add register</a>
+    </div>
+    @if (Model.Registers.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("wallet", "No registers yet", "Add a register for each till so cashiers can open a session and sell.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr><th scope="col">Name</th><th scope="col">Sells from</th><th scope="col">Status</th><th scope="col"><span class="gp-visually-hidden">Actions</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Registers)
+                    {
+                        <tr>
+                            <td>@r.Name</td>
+                            <td>@r.Warehouse</td>
+                            <td>
+                                <span class="gp-badge @(r.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(r.IsActive ? "In use" : "Off")</span>
+                                @if (r.HasOpenSession) { <span class="gp-badge gp-badge--info">Open now</span> }
+                            </td>
+                            <td><span class="gp-row-actions"><a class="gp-link" asp-action="EditRegister" asp-route-id="@r.Id">Edit</a></span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,55 @@
+@using GarmentsPOS.Web.Areas.Administration.ViewModels
+@model PaymentMethodFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add payment method" : $"Edit {Model.Name}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Payments and registers", Url.Action("Index")), new(Model.IsNew ? "Add payment method" : Model.Name) };
+    var action = Model.IsNew ? "NewMethod" : "EditMethod";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Name"></label>
+                <input class="gp-input" asp-for="Name" required autofocus placeholder="bKash" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Code"></label>
+                @if (Model.IsNew)
+                {
+                    <input class="gp-input gp-input--code" asp-for="Code" required placeholder="BKASH" aria-describedby="code-hint" />
+                    <span class="gp-hint" id="code-hint">Used on reports. Can't be changed later.</span>
+                }
+                else
+                {
+                    <input class="gp-input gp-input--code" id="Code" value="@Model.Code" readonly />
+                }
+                <span asp-validation-for="Code"></span>
+            </div>
+        </div>
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="SortOrder"></label>
+            <input class="gp-input gp-num" asp-for="SortOrder" type="number" min="0" max="999" step="1" aria-describedby="sort-hint" />
+            <span class="gp-hint" id="sort-hint">Lower numbers come first on the till.</span>
+            <span asp-validation-for="SortOrder"></span>
+        </div>
+        <div class="gp-check">
+            <input type="checkbox" asp-for="RequiresReference" />
+            <label asp-for="RequiresReference"></label>
+        </div>
+        <div class="gp-check">
+            <input type="checkbox" asp-for="IsActive" />
+            <label asp-for="IsActive"></label>
+            @if (Model.IsCash)
+            {
+                <span class="gp-hint">This is the cash drawer's method; it stays on.</span>
+            }
+        </div>
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? "Add payment method" : "Save changes")</button>
+            <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>

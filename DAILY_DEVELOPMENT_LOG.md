@@ -202,62 +202,68 @@
   - **Build:** 0 warnings. **Tests:** local 1032 passed / 18 skipped; **CI 1050/1050 passed**, including SQL Server.
   - **Next task:** DSH-02 manager dashboard (real data), or RPT-01 daily/monthly sales reports.
 - **23:16:** The owner asked me to keep going through the backlog until it is complete, merging each PR after CI passes. Merged PR #39 (`041a55b`) and started DSH-01/02 on `claude/manager-dashboard`.
-- **23:45:** Completed **DSH-01** (shared `_DateRangeFilter`, used by P&L and the dashboard) and **DSH-02** manager dashboard: `SalesSummaryService` (sales, returns, gross profit, average sale, every day of the range, best sellers, money taken by method; own-sales scope for `reports.sales.own`), manager overview (customer dues, supplier payables, approvals waiting, open registers), Chart.js 4.6.3 self-hosted with `charts.js` using token colours. Shared `SalesData` loader now feeds P&L too. The browser check showed panels in stacked grids touching; fixed spacing.
+- **23:25:** Completed **DSH-01** (shared `_DateRangeFilter`, used by P&L and the dashboard) and **DSH-02** manager dashboard: `SalesSummaryService` (sales, returns, gross profit, average sale, every day of the range, best sellers, money taken by method; own-sales scope for `reports.sales.own`), manager overview (customer dues, supplier payables, approvals waiting, open registers), Chart.js 4.6.3 self-hosted with `charts.js` using token colours. Shared `SalesData` loader now feeds P&L too. The browser check showed panels in stacked grids touching; fixed spacing.
   - **Branch:** `claude/manager-dashboard` · commit `d14c0a8` · PR [#40](https://github.com/trrahad007/GarmentsPOS/pull/40)
   - **Build:** 0 warnings. **Tests:** local 1035 passed / 18 skipped; **CI 1053/1053 passed**, including SQL Server.
   - **Next task:** RPT-01 daily/monthly sales reports.
-- **23:58:** Merged PR #40 (`eb6213c`) after CI and started RPT-01 on `claude/sales-reports`.
-- **00:15 (21 Dec):** Completed **RPT-01** sales report: by day or month, with sales, items, value, returns, net revenue, VAT, gross profit (only with `reports.profit`), categories and payment mix; salespeople see "My sales" (own only, no profit; a login without an employee record sees none). Reports area now admits every staff role; each report checks its own permission.
+- **23:32:** Merged PR #40 (`eb6213c`) after CI and started RPT-01 on `claude/sales-reports`.
+- **23:39:** Completed **RPT-01** sales report: by day or month, with sales, items, value, returns, net revenue, VAT, gross profit (only with `reports.profit`), categories and payment mix; salespeople see "My sales" (own only, no profit; a login without an employee record sees none). Reports area now admits every staff role; each report checks its own permission.
   - **Branch:** `claude/sales-reports` · commit `c74d0f3` · PR [#41](https://github.com/trrahad007/GarmentsPOS/pull/41)
   - **Build:** 0 warnings. **Tests:** local 1039 passed / 18 skipped; **CI 1057/1057 passed**, including SQL Server.
   - **Next task:** DSH-04 sales employee dashboard and DSH-05 inventory dashboard.
-- **00:20:** Merged PR #41 (`0a02a90`) after CI and started DSH-04/05 on `claude/role-dashboards`.
-- **00:40:** Completed **DSH-04** sales dashboard (own sales today and last 7 days with a chart, own register and expected cash, latest own invoices) and **DSH-05** inventory dashboard (deliveries to receive soonest first with late badge and a Receive link, rejections and adjustments waiting, transfers today, stock summary).
+- **23:45:** Merged PR #41 (`0a02a90`) after CI and started DSH-04/05 on `claude/role-dashboards`.
+- **23:50:** Completed **DSH-04** sales dashboard (own sales today and last 7 days with a chart, own register and expected cash, latest own invoices) and **DSH-05** inventory dashboard (deliveries to receive soonest first with late badge and a Receive link, rejections and adjustments waiting, transfers today, stock summary).
   - **Branch:** `claude/role-dashboards` · commit `dbb08fe` · PR [#42](https://github.com/trrahad007/GarmentsPOS/pull/42)
   - **Build:** 0 warnings. **Tests:** local 1041 passed / 18 skipped; **CI 1059/1059 passed**, including SQL Server.
   - **Next task:** POS-08 held/parked sales (POS work comes before the remaining reports).
-- **00:45:** Merged PR #42 (`5b7b413`) after CI and started POS-08 on `claude/held-sales`.
-- **01:10:** Completed **POS-08** held sales: `HeldSale`/`HeldSaleLine` (migration `AddHeldSales`), `HeldSaleService`, POS Hold / On hold / Resume / Discard. Browser check: held a two-item cart with a note, the list showed it, resuming restored both lines and the total.
+- **23:57:** Merged PR #42 (`5b7b413`) after CI and started POS-08 on `claude/held-sales`.
+- **00:05 (21 Dec):** Completed **POS-08** held sales: `HeldSale`/`HeldSaleLine` (migration `AddHeldSales`), `HeldSaleService`, POS Hold / On hold / Resume / Discard. Browser check: held a two-item cart with a note, the list showed it, resuming restored both lines and the total.
   - **Branch:** `claude/held-sales` · commit `648ac14` · PR [#43](https://github.com/trrahad007/GarmentsPOS/pull/43)
   - **Build:** 0 warnings. **Tests:** local 1051 passed / 18 skipped; **CI 1069/1069 passed**, including SQL Server.
   - **Next task:** RET-03 exchange screen.
-- **01:15:** Merged PR #43 (`6b6d593`) after CI and started RET-03 on `claude/exchanges`.
-- **02:05:** Completed **RET-03** exchanges: `ExchangeService` (one transaction: return via `SalesReturnService`, refund as internal exchange credit, new sale via `CheckoutService`, difference paid), joinable transactions in return creation and checkout, `PaymentMethod.IsInternal` + seeded `EXCHANGE`, `SalesReturn.ExchangeSaleId` (migration `AddExchanges`), Exchange page and nav item. A page test exposed an endless loop in the exchange form's blank-row padding (it ran the machine out of memory); fixed, and the same pattern in the stock adjustment form (merged in PR #37) was rendering 50 rows instead of 6, now fixed with a regression check.
+- **00:11:** Merged PR #43 (`6b6d593`) after CI and started RET-03 on `claude/exchanges`.
+- **00:31:** Completed **RET-03** exchanges: `ExchangeService` (one transaction: return via `SalesReturnService`, refund as internal exchange credit, new sale via `CheckoutService`, difference paid), joinable transactions in return creation and checkout, `PaymentMethod.IsInternal` + seeded `EXCHANGE`, `SalesReturn.ExchangeSaleId` (migration `AddExchanges`), Exchange page and nav item. A page test exposed an endless loop in the exchange form's blank-row padding (it ran the machine out of memory); fixed, and the same pattern in the stock adjustment form (merged in PR #37) was rendering 50 rows instead of 6, now fixed with a regression check.
   - **Branch:** `claude/exchanges` · commit `844ec31` · PR [#44](https://github.com/trrahad007/GarmentsPOS/pull/44)
   - **Build:** 0 warnings. **Tests:** local 1059 passed / 18 skipped; **CI 1077/1077 passed**, including SQL Server.
   - **Next task:** SUP-03 supplier receipts, returns, payments and balance in the portal.
-- **02:15:** Merged PR #44 (`4601fd4`) after CI and started SUP-03 on `claude/supplier-balances`.
-- **02:40:** Completed **SUP-03** supplier account in the portal: `SupplierFinanceService` (own supplier only), Account page (balance, receipts, payments, returns), receipt details, "Owed to you" on the dashboard; a supplier login without a linked supplier gets an explanatory page instead of a 404.
+- **00:37:** Merged PR #44 (`4601fd4`) after CI and started SUP-03 on `claude/supplier-balances`.
+- **00:44:** Completed **SUP-03** supplier account in the portal: `SupplierFinanceService` (own supplier only), Account page (balance, receipts, payments, returns), receipt details, "Owed to you" on the dashboard; a supplier login without a linked supplier gets an explanatory page instead of a 404.
   - **Branch:** `claude/supplier-balances` · commit `f1ccb52` · PR [#45](https://github.com/trrahad007/GarmentsPOS/pull/45)
   - **Build:** 0 warnings. **Tests:** local 1065 passed / 18 skipped; **CI 1083/1083 passed**, including SQL Server.
   - **Next task:** PUR-05 purchase order and receipt filters and print.
-- **03:05:** Merged PR #45 (`7107d43`) after CI and started PUR-05 on `claude/purchasing-lists`.
-- **03:30:** Completed **PUR-05**: from/to date filters on the purchase order list (order date) and goods receipt list (Dhaka day received; reversed dates are swapped), and A4 print pages for purchase orders (without internal notes; unapproved, cancelled and declined orders are marked "not an order") and goods received notes. Print buttons on both detail pages.
+- **00:51:** Merged PR #45 (`7107d43`) after CI and started PUR-05 on `claude/purchasing-lists`.
+- **00:58:** Completed **PUR-05**: from/to date filters on the purchase order list (order date) and goods receipt list (Dhaka day received; reversed dates are swapped), and A4 print pages for purchase orders (without internal notes; unapproved, cancelled and declined orders are marked "not an order") and goods received notes. Print buttons on both detail pages.
   - **Branch:** `claude/purchasing-lists` · commit `f410ddb` · PR [#46](https://github.com/trrahad007/GarmentsPOS/pull/46)
   - **Build:** 0 warnings. **Tests:** local 1074 passed / 18 skipped; **CI 1092/1092 passed**, including SQL Server.
   - **Next task:** SUP-04 supplier portal polish (order print, filters).
-- **03:50:** Merged PR #46 (`82848e8`) after CI and started SUP-04 on `claude/supplier-portal-polish`.
-- **04:15:** Completed **SUP-04**: order-date filter on the supplier's order list; A4 supplier copies of their purchase orders (deliver-to address, barcodes, received so far; cancelled/declined/closed banners) and goods received notes (accepted/refused with reasons, returned, paid, still owed). Both load through the supplier filters (another supplier's id → 404) and carry no internal notes.
+- **01:05:** Merged PR #46 (`82848e8`) after CI and started SUP-04 on `claude/supplier-portal-polish`.
+- **01:10:** Completed **SUP-04**: order-date filter on the supplier's order list; A4 supplier copies of their purchase orders (deliver-to address, barcodes, received so far; cancelled/declined/closed banners) and goods received notes (accepted/refused with reasons, returned, paid, still owed). Both load through the supplier filters (another supplier's id → 404) and carry no internal notes.
   - **Branch:** `claude/supplier-portal-polish` · commit `9ffc41d` · PR [#47](https://github.com/trrahad007/GarmentsPOS/pull/47)
   - **Build:** 0 warnings. **Tests:** local 1080 passed / 18 skipped; **CI 1098/1098 passed**, including SQL Server.
   - **Next task:** SYS-01 audit log viewer.
-- **04:35:** Merged PR #47 (`a471d57`) after CI and started SYS-01 on `claude/audit-log-viewer`.
-- **05:10:** Completed **SYS-01** audit log viewer: `AuditLogService` (read-only; business-record allowlist for managers, everything for administrators), `Administration/Audit` list with filters and a details page with before/after values, IP and request ID; nav item "Audit log" under System.
+- **01:17:** Merged PR #47 (`a471d57`) after CI and started SYS-01 on `claude/audit-log-viewer`.
+- **01:27:** Completed **SYS-01** audit log viewer: `AuditLogService` (read-only; business-record allowlist for managers, everything for administrators), `Administration/Audit` list with filters and a details page with before/after values, IP and request ID; nav item "Audit log" under System.
   - **Branch:** `claude/audit-log-viewer` · commit `a7e6725` · PR [#48](https://github.com/trrahad007/GarmentsPOS/pull/48)
   - **Build:** 0 warnings. **Tests:** local 1094 passed / 18 skipped; **CI 1112/1112 passed**, including SQL Server.
   - **Next task:** PPL-03 employee management, then PPL-04 user management.
-- **05:30:** Merged PR #48 (`e9d9486`) after CI and started PPL-03 on `claude/employees`.
-- **06:20:** Completed **PPL-03** employee records: `EmployeeService` (EMP-#### codes, validation, masked national ID for managers, removal guards), `People/Employees` list/details/form, linked login shown via `IStaffAccounts`; resigned, terminated or removed employees' logins are refused at sign-in and at the next security-stamp check.
+- **01:34:** Merged PR #48 (`e9d9486`) after CI and started PPL-03 on `claude/employees`.
+- **01:44:** Completed **PPL-03** employee records: `EmployeeService` (EMP-#### codes, validation, masked national ID for managers, removal guards), `People/Employees` list/details/form, linked login shown via `IStaffAccounts`; resigned, terminated or removed employees' logins are refused at sign-in and at the next security-stamp check.
   - **Branch:** `claude/employees` · commit `7f01074` · PR [#49](https://github.com/trrahad007/GarmentsPOS/pull/49)
   - **Build:** 0 warnings. **Tests:** local 1125 passed / 18 skipped; **CI 1143/1143 passed**, including SQL Server.
   - **Next task:** PPL-04 user management (create logins, roles, link employee/supplier, activate, reset password).
-- **06:45:** Merged PR #49 (`3ffdaa0`) after CI and started PPL-04 on `claude/user-management`.
-- **07:40:** Completed **PPL-04** user management: `IUserAdministration`/`UserAdministration` (create with temporary password and role, link to employee or supplier, edit with concurrency stamp, activate/deactivate, reset password, unlock; self and last-admin protection; security stamp renewed on role/link/status/password changes) and the `Admin/Users` pages.
+- **01:53:** Merged PR #49 (`3ffdaa0`) after CI and started PPL-04 on `claude/user-management`.
+- **02:03:** Completed **PPL-04** user management: `IUserAdministration`/`UserAdministration` (create with temporary password and role, link to employee or supplier, edit with concurrency stamp, activate/deactivate, reset password, unlock; self and last-admin protection; security stamp renewed on role/link/status/password changes) and the `Admin/Users` pages.
   - **Branch:** `claude/user-management` · commit `2b5092f` · PR [#50](https://github.com/trrahad007/GarmentsPOS/pull/50)
   - **Build:** 0 warnings. **Tests:** local 1161 passed / 18 skipped; **CI 1179/1179 passed**, including SQL Server.
   - **Next task:** SYS-03 settings page (VAT, discount limit, variance threshold, payment methods, registers) and ledger health check.
-- **08:00:** Merged PR #50 (`2535439`) after CI and started SYS-03 on `claude/settings`.
-- **08:40:** Completed **SYS-03** (settings + health check): `SettingsService` and `Administration/Settings` (shop details, VAT, discount limit, register variance alert, return window and limit, same-day cancellation, purchasing self-approval), `HealthCheckService` and `Administration/Health` (stock balances vs ledger, paid-amount caches vs payments). Payment methods and registers management split out as SYS-03b.
+- **02:10:** Merged PR #50 (`2535439`) after CI and started SYS-03 on `claude/settings`.
+- **02:18:** Completed **SYS-03** (settings + health check): `SettingsService` and `Administration/Settings` (shop details, VAT, discount limit, register variance alert, return window and limit, same-day cancellation, purchasing self-approval), `HealthCheckService` and `Administration/Health` (stock balances vs ledger, paid-amount caches vs payments). Payment methods and registers management split out as SYS-03b.
   - **Branch:** `claude/settings` · commit `0ca7ef2` · PR [#51](https://github.com/trrahad007/GarmentsPOS/pull/51)
   - **Build:** 0 warnings. **Tests:** local 1184 passed / 18 skipped; **CI 1202/1202 passed**, including SQL Server.
   - **Next task:** SYS-03b payment methods and cash registers management.
+- **02:25:** Merged PR #51 (`9a7b75f`) after CI.
+- **Correction (02:25):** the clock times in this run's entries were first written as estimates and several were later than the actual time. They have been replaced with the times GitHub recorded: "Completed" = when the PR was opened, "Merged" = when it was merged.
+- **02:32:** Completed **SYS-03b** payments and registers: `TillSetupService` and `Administration/Till` (add/edit payment methods with fixed codes, reference rule, position, on/off; the cash method stays on; exchange credit hidden; add/edit registers in a sellable warehouse; an open register can't be switched off or moved). No migration.
+  - **Branch:** `claude/payment-methods-registers` · commit `f6da5f3` · PR [#52](https://github.com/trrahad007/GarmentsPOS/pull/52)
+  - **Build:** 0 warnings. **Tests:** local 1211 passed / 18 skipped; **CI 1229/1229 passed**, including SQL Server.
+  - **Next task:** DSH-03 admin dashboard.
