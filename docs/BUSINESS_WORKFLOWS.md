@@ -152,6 +152,8 @@ Two cases share one document:
 
 Manager records expense (category, amount, date, method, description). If paid in cash from a drawer, it is linked to the open register session and reduces expected cash. Mistakes are **voided** with a reason, never deleted or edited after posting.
 
+*FIN-04 implementation:* `ExpenseService` (`finance.expenses.manage` to record, void and manage categories: Manager; `finance.balances.view` to read: Admin, Manager). Numbers `EXP-yyyy-######` in the save transaction; amount 2 dp; date not in the future; description required; reference required when the payment method says so. "Cash from the register" is only offered for cash and only from the recorder's own open session, never more than it should hold; it lowers `CashSummary.Expenses` (expected cash). Voiding while that session is open puts the cash back; once the session is closed, a later void leaves its counted figures unchanged. Categories (`ExpenseCategories`, seeded) can be added, renamed and switched off, never removed.
+
 ## 7. Supplier portal
 
 | Supplier can | Cannot |

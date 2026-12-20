@@ -172,3 +172,8 @@
   - **Build:** 0 warnings. **Tests:** local 967 passed / 13 skipped; **CI 980/980 passed**.
   - **Limitation:** cash refunds from suppliers (inbound payments allocated to a purchase return) are not built yet.
   - **Next task:** FIN-04 expenses (cash expenses through the register), or the supplier cash-refund part of purchase returns.
+- **16:42:** Owner approved; merged PR #34 (`937292e`) after its last CI run and started FIN-04 on `claude/expenses`.
+- **16:52:** Completed **FIN-04** expenses: `ExpenseCategory` (seeded) and `Expense` (migration `AddExpenses`), `ExpenseService` (record with category, date, method and reference; cash from the manager's own open register, capped by what the drawer should hold; void with a reason; categories added, renamed and switched off), expected cash now subtracts drawer expenses (voids after a session closes leave its counted figures alone), new Finance area with Expenses and Expense categories pages, register page shows expenses.
+  - **Branch:** `claude/expenses` · commit `222fafb` · PR [#35](https://github.com/trrahad007/GarmentsPOS/pull/35)
+  - **Build:** 0 warnings. **Tests:** local 988 passed / 13 skipped; **CI 1001/1001 passed**.
+  - **Next task:** POS-07 concurrent checkout test, or RPT-02 profit and loss (now has expenses). Working window ended at 17:00; no new task started.

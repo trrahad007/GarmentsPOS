@@ -1,0 +1,67 @@
+@using GarmentsPOS.Web.Areas.Finance.ViewModels
+@model ExpenseCategoriesViewModel
+@{
+    ViewData["Title"] = "Expense categories";
+    ViewData["Subtitle"] = "Used to group spending in reports. Categories in use can be switched off but not removed.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Finance"), new("Expenses", Url.Action("Index")), new("Categories") };
+    var index = 0;
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<section class="gp-panel" aria-labelledby="cat-add">
+    <div class="gp-panel__header"><h2 id="cat-add">Add a category</h2></div>
+    <form class="gp-panel__body gp-filters" method="post" asp-action="SaveCategory">
+        <label class="gp-visually-hidden" for="cat-new">Name</label>
+        <input class="gp-input" id="cat-new" name="name" value="@Model.NewName" maxlength="60" placeholder="e.g. Internet" required />
+        <button type="submit" class="gp-button gp-button--primary">Add category</button>
+    </form>
+</section>
+
+<section class="gp-panel">
+    <div class="table-responsive">
+        <table class="table gp-table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col" class="gp-num">Expenses</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="gp-visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Categories)
+                {
+                    var id = $"cat-{index++}";
+                    <tr>
+                        <td>
+                            <form id="@id" method="post" asp-action="SaveCategory">
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <label class="gp-visually-hidden" for="@id-name">Name of @c.Name</label>
+                                <input class="gp-input" id="@id-name" name="name" value="@c.Name" maxlength="60" required />
+                            </form>
+                        </td>
+                        <td class="gp-num">@c.ExpenseCount</td>
+                        <td><span class="gp-badge @(c.IsActive ? "gp-badge--success" : "gp-badge--neutral")">@(c.IsActive ? "In use" : "Switched off")</span></td>
+                        <td>
+                            <div class="gp-row-actions">
+                                <button type="submit" form="@id" name="isActive" value="@(c.IsActive ? "true" : "false")" class="gp-button gp-button--secondary">Rename</button>
+                                <button type="submit" form="@id" name="isActive" value="@(c.IsActive ? "false" : "true")" class="gp-button gp-button--ghost">@(c.IsActive ? "Switch off" : "Switch on")</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
