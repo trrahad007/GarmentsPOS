@@ -2394,6 +2394,77 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.HeldSale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("HeldAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("InvoiceDiscountKind")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal>("InvoiceDiscountValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("EmployeeId", "HeldAt");
+
+                    b.ToTable("HeldSales", (string)null);
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.HeldSaleLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("HeldSaleId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("LineDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VariantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HeldSaleId");
+
+                    b.HasIndex("VariantId");
+
+                    b.ToTable("HeldSaleLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_HeldSaleLines_Quantity", "[Quantity] > 0");
+                        });
+                });
+
             modelBuilder.Entity("GarmentsPOS.Domain.Sales.PaymentMethod", b =>
                 {
                     b.Property<int>("Id")
@@ -3549,6 +3620,43 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.Navigation("OpenedByEmployee");
                 });
 
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.HeldSale", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.People.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("GarmentsPOS.Domain.People.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.HeldSaleLine", b =>
+                {
+                    b.HasOne("GarmentsPOS.Domain.Sales.HeldSale", "HeldSale")
+                        .WithMany("Lines")
+                        .HasForeignKey("HeldSaleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GarmentsPOS.Domain.Catalog.ProductVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("HeldSale");
+
+                    b.Navigation("Variant");
+                });
+
             modelBuilder.Entity("GarmentsPOS.Domain.Sales.Sale", b =>
                 {
                     b.HasOne("GarmentsPOS.Domain.Sales.CashRegisterSession", "CashRegisterSession")
@@ -3769,6 +3877,11 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("GarmentsPOS.Domain.Purchasing.PurchaseReturn", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("GarmentsPOS.Domain.Sales.HeldSale", b =>
                 {
                     b.Navigation("Lines");
                 });

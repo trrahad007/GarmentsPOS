@@ -15,7 +15,7 @@ namespace GarmentsPOS.Web.Areas.Sales.Controllers;
 /// </summary>
 [Area("Sales")]
 [Route("Sales/Pos")]
-public sealed class PosController(PosQueryService pos, CheckoutService checkout, AppSettings settings) : Controller
+public sealed class PosController(PosQueryService pos, CheckoutService checkout, HeldSaleService held, AppSettings settings) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Sales.Pos)]
@@ -60,6 +60,37 @@ public sealed class PosController(PosQueryService pos, CheckoutService checkout,
         var result = await checkout.PreviewAsync(cart.CartLines(), cart.InvoiceDiscount?.ToDiscount(), cancellationToken);
         return result.IsSuccess ? Json(result.Value) : BadRequest(new { code = result.Errors[0].Code, message = result.Errors[0].Message });
     }
+
+    /// <summary>Parks the cart (POS-08). No stock is reserved; resuming prices it again.</summary>
+    [HttpPost("hold")]
+    [Authorize(Policy = Permissions.Sales.Pos)]
+    public async Task<IActionResult> Hold([FromBody] PosCartDto cart, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(cart);
+        var result = await held.HoldAsync(cart.ToHold(), cancellationToken);
+        return result.IsSuccess ? Json(new { id = result.Value }) : BadRequest(new { code = result.Errors[0].Code, message = result.Errors[0].Message });
+    }
+
+    [HttpGet("held")]
+    [Authorize(Policy = Permissions.Sales.Pos)]
+    public async Task<IActionResult> Held(CancellationToken cancellationToken) => Json(await held.ListMineAsync(cancellationToken));
+
+    [HttpPost("held/{id:int}/resume")]
+    [Authorize(Policy = Permissions.Sales.Pos)]
+    public async Task<IActionResult> Resume(int id, CancellationToken cancellationToken)
+    {
+        if (await pos.MySessionAsync(cancellationToken) is not { } session)
+        {
+            return Problem("Open a register before selling.", statusCode: StatusCodes.Status409Conflict);
+        }
+
+        return await held.ResumeAsync(id, session.WarehouseId, cancellationToken) is { } cart ? Json(cart) : NotFound();
+    }
+
+    [HttpPost("held/{id:int}/discard")]
+    [Authorize(Policy = Permissions.Sales.Pos)]
+    public async Task<IActionResult> Discard(int id, CancellationToken cancellationToken) =>
+        await held.DiscardAsync(id, cancellationToken) ? NoContent() : NotFound();
 
     [HttpPost("checkout")]
     [Authorize(Policy = Permissions.Sales.Pos)]

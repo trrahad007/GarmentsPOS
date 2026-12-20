@@ -18,6 +18,8 @@
      data-scan-url="@Url.Action("Scan")"
      data-preview-url="@Url.Action("Preview")"
      data-checkout-url="@Url.Action("Checkout")"
+     data-hold-url="@Url.Action("Hold")"
+     data-held-url="@Url.Action("Held")"
      data-invoices-url="@Url.Action("Index", "Invoices", new { area = "Sales" })"
      data-customers-url="@Url.Action("Lookup", "Customers", new { area = "People" })"
      data-max-discount="@Model.MaxDiscountPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
@@ -45,7 +47,26 @@
     <section class="gp-panel gp-pos__cart" aria-labelledby="pos-cart">
         <div class="gp-panel__header">
             <h2 id="pos-cart">Cart</h2>
-            <button type="button" class="gp-button gp-button--ghost" data-gp-pos-clear>Clear</button>
+            <div class="gp-pos__cart-actions">
+                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-held-toggle aria-expanded="false" aria-controls="pos-held">On hold (<span data-gp-pos-held-count>0</span>)</button>
+                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-hold>Hold</button>
+                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-clear>Clear</button>
+            </div>
+        </div>
+
+        <div class="gp-panel__body gp-pos__hold-form" data-gp-pos-hold-form hidden>
+            <label class="gp-label" for="pos-hold-label">Note to recognise this sale (optional)</label>
+            <div class="gp-pos__customer-row">
+                <input class="gp-input" id="pos-hold-label" maxlength="60" autocomplete="off" placeholder="e.g. Lady in blue, trying on" data-gp-pos-hold-label />
+                <button type="button" class="gp-button gp-button--primary" data-gp-pos-hold-confirm>Hold sale</button>
+                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-hold-cancel>Cancel</button>
+            </div>
+            <p class="gp-hint">Held sales don't keep stock aside; prices and stock are checked again when you resume.</p>
+        </div>
+
+        <div class="gp-panel__body gp-pos__held" id="pos-held" data-gp-pos-held hidden>
+            <h3 class="gp-pos__heading">Sales on hold</h3>
+            <ul class="gp-pos__held-list" data-gp-pos-held-list></ul>
         </div>
 
         <div class="gp-panel__body gp-pos__customer">

@@ -332,3 +332,34 @@ button.gp-pos__suggestion:focus-visible {
         position: static;
     }
 }
+
+/* Held sales (POS-08) */
+.gp-pos__cart-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gp-space-1);
+}
+
+.gp-pos__held-list {
+    display: grid;
+    gap: var(--gp-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gp-pos__held-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gp-space-2);
+    padding: var(--gp-space-2) var(--gp-space-3);
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius);
+}
+
+.gp-pos__held-actions {
+    display: flex;
+    gap: var(--gp-space-1);
+}

@@ -154,3 +154,27 @@ internal sealed class SalesReturnLineConfiguration : IEntityTypeConfiguration<Sa
         builder.HasIndex(l => l.VariantId);
     }
 }
+
+internal sealed class HeldSaleConfiguration : IEntityTypeConfiguration<HeldSale>
+{
+    public void Configure(EntityTypeBuilder<HeldSale> builder)
+    {
+        builder.ToTable("HeldSales");
+        builder.Property(h => h.Label).HasMaxLength(HeldSale.LabelLength);
+        builder.Property(h => h.InvoiceDiscountKind).HasMaxLength(10);
+        builder.HasOne(h => h.Employee).WithMany().HasForeignKey(h => h.EmployeeId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(h => h.Customer).WithMany().HasForeignKey(h => h.CustomerId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasMany(h => h.Lines).WithOne(l => l.HeldSale).HasForeignKey(l => l.HeldSaleId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(h => new { h.EmployeeId, h.HeldAt });
+    }
+}
+
+internal sealed class HeldSaleLineConfiguration : IEntityTypeConfiguration<HeldSaleLine>
+{
+    public void Configure(EntityTypeBuilder<HeldSaleLine> builder)
+    {
+        builder.ToTable("HeldSaleLines", t => t.HasCheckConstraint("CK_HeldSaleLines_Quantity", "[Quantity] > 0"));
+        builder.HasOne(l => l.Variant).WithMany().HasForeignKey(l => l.VariantId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasIndex(l => l.VariantId);
+    }
+}

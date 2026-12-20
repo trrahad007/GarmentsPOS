@@ -57,7 +57,14 @@ public sealed class PosCartDto
 
     public string? Notes { get; set; }
 
+    /// <summary>A note to recognise a held cart by (POS-08).</summary>
+    public string? Label { get; set; }
+
     public IReadOnlyList<CartLine> CartLines() => Lines.Select(l => new CartLine(l.VariantId, l.Quantity, l.Discount?.ToDiscount())).ToList();
+
+    public HoldRequest ToHold() => new(
+        Lines.Select(l => new HoldLine(l.VariantId, l.Quantity, l.Discount is { } d && !string.Equals(d.Kind, "percent", StringComparison.OrdinalIgnoreCase) ? d.Value : 0m)).ToList(),
+        InvoiceDiscount?.ToDiscount(), CustomerId, Label);
 
     public CheckoutRequest ToCheckout() => new(
         Key, CartLines(), Tenders.Select(t => new Tender(t.MethodId, t.Amount, t.Reference)).ToList(), InvoiceDiscount?.ToDiscount(), CustomerId,

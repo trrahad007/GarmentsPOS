@@ -75,7 +75,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Done (PR #28) |
 | POS-06 | Sale cancellation with full reversal | M | POS-04 | Done (PR #29) |
 | POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Done (PR #36) |
-| POS-08 | Held/parked sales | S | POS-04 | Todo |
+| POS-08 | Held/parked sales | S | POS-04 | InReview (PR #43) |
 | FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | Done (PR #26) |
 | FIN-02 | Customer due collection + customer statement | M | POS-04 | Done (PR #30) |
 | FIN-03 | Supplier payments + payables | M | PUR-04, FIN-01 | Done (PR #32) |
@@ -94,8 +94,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | DSH-01 | Date-range filter component (Dhaka business days) | M | UI-04 | Done (PR #40) |
 | DSH-02 | Manager dashboard (real data + Chart.js) | M | POS-04, PUR-04 | Done (PR #40) |
 | DSH-03 | Admin dashboard | M | DSH-02 | Todo |
-| DSH-04 | Sales employee dashboard | M | POS-04 | InReview (PR #42) |
-| DSH-05 | Inventory officer dashboard | M | PUR-04 | InReview (PR #42) |
+| DSH-04 | Sales employee dashboard | M | POS-04 | Done (PR #42) |
+| DSH-05 | Inventory officer dashboard | M | PUR-04 | Done (PR #42) |
 | RPT-01 | Daily / monthly sales reports | M | DSH-01 | Done (PR #41) |
 | RPT-02 | Profit & loss | M | FIN-04 | Done (PR #39) |
 | RPT-03 | Purchase and supplier reports | M | FIN-03 | Todo |

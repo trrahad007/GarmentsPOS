@@ -216,3 +216,5 @@
   - **Branch:** `claude/role-dashboards` · commit `dbb08fe` · PR [#42](https://github.com/trrahad007/GarmentsPOS/pull/42)
   - **Build:** 0 warnings. **Tests:** local 1041 passed / 18 skipped; **CI 1059/1059 passed**, including SQL Server.
   - **Next task:** POS-08 held/parked sales (POS work comes before the remaining reports).
+- **00:45:** Merged PR #42 (`5b7b413`) after CI and started POS-08 on `claude/held-sales`.
+- **01:10:** Completed **POS-08** held sales: `HeldSale`/`HeldSaleLine` (migration `AddHeldSales`), `HeldSaleService`, POS Hold / On hold / Resume / Discard. Browser check: held a two-item cart with a note, the list showed it, resuming restored both lines and the total.
