@@ -1,0 +1,100 @@
+@using GarmentsPOS.Domain.People
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add employee" : "Edit employee";
+    var crumbs = new List<Breadcrumb> { new("People"), new("Employees", Url.Action("Index")) };
+    crumbs.AddRange(Model.IsNew ? [new("Add")] : [new(Model.FullName, Url.Action("Details", new { id = Model.Id })), new("Edit")]);
+    ViewData["Breadcrumbs"] = crumbs;
+    var action = Model.IsNew ? "Create" : "Edit";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="Code"></label>
+            @if (Model.IsNew)
+            {
+                <input class="gp-input gp-input--code" asp-for="Code" autocomplete="off" placeholder="@Model.SuggestedCode" aria-describedby="code-hint" />
+                <span class="gp-hint" id="code-hint">Leave empty to use @Model.SuggestedCode. It can't be changed later.</span>
+            }
+            else
+            {
+                <input class="gp-input gp-input--code" id="Code" value="@Model.Code" readonly aria-describedby="code-hint" />
+                <span class="gp-hint" id="code-hint">Fixed once created.</span>
+            }
+            <span asp-validation-for="Code"></span>
+        </div>
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="FullName"></label>
+                <input class="gp-input" asp-for="FullName" autocomplete="off" required autofocus />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Designation"></label>
+                <input class="gp-input" asp-for="Designation" autocomplete="off" required placeholder="Sales associate" />
+                <span asp-validation-for="Designation"></span>
+            </div>
+        </div>
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Phone"></label>
+                <input class="gp-input" asp-for="Phone" type="tel" autocomplete="off" inputmode="tel" placeholder="01712-345678" />
+                <span asp-validation-for="Phone"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Email"></label>
+                <input class="gp-input" asp-for="Email" type="email" autocomplete="off" />
+                <span asp-validation-for="Email"></span>
+            </div>
+        </div>
+
+        <div class="gp-field">
+            <label class="gp-label" asp-for="Address"></label>
+            <textarea class="gp-input gp-textarea" asp-for="Address" rows="3"></textarea>
+            <span asp-validation-for="Address"></span>
+        </div>
+
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="JoiningDate"></label>
+                <input class="gp-input" asp-for="JoiningDate" type="date" required />
+                <span asp-validation-for="JoiningDate"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Status"></label>
+                <select class="gp-input" asp-for="Status" aria-describedby="status-hint">
+                    @foreach (var s in Enum.GetValues<EmploymentStatus>())
+                    {
+                        <option value="@s" selected="@(s == Model.Status)">@EmployeeLabels.Status(s).Text</option>
+                    }
+                </select>
+                <span class="gp-hint" id="status-hint">Resigned or terminated employees can't sign in.</span>
+            </div>
+        </div>
+
+        <div class="gp-field gp-field--narrow">
+            <label class="gp-label" asp-for="NationalId"></label>
+            <input class="gp-input" asp-for="NationalId" autocomplete="off" inputmode="numeric" aria-describedby="nid-hint" />
+            <span class="gp-hint" id="nid-hint">10 to 17 digits. Only administrators see the full number.</span>
+            <span asp-validation-for="NationalId"></span>
+        </div>
+
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? "Add employee" : "Save changes")</button>
+            @if (Model.IsNew)
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+            }
+            else
+            {
+                <a class="gp-button gp-button--secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            }
+        </div>
+    </form>
+</section>

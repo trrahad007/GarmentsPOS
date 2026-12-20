@@ -57,6 +57,7 @@ public static class NavigationMenu
         new("Account", "wallet", "Supplier", "Account", "Index", Permissions.SupplierPortal.FinanceView, SupplierSection),
         new("Customers", "users", "People", "Customers", "Index", Permissions.Parties.CustomersView, PeopleSection),
         new("Suppliers", "truck", "People", "Suppliers", "Index", Permissions.Parties.SuppliersView, PeopleSection),
+        new("Employees", "user-cog", "People", "Employees", "Index", Permissions.Administration.EmployeesView, PeopleSection),
         new("Expenses", "receipt", "Finance", "Expenses", "Index", AnyPermissionPolicies.Expenses, FinanceSection),
         new("Expense categories", "settings", "Finance", "Expenses", "Categories", Permissions.Finance.ExpensesManage, FinanceSection),
         new("Sales report", "receipt", "Reports", "Sales", "Index", AnyPermissionPolicies.SalesReports, ReportsSection),

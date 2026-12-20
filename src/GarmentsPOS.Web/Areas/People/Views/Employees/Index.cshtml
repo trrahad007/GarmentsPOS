@@ -1,0 +1,78 @@
+@using GarmentsPOS.Application.Common.Paging
+@using GarmentsPOS.Domain.People
+@using GarmentsPOS.Web.Areas.People.ViewModels
+@model EmployeeListViewModel
+@{
+    ViewData["Title"] = "Employees";
+    ViewData["Subtitle"] = "Staff records. A resigned or terminated employee's login stops working.";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("People"), new("Employees") };
+    var q = Model.Query;
+}
+
+@section PageActions {
+    @if (Model.CanManage)
+    {
+        <a class="gp-button gp-button--primary" asp-action="Create">Add employee</a>
+    }
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index" role="search">
+        <label class="gp-visually-hidden" for="emp-search">Search employees</label>
+        <input class="gp-input gp-filters__search" id="emp-search" type="search" name="q" value="@q.Search" placeholder="Name, code, job title, phone or email" autocomplete="off" />
+        <label class="gp-visually-hidden" for="emp-status">Status</label>
+        <select class="gp-input" id="emp-status" name="status">
+            <option value="">Any status</option>
+            @foreach (var s in Enum.GetValues<EmploymentStatus>())
+            {
+                <option value="@s" selected="@(s == q.Status)">@EmployeeLabels.Status(s).Text</option>
+            }
+        </select>
+        <button type="submit" class="gp-button gp-button--secondary">Search</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="gp-button gp-button--ghost" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Rows.TotalCount == 0)
+    {
+        <partial name="_EmptyState" model='Model.IsFiltered
+            ? new EmptyState("inbox", "No employees match", "Try another name, code or status.")
+            : new EmptyState("users", "No employees yet", Model.CanManage ? "Add your staff so their logins, sales and register sessions can be linked to them." : "An administrator adds staff records.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Code</th>
+                        <th scope="col">Job title</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Joined</th>
+                        <th scope="col">Login</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        var (text, badge) = EmployeeLabels.Status(row.Status);
+                        <tr>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@row.Id">@row.FullName</a></td>
+                            <td><code>@row.Code</code></td>
+                            <td>@row.Designation</td>
+                            <td class="gp-nowrap">@(row.Phone ?? "—")</td>
+                            <td class="gp-nowrap">@row.JoiningDate.ToString("d MMM yyyy")</td>
+                            <td>@(row.Login is { } login ? $"{login.UserName}{(login.IsActive ? "" : " (off)")}" : "—")</td>
+                            <td><span class="gp-badge @badge">@text</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Rows.ToPageInfo()" />
+    }
+</section>
