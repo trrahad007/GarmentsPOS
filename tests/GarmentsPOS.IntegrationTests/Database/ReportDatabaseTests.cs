@@ -1,0 +1,30 @@
+using GarmentsPOS.Application.Common.Time;
+using GarmentsPOS.Application.Features.Reports;
+using GarmentsPOS.Application.Security;
+using GarmentsPOS.Infrastructure.Persistence;
+using GarmentsPOS.IntegrationTests.Support;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace GarmentsPOS.IntegrationTests.Database;
+
+/// <summary>Report queries translate and run on real SQL Server.</summary>
+[Collection(SqlServerCollection.Name)]
+public sealed class ReportDatabaseTests(SqlServerFixture sqlServer)
+{
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Profit_and_loss_runs_on_SQL_Server()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "profitloss", new AmbientUser());
+        await provider.InitializeDatabaseAsync("GarmentsDev2026", _ct); // demo data: stock, so the queries have rows to read
+        AmbientUser.Current = new StaffUser("manager", 0, RolePermissionMap.For(Roles.Manager).ToHashSet(StringComparer.Ordinal));
+        await using var scope = provider.CreateAsyncScope();
+
+        var result = await scope.ServiceProvider.GetRequiredService<ProfitAndLossService>().GetAsync(new ProfitAndLossQuery(DateRangePreset.Last30Days), _ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(result.Value.NetProfit, result.Value.Days.Sum(d => d.NetProfit));
+        AmbientUser.Current = null;
+    }
+}

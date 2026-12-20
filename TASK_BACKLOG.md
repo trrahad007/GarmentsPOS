@@ -52,7 +52,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | INV-03 | Stock views: by product, by size/colour, by warehouse; movement history; low-stock list | M | INV-01 | Done (PR #15) |
 | INV-04 | Rejections register and dispositions | M | PUR-04 | Done (PR #33) |
 | INV-05 | Stock adjustments with approval | M | INV-01 | Done (PR #37) |
-| INV-06 | Stock transfers | S | INV-01 | InReview (PR #38) |
+| INV-06 | Stock transfers | S | INV-01 | Done (PR #38) |
 | PUR-01 | Purchase order create/edit/submit | M | PPL-01, CAT-03 | Done (PR #17) |
 | PUR-02 | PO approval/rejection, cancel, short-close; notifications | M | PUR-01 | Done (PR #18) |
 | PUR-03 | Supplier shipments model | M | PUR-02 | Todo |
@@ -97,7 +97,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | DSH-04 | Sales employee dashboard | M | POS-04 | Todo |
 | DSH-05 | Inventory officer dashboard | M | PUR-04 | Todo |
 | RPT-01 | Daily / monthly sales reports | M | DSH-01 | Todo |
-| RPT-02 | Profit & loss | M | FIN-04 | Todo |
+| RPT-02 | Profit & loss | M | FIN-04 | InReview (PR #39) |
 | RPT-03 | Purchase and supplier reports | M | FIN-03 | Todo |
 | RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Todo |
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Todo |

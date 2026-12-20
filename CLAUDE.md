@@ -176,6 +176,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Area `Finance` (Admin, Manager). `ExpenseService` (Application/Features/Finance): `CreateAsync`/`VoidAsync`/categories need `finance.expenses.manage` (Manager); `ListAsync`/`GetAsync` also allow `finance.balances.view` (any-of policy `AnyPermissionPolicies.Expenses`). `EXP-` number in the transaction; `FromDrawer` = cash from the recorder's own open session, capped by `ExpectedCashInOpenSessionAsync`.
 - `CashSummary.Expenses`: posted drawer expenses, plus ones voided after the session closed (closed sessions keep their counted figures). Expenses are `IFinancialRecord`: void, never edit or delete. `ExpenseCategories` are seeded into an empty table and only switched off.
 
+## Reports (RPT-02)
+- Area `Reports` (Admin, Manager for now; later reports add their roles to `AreaAuthorizationConvention`). Report services live in `Application/Features/Reports`, are read-only, check their `reports.*` permission in the service, and sum money in memory.
+- Date ranges: `IBusinessCalendar.Resolve(DateRangePreset, from, to)` and `ToUtcRange` (Dhaka business days); validate custom ranges (`ProfitAndLossService.MaxDays` = 366) before resolving. Labels: `ReportLabels` (Web/Areas/Reports).
+- `ProfitAndLossService`: definitions in BUSINESS_WORKFLOWS §9 (excl. VAT; returns on their completion day with cost reversed; stock losses = adjustments without held damaged lines + scrapped non-GRN rejections; posted expenses). Query translation is checked on SQL Server in `ReportDatabaseTests`. Razor HTML-encodes `৳`: decode pages in tests before matching amounts.
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

@@ -22,6 +22,7 @@ internal sealed class AreaAuthorizationConvention : IControllerModelConvention
         ["People"] = [Roles.Admin, Roles.Manager, Roles.InventoryOfficer, Roles.SalesEmployee], // sales staff: customers only
         ["Purchasing"] = [Roles.Admin, Roles.Manager, Roles.InventoryOfficer],
         ["Finance"] = [Roles.Admin, Roles.Manager],
+        ["Reports"] = [Roles.Admin, Roles.Manager], // RPT-02 profit and loss; other reports add their roles here
     };
 
     public void Apply(ControllerModel controller)

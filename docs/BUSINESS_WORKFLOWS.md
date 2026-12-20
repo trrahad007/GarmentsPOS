@@ -185,8 +185,11 @@ So every number means the same thing everywhere:
 | Metric | Definition |
 |---|---|
 | Sales (revenue) | Σ `GrandTotal − TaxTotal` of `Completed` sales in the Dhaka business-date range, minus completed sales returns (net of tax) in the same range |
-| Gross profit | Net revenue − Σ (`UnitCost × (Quantity − QuantityReturned)`) |
-| Net profit | Gross profit − posted expenses in the range (shown only when expenses exist for the period) |
+| Gross profit | Net revenue − cost of goods sold: Σ sale-line `UnitCost × Quantity` of those sales, less Σ return-line `UnitCost × Quantity` of the returns counted (so a return reverses its cost on the same day as its revenue) |
+| Stock losses | Approved stock adjustments at their posted cost (found goods count as gains; damaged goods held in Rejections are left out until scrapped) + scrapped rejection resolutions from the shop's own stock or customer returns (goods refused at receiving were never paid for) |
+| Net profit | Gross profit − stock losses − posted expenses dated in the range (always shown; the expenses line says when none were recorded) |
+
+*RPT-02:* `ProfitAndLossService` implements these lines; returns count on the day they were completed (approval day when a manager approved them), net of their share of the sale line's VAT; cancelled sales are left out entirely.
 | Purchases | Σ `AcceptedTotal` of posted GRNs in range − approved purchase returns |
 | Inventory value | Σ `QuantityOnHand × AverageCost` |
 | Customer dues | Σ `DueAmount` of completed sales |
