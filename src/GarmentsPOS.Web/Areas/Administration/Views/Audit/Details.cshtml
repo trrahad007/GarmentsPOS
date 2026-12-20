@@ -1,0 +1,57 @@
+@using GarmentsPOS.Application.Features.Administration
+@using GarmentsPOS.Domain.Administration
+@using GarmentsPOS.Web.Areas.Administration.ViewModels
+@model AuditLogDetails
+@{
+    var (text, badge) = AuditLabels.Action(Model.Action);
+    ViewData["Title"] = $"{Model.EntityName} #{Model.EntityId}";
+    ViewData["Subtitle"] = $"{text} {Model.AtLocal:d MMM yyyy, h:mm:ss tt} by {Model.UserName ?? "the system"}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Audit log", Url.Action("Index")), new($"Entry {Model.Id}") };
+}
+
+@section PageActions {
+    <a class="gp-button gp-button--secondary" asp-action="Index" asp-route-entity="@Model.EntityName" asp-route-entityId="@Model.EntityId">History of this record</a>
+}
+
+<section class="gp-panel">
+    <dl class="gp-details">
+        <dt>What happened</dt><dd><span class="gp-badge @badge">@text</span></dd>
+        <dt>Record</dt><dd>@Model.EntityName #@Model.EntityId</dd>
+        <dt>User</dt><dd>@(Model.UserName ?? "System")</dd>
+        <dt>When</dt><dd>@Model.AtLocal.ToString("d MMM yyyy, h:mm:ss tt") (Dhaka)</dd>
+        <dt>IP address</dt><dd>@(Model.IpAddress ?? "—")</dd>
+        <dt>Request ID</dt><dd><code>@(Model.CorrelationId ?? "—")</code></dd>
+    </dl>
+</section>
+
+<section class="gp-panel">
+    <div class="gp-panel__header"><h2 id="audit-values">Values</h2></div>
+    @if (Model.Changes.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("info", "No field values recorded", "Removals record only that the record was removed.")' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Field</th>
+                        @if (Model.Action != AuditAction.Create) { <th scope="col">Before</th> }
+                        @if (Model.Action != AuditAction.Delete) { <th scope="col">After</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Changes)
+                    {
+                        <tr>
+                            <td><code>@c.Field</code></td>
+                            @if (Model.Action != AuditAction.Create) { <td class="gp-cell-wrap">@(c.OldValue ?? "—")</td> }
+                            @if (Model.Action != AuditAction.Delete) { <td class="gp-cell-wrap">@(c.NewValue ?? "—")</td> }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

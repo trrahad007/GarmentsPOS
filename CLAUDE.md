@@ -194,6 +194,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Role dashboards (DSH-04/05): sales staff see own figures from `SalesSummaryService` (own scope), their open register and latest invoices (`SaleQueryService` own scope); inventory officers see `DashboardService.GetInventoryOverviewAsync` (receivable POs soonest first with "Late", rejections waiting, adjustments waiting, transfers today) plus the stock summary.
 - Charts: `<canvas data-gp-chart="json">` + `wwwroot/js/charts.js` (colours from tokens.css) + `wwwroot/lib/chartjs/chart.umd.min.js`, loaded in `@section Scripts`. Build the JSON on the server (`DashboardCharts`).
 
+## Audit log viewer (SYS-01)
+- Area `Administration` (Admin, Manager): `Administration/Audit` (list with record type, record id, action, user and Dhaka-day filters; details with before/after values, IP and request ID), any-of policy `AnyPermissionPolicies.Audit`. Don't name an area `System`: it would shadow the `System` namespace in Web code.
+- `AuditLogService` (Application/Features/Administration) is read-only. `audit.view.all` sees everything; `audit.view.business` sees only `AuditLogService.BusinessEntityNames`, an allowlist built from the Domain Catalog/Inventory/Purchasing/Sales/Finance namespaces plus `Customer` and `Supplier`. New administrative types stay hidden by default. Entries the user may not see behave as missing (404).
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 

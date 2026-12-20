@@ -22,6 +22,7 @@ internal sealed class AreaAuthorizationConvention : IControllerModelConvention
         ["People"] = [Roles.Admin, Roles.Manager, Roles.InventoryOfficer, Roles.SalesEmployee], // sales staff: customers only
         ["Purchasing"] = [Roles.Admin, Roles.Manager, Roles.InventoryOfficer],
         ["Finance"] = [Roles.Admin, Roles.Manager],
+        ["Administration"] = [Roles.Admin, Roles.Manager], // audit log: managers see business records only (checked in the service)
         ["Reports"] = [Roles.Admin, Roles.Manager, Roles.SalesEmployee, Roles.InventoryOfficer], // each report checks its own reports.* permission
     };
 

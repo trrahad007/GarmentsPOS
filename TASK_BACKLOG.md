@@ -63,7 +63,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | SUP-02 | Supplier confirm/decline PO (with reason, notifications) | S | SUP-01 | Done (PR #21) |
 | SUP-02b | Supplier shipment submission/updates | M | SUP-02, PUR-03 | Todo |
 | SUP-03 | Supplier receipts, returns, payments and balance views | M | FIN-03 | Done (PR #45) |
-| SUP-04 | Supplier portal polish (invoice print, filters) | S | SUP-03 | InReview (PR #47) |
+| SUP-04 | Supplier portal polish (invoice print, filters) | S | SUP-03 | Done (PR #47) |
 
 ## POS and finance
 | ID | Task | Pri | Depends on | Status |
@@ -102,7 +102,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Todo |
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Todo |
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
-| SYS-01 | Audit log viewer | M | FND-03 | Todo |
+| SYS-01 | Audit log viewer | M | FND-03 | InReview (PR #48) |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
 | SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Todo |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |

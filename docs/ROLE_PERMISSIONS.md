@@ -186,3 +186,9 @@ The matrix above is implemented in code; these files are the source of truth and
 | Supplier | Supplier |
 | Catalog | Admin, Manager, InventoryOfficer, SalesEmployee (pages then require `catalog.view` or `catalog.manage`) |
 | People | Admin, Manager, InventoryOfficer, SalesEmployee (suppliers need `suppliers.view`, changes `suppliers.manage`; customers need `customers.view` / `customers.manage`, so sales staff reach customers only; credit limits need `customers.creditlimit.edit`, checked in `CustomerService`) |
+
+## Audit log pages (SYS-01)
+
+`/Administration/Audit` admits `audit.view.all` (Admin) and `audit.view.business` (Manager).
+- Managers see business records only: catalog, stock, purchasing, sales, finance, customers and suppliers. User accounts, roles, employees and settings are left out, and opening one of those entries returns 404.
+- The log is read-only for everyone.
