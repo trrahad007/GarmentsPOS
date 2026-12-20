@@ -1,0 +1,17 @@
+@using GarmentsPOS.Web.Formatting
+@model DateRangeFilter
+@* Shared date filter (DSH-01): GET preset/from/to. The dates apply when "Choose dates" is selected; presets fill them in. *@
+<form class="gp-panel__header gp-filters" method="get">
+    <label class="gp-visually-hidden" for="@(Model.IdPrefix)-preset">Dates</label>
+    <select class="gp-input" id="@(Model.IdPrefix)-preset" name="preset">
+        @foreach (var (value, text) in DateRangeFilter.Presets)
+        {
+            <option value="@value" selected="@(Model.Preset == value)">@text</option>
+        }
+    </select>
+    <label class="gp-visually-hidden" for="@(Model.IdPrefix)-from">From</label>
+    <input class="gp-input" id="@(Model.IdPrefix)-from" type="date" name="from" value="@Model.Range?.From.ToString("yyyy-MM-dd")" title="Used with &quot;Choose dates&quot;" />
+    <label class="gp-visually-hidden" for="@(Model.IdPrefix)-to">To</label>
+    <input class="gp-input" id="@(Model.IdPrefix)-to" type="date" name="to" value="@Model.Range?.To.ToString("yyyy-MM-dd")" title="Used with &quot;Choose dates&quot;" />
+    <button type="submit" class="gp-button gp-button--secondary">Show</button>
+</form>

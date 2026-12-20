@@ -368,7 +368,9 @@
 
 .gp-panel + .gp-panel,
 .gp-grid + .gp-panel,
-.gp-panel + .gp-grid {
+.gp-panel + .gp-grid,
+.gp-grid + .gp-grid,
+.gp-alert + .gp-panel {
     margin-top: var(--gp-space-6);
 }
 
@@ -1501,4 +1503,25 @@ td.gp-qty--inactive {
 
 .gp-form--flush {
     padding: 0;
+}
+
+/* Dashboard charts (DSH-02): a fixed-height box so Chart.js can size the canvas. */
+.gp-chart {
+    position: relative;
+    height: 18rem;
+    padding: var(--gp-space-4) var(--gp-space-5) var(--gp-space-5);
+}
+
+.gp-approvals {
+    display: grid;
+    gap: var(--gp-space-2);
+    padding: var(--gp-space-4) var(--gp-space-5);
+    margin: 0;
+    list-style: none;
+}
+
+.gp-approvals li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gp-space-3);
 }

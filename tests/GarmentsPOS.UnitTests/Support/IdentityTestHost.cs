@@ -58,6 +58,7 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockAdjustmentService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockTransferService>();
         services.AddScoped<GarmentsPOS.Application.Features.Reports.ProfitAndLossService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Reports.SalesSummaryService>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IUserNames, GarmentsPOS.Infrastructure.Identity.UserNames>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockQueryService>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IPortalAccounts, GarmentsPOS.Infrastructure.Identity.PortalAccounts>();

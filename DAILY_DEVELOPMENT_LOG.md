@@ -201,3 +201,8 @@
   - **Branch:** `claude/profit-and-loss` · commit `f4b2279` · PR [#39](https://github.com/trrahad007/GarmentsPOS/pull/39)
   - **Build:** 0 warnings. **Tests:** local 1032 passed / 18 skipped; **CI 1050/1050 passed**, including SQL Server.
   - **Next task:** DSH-02 manager dashboard (real data), or RPT-01 daily/monthly sales reports.
+- **23:16:** The owner asked me to keep going through the backlog until it is complete, merging each PR after CI passes. Merged PR #39 (`041a55b`) and started DSH-01/02 on `claude/manager-dashboard`.
+- **23:45:** Completed **DSH-01** (shared `_DateRangeFilter`, used by P&L and the dashboard) and **DSH-02** manager dashboard: `SalesSummaryService` (sales, returns, gross profit, average sale, every day of the range, best sellers, money taken by method; own-sales scope for `reports.sales.own`), manager overview (customer dues, supplier payables, approvals waiting, open registers), Chart.js 4.6.3 self-hosted with `charts.js` using token colours. Shared `SalesData` loader now feeds P&L too. The browser check showed panels in stacked grids touching; fixed spacing.
+  - **Branch:** `claude/manager-dashboard` · commit `d14c0a8` · PR [#40](https://github.com/trrahad007/GarmentsPOS/pull/40)
+  - **Build:** 0 warnings. **Tests:** local 1035 passed / 18 skipped; **CI 1053/1053 passed**, including SQL Server.
+  - **Next task:** RPT-01 daily/monthly sales reports.

@@ -4,7 +4,6 @@ using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.Finance;
 using GarmentsPOS.Domain.Inventory;
-using GarmentsPOS.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarmentsPOS.Application.Features.Reports;
@@ -44,24 +43,7 @@ public sealed class ProfitAndLossService(IApplicationDbContext db, ICurrentUser 
         var utc = calendar.ToUtcRange(range);
         var (from, to) = (range.From, range.To);
 
-        var sales = await db.Sales.AsNoTracking()
-            .Where(s => s.Status == SaleStatus.Completed && s.BusinessDate >= from && s.BusinessDate <= to)
-            .Select(s => new { s.BusinessDate, s.GrandTotal, s.TaxTotal, Cost = s.Lines.Select(l => new { l.UnitCost, l.Quantity }).ToList() })
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-
-        // A return counts on the day it was completed: approval day when a manager approved it, else the day it was taken.
-        var returns = (await db.SalesReturns.AsNoTracking()
-                .Where(r => r.Status == SalesReturnStatus.Completed
-                    && ((r.BusinessDate >= from && r.BusinessDate <= to) || (r.ApprovedAt >= utc.StartUtc && r.ApprovedAt < utc.EndUtcExclusive)))
-                .Select(r => new
-                {
-                    r.Id, r.BusinessDate, r.ApprovedAt,
-                    Lines = r.Lines.Select(l => new { l.Quantity, l.RefundAmount, l.UnitCost, l.SaleLine!.TaxAmount, SoldQuantity = l.SaleLine.Quantity }).ToList(),
-                })
-                .ToListAsync(cancellationToken).ConfigureAwait(false))
-            .Select(r => new { Date = r.ApprovedAt is { } approved ? calendar.ToBusinessDate(approved) : r.BusinessDate, r.Lines })
-            .Where(r => r.Date >= from && r.Date <= to)
-            .ToList();
+        var (sales, returns) = await SalesData.LoadAsync(db, calendar, range, null, cancellationToken).ConfigureAwait(false);
 
         var adjustments = (await db.StockAdjustments.AsNoTracking()
                 .Where(a => a.Status == StockAdjustmentStatus.Approved && a.ApprovedAt >= utc.StartUtc && a.ApprovedAt < utc.EndUtcExclusive)
@@ -91,18 +73,8 @@ public sealed class ProfitAndLossService(IApplicationDbContext db, ICurrentUser 
             .Select(e => new { e.ExpenseDate, Category = e.ExpenseCategory!.Name, e.Amount })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-        static decimal Cost(int quantity, decimal unitCost) => decimal.Round(quantity * unitCost, 2, MidpointRounding.AwayFromZero);
-        static decimal ReturnTax(int quantity, decimal lineTax, int soldQuantity) =>
-            soldQuantity == 0 ? 0m : decimal.Round(lineTax * quantity / soldQuantity, 2, MidpointRounding.AwayFromZero);
-
-        var saleRows = sales.Select(s => new { Date = s.BusinessDate, Net = s.GrandTotal - s.TaxTotal, s.TaxTotal, Cost = s.Cost.Sum(l => Cost(l.Quantity, l.UnitCost)) }).ToList();
-        var returnRows = returns.Select(r => new
-        {
-            r.Date,
-            Tax = r.Lines.Sum(l => ReturnTax(l.Quantity, l.TaxAmount, l.SoldQuantity)),
-            Refund = r.Lines.Sum(l => l.RefundAmount),
-            Cost = r.Lines.Sum(l => Cost(l.Quantity, l.UnitCost)),
-        }).Select(r => new { r.Date, Net = r.Refund - r.Tax, r.Tax, r.Cost }).ToList();
+        var saleRows = sales.Select(s => new { s.Date, s.Net, TaxTotal = s.Tax, s.Cost }).ToList();
+        var returnRows = returns.Select(r => new { r.Date, r.Net, r.Tax, r.Cost }).ToList();
 
         var days = saleRows.Select(s => s.Date).Concat(returnRows.Select(r => r.Date)).Concat(adjustments.Select(a => a.Date))
             .Concat(scrapped.Select(s => s.Date)).Concat(expenses.Select(e => e.ExpenseDate))

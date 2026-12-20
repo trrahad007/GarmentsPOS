@@ -1,60 +1,177 @@
-@model GarmentsPOS.Application.Features.Dashboards.ManagerDashboard
+@using GarmentsPOS.Web.Areas.Manager.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ManagerDashboardViewModel
 @{
+    var o = Model.Overview;
+    var s = o?.Sales;
     ViewData["Title"] = "Manager dashboard";
-    ViewData["Subtitle"] = "Business performance at a glance.";
+    ViewData["Subtitle"] = s is null ? "Business performance at a glance." : $"{DateRangeFilter.Describe(s.Range)} · sales exclude VAT";
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Dashboard") };
 }
 
-<section class="gp-panel" aria-label="Key figures">
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}
+
+<section class="gp-panel">
+    <partial name="_DateRangeFilter" model='new DateRangeFilter(Model.Query.Preset, s?.Range, "dash")' />
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (o is not null && s is not null)
+{
+    <section class="gp-panel" aria-label="Sales figures">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Net revenue</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.NetRevenue)</div>
+                <div class="gp-figure__note">@s.SalesCount sales@(s.ReturnsCount > 0 ? $", {s.ReturnsCount} returns" : "")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Gross profit</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(s.GrossProfit)</div>
+                <div class="gp-figure__note">@(s.GrossMarginPercent is { } margin ? $"{margin:0.0}% margin" : "No sales in these dates")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Average sale</div>
+                <div class="gp-figure__value gp-figure__value--text">@(s.AverageSale is { } avg ? Money.Format(avg) : "—")</div>
+                <div class="gp-figure__note">@s.UnitsSold.ToString("N0") items sold</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Customers owe us</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(o.CustomerDues)</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-area="People" asp-controller="Customers" asp-action="Index" asp-route-due="true">@o.CustomersOwing customers</a></div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">We owe suppliers</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(o.SupplierPayables)</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-area="People" asp-controller="Suppliers" asp-action="Index" asp-route-owed="true">See suppliers</a></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="gp-grid">
+        <section class="gp-panel" aria-labelledby="dash-chart">
+            <div class="gp-panel__header"><h2 id="dash-chart">Sales by day</h2></div>
+            @if (s.SalesCount == 0 && s.ReturnsCount == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyState("receipt", "No sales in these dates", "Sales made at the point of sale appear here by day.")' />
+            }
+            else
+            {
+                <div class="gp-chart">
+                    <canvas data-gp-chart="@DashboardCharts.DailySales(s.Days)" role="img" aria-label="Net revenue and gross profit by day"></canvas>
+                </div>
+            }
+        </section>
+
+        <section class="gp-panel" aria-labelledby="dash-approvals">
+            <div class="gp-panel__header"><h2 id="dash-approvals">Waiting for you</h2></div>
+            @if (o.Approvals.Total == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyState("circle-check", "Nothing to approve", "Purchase orders, returns and stock adjustments that need a decision appear here.")' />
+            }
+            else
+            {
+                <ul class="gp-approvals">
+                    @if (o.Approvals.PurchaseOrders > 0)
+                    {
+                        <li><a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Index" asp-route-status="PendingApproval">Purchase orders</a><span class="gp-badge gp-badge--warning">@o.Approvals.PurchaseOrders</span></li>
+                    }
+                    @if (o.Approvals.SalesReturns > 0)
+                    {
+                        <li><a class="gp-link" asp-area="Sales" asp-controller="Returns" asp-action="Index" asp-route-status="PendingApproval">Customer returns</a><span class="gp-badge gp-badge--warning">@o.Approvals.SalesReturns</span></li>
+                    }
+                    @if (o.Approvals.StockAdjustments > 0)
+                    {
+                        <li><a class="gp-link" asp-area="Inventory" asp-controller="Adjustments" asp-action="Index" asp-route-status="PendingApproval">Stock adjustments</a><span class="gp-badge gp-badge--warning">@o.Approvals.StockAdjustments</span></li>
+                    }
+                    @if (o.Approvals.PurchaseReturns > 0)
+                    {
+                        <li><a class="gp-link" asp-area="Purchasing" asp-controller="Returns" asp-action="Index" asp-route-status="PendingApproval">Returns to suppliers</a><span class="gp-badge gp-badge--warning">@o.Approvals.PurchaseReturns</span></li>
+                    }
+                </ul>
+            }
+            <div class="gp-panel__body">
+                <p class="gp-hint">@o.OpenRegisters register@(o.OpenRegisters == 1 ? " is" : "s are") open now. <a class="gp-link" asp-area="Sales" asp-controller="RegisterSessions" asp-action="Index">Register sessions</a></p>
+            </div>
+        </section>
+    </div>
+
+    <div class="gp-grid">
+        <section class="gp-panel" aria-labelledby="dash-top">
+            <div class="gp-panel__header"><h2 id="dash-top">Best sellers</h2></div>
+            @if (s.TopProducts.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyState("package", "No products sold in these dates", "The products bringing in the most revenue appear here.")' />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table gp-table">
+                        <thead><tr><th scope="col">Product</th><th scope="col" class="gp-num">Units</th><th scope="col" class="gp-num">Net revenue</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in s.TopProducts)
+                            {
+                                <tr><td><a class="gp-link" asp-area="Catalog" asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductId">@p.ProductName</a></td><td class="gp-num">@p.Units</td><td class="gp-num">@Money.Format(p.NetRevenue)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="gp-panel" aria-labelledby="dash-pay">
+            <div class="gp-panel__header"><h2 id="dash-pay">Money taken</h2></div>
+            @if (s.Payments.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyState("wallet", "No payments for these sales", "Cash, card and mobile payments for the sales above appear here.")' />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table gp-table">
+                        <thead><tr><th scope="col">Paid by</th><th scope="col" class="gp-num">Amount</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in s.Payments)
+                            {
+                                <tr><td>@p.Method</td><td class="gp-num">@Money.Format(p.Amount)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+}
+
+<partial name="_StockSummary" model="Model.Stock" />
+
+<section class="gp-panel" aria-label="People">
     <div class="gp-figures">
         <div class="gp-figure">
             <div class="gp-figure__label">Active employees</div>
-            <div class="gp-figure__value">@Model.ActiveEmployees</div>
+            <div class="gp-figure__value">@Model.People.ActiveEmployees</div>
         </div>
         <div class="gp-figure">
             <div class="gp-figure__label">Active suppliers</div>
-            <div class="gp-figure__value">@Model.ActiveSuppliers</div>
+            <div class="gp-figure__value">@Model.People.ActiveSuppliers</div>
+        </div>
+        <div class="gp-figure">
+            <div class="gp-figure__label">Purchase orders to approve</div>
+            <div class="gp-figure__value">@Model.AwaitingApproval.TotalCount</div>
         </div>
     </div>
 </section>
-
-<div class="gp-grid">
-    <section class="gp-panel">
-        <div class="gp-panel__header"><h2>Sales</h2></div>
-        <partial name="_EmptyState" model='new EmptyState("receipt", "No sales recorded yet", "Today’s and this month’s sales, gross profit and top-selling products appear here once the point of sale records sales.")' />
-    </section>
-    @{ var awaiting = (GarmentsPOS.Application.Common.Paging.PagedResult<GarmentsPOS.Application.Features.Purchasing.PurchaseOrderRow>)ViewData["AwaitingApproval"]!; }
-    <section class="gp-panel" aria-labelledby="dash-po">
-        <div class="gp-panel__header">
-            <h2 id="dash-po">Purchase orders awaiting approval</h2>
-            @if (awaiting.TotalCount > 0)
-            {
-                <a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Index" asp-route-status="PendingApproval">All @awaiting.TotalCount</a>
-            }
-        </div>
-        @if (awaiting.TotalCount == 0)
-        {
-            <partial name="_EmptyState" model='new EmptyState("file-text", "Nothing to approve", "Purchase orders submitted by your team appear here for approval.")' />
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table gp-table">
-                    <thead><tr><th scope="col">PO</th><th scope="col">Supplier</th><th scope="col" class="gp-num">Total</th></tr></thead>
-                    <tbody>
-                        @foreach (var po in awaiting.Items)
-                        {
-                            <tr>
-                                <td><a class="gp-link" asp-area="Purchasing" asp-controller="Orders" asp-action="Details" asp-route-id="@po.Id"><code>@po.PoNumber</code></a></td>
-                                <td>@po.SupplierName</td>
-                                <td class="gp-num">@GarmentsPOS.Web.Formatting.Money.Format(po.TotalAmount)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
-</div>
-
-<partial name="_StockSummary" model='(GarmentsPOS.Application.Features.Inventory.StockSummary)ViewData["Stock"]!' />

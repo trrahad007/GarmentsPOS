@@ -6,28 +6,12 @@
     var r = Model.Report;
     var q = Model.Query;
     ViewData["Title"] = "Profit and loss";
-    ViewData["Subtitle"] = r is null ? "Sales, cost of goods, stock losses and expenses, excluding VAT." : $"{ReportLabels.Range(r.Range)} · amounts exclude VAT";
+    ViewData["Subtitle"] = r is null ? "Sales, cost of goods, stock losses and expenses, excluding VAT." : $"{DateRangeFilter.Describe(r.Range)} · amounts exclude VAT";
     ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Reports"), new("Profit and loss") };
 }
 
 <section class="gp-panel">
-    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
-        <label class="gp-visually-hidden" for="pl-preset">Dates</label>
-        <select class="gp-input" id="pl-preset" name="preset">
-            @foreach (var (value, text) in ReportLabels.Presets)
-            {
-                <option value="@value" selected="@(q.Preset == value)">@text</option>
-            }
-        </select>
-        <label class="gp-visually-hidden" for="pl-from">From</label>
-        <input class="gp-input" id="pl-from" type="date" name="from" value="@((r?.Range.From ?? q.From)?.ToString("yyyy-MM-dd"))" />
-        <label class="gp-visually-hidden" for="pl-to">To</label>
-        <input class="gp-input" id="pl-to" type="date" name="to" value="@((r?.Range.To ?? q.To)?.ToString("yyyy-MM-dd"))" />
-        <button type="submit" class="gp-button gp-button--secondary">Show</button>
-    </form>
-    <div class="gp-panel__body">
-        <p class="gp-hint">The dates are used when "Choose dates" is selected; the other choices fill them in.</p>
-    </div>
+    <partial name="_DateRangeFilter" model='new DateRangeFilter(q.Preset, r?.Range, "pl")' />
 </section>
 
 @if (Model.Errors.Count > 0)

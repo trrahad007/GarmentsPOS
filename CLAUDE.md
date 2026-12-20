@@ -181,6 +181,11 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Date ranges: `IBusinessCalendar.Resolve(DateRangePreset, from, to)` and `ToUtcRange` (Dhaka business days); validate custom ranges (`ProfitAndLossService.MaxDays` = 366) before resolving. Labels: `ReportLabels` (Web/Areas/Reports).
 - `ProfitAndLossService`: definitions in BUSINESS_WORKFLOWS §9 (excl. VAT; returns on their completion day with cost reversed; stock losses = adjustments without held damaged lines + scrapped non-GRN rejections; posted expenses). Query translation is checked on SQL Server in `ReportDatabaseTests`. Razor HTML-encodes `৳`: decode pages in tests before matching amounts.
 
+## Dashboards (DSH-01/02)
+- Date filter: partial `_DateRangeFilter` with `DateRangeFilter(preset, range, idPrefix)` (Web/Formatting); GET `preset`/`from`/`to`; services resolve with `SalesSummaryService.ResolveRange` (custom ≤ 366 days).
+- Sales figures come from `SalesData.LoadAsync` (internal, Features/Reports): completed sales on their date, completed returns on their completion day, excl. VAT, recorded costs. `ProfitAndLossService` and `SalesSummaryService` both use it, so every page agrees. `SalesSummaryService.GetAsync` needs `reports.sales` (all) or `reports.sales.own` (own sales); `GetManagerOverviewAsync` needs `dashboards.manager`.
+- Charts: `<canvas data-gp-chart="json">` + `wwwroot/js/charts.js` (colours from tokens.css) + `wwwroot/lib/chartjs/chart.umd.min.js`, loaded in `@section Scripts`. Build the JSON on the server (`DashboardCharts`).
+
 ## Naming
 PascalCase types/methods, `_camelCase` private fields, `Async` suffix, `*Service`, `*ViewModel`, `*Dto`, enum statuses stored as strings. Document numbers: `INV-`, `PO-`, `GRN-`, `SR-`, `PR-`, `PAY-`, `EXP-`, `ADJ-` + `yyyy-` + 6 digits.
 
