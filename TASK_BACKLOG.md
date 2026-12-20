@@ -74,12 +74,12 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | POS-04 | Checkout transaction (stock, payments, invoice number, idempotency, credit rules, discount override) | M | POS-02, INV-01, FIN-01 | Done (PR #27) |
 | POS-05 | Invoice print (80 mm + A4) and invoice history (own / all) | M | POS-04 | Done (PR #28) |
 | POS-06 | Sale cancellation with full reversal | M | POS-04 | Done (PR #29) |
-| POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | Todo |
+| POS-07 | Concurrent checkout integration test (no oversell) | M | POS-04 | InReview (PR #36) |
 | POS-08 | Held/parked sales | S | POS-04 | Todo |
 | FIN-01 | `Payments` + `PaymentAllocations` service | M | FND-03 | Done (PR #26) |
 | FIN-02 | Customer due collection + customer statement | M | POS-04 | Done (PR #30) |
 | FIN-03 | Supplier payments + payables | M | PUR-04, FIN-01 | Done (PR #32) |
-| FIN-04 | Expenses (categories, void) | M | FIN-01 | InReview (PR #35) |
+| FIN-04 | Expenses (categories, void) | M | FIN-01 | Done (PR #35) |
 
 ## Returns
 | ID | Task | Pri | Depends on | Status |
