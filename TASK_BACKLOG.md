@@ -93,7 +93,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | DSH-01 | Date-range filter component (Dhaka business days) | M | UI-04 | Done (PR #40) |
 | DSH-02 | Manager dashboard (real data + Chart.js) | M | POS-04, PUR-04 | Done (PR #40) |
-| DSH-03 | Admin dashboard | M | DSH-02 | Todo |
+| DSH-03 | Admin dashboard | M | DSH-02 | InReview (PR #53) |
 | DSH-04 | Sales employee dashboard | M | POS-04 | Done (PR #42) |
 | DSH-05 | Inventory officer dashboard | M | PUR-04 | Done (PR #42) |
 | RPT-01 | Daily / monthly sales reports | M | DSH-01 | Done (PR #41) |
@@ -105,7 +105,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | SYS-01 | Audit log viewer | M | FND-03 | Done (PR #48) |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
 | SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Done (PR #51): settings + health check |
-| SYS-03b | Payment methods and cash registers management | S | SYS-03 | InReview (PR #52) |
+| SYS-03b | Payment methods and cash registers management | S | SYS-03 | Done (PR #52) |
 | SYS-04 | Password reset by email | S | FND-06 | Todo |
 | AI-01 | AI assistant tool layer (read-only business queries, role-filtered) | S | RPT-04 | Todo |
 | AI-02 | AI assistant UI + `AIQueryLogs` | S | AI-01 | Todo |

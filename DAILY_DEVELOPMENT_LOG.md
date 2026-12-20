@@ -267,3 +267,4 @@
   - **Branch:** `claude/payment-methods-registers` · commit `f6da5f3` · PR [#52](https://github.com/trrahad007/GarmentsPOS/pull/52)
   - **Build:** 0 warnings. **Tests:** local 1211 passed / 18 skipped; **CI 1229/1229 passed**, including SQL Server.
   - **Next task:** DSH-03 admin dashboard.
+- **02:44:** Completed **DSH-03** admin dashboard: account figures plus failed sign-ins (24 h) and temporary passwords, today's sales (shared `SalesSummaryService`), latest 8 record changes (`AuditLogService`), and links to the health check, settings, payments and registers and new login; "Password reset by an administrator" label.
