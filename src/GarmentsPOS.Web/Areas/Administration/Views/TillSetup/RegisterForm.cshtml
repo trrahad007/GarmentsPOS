@@ -1,0 +1,41 @@
+@using GarmentsPOS.Web.Areas.Administration.ViewModels
+@model RegisterFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add register" : $"Edit {Model.Name}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Administration"), new("Payments and registers", Url.Action("Index")), new(Model.IsNew ? "Add register" : Model.Name) };
+    var action = Model.IsNew ? "NewRegister" : "EditRegister";
+}
+
+<section class="gp-panel gp-form-panel">
+    <form class="gp-form" method="post" asp-action="@action" asp-route-id="@Model.Id" novalidate>
+        <div asp-validation-summary="ModelOnly" class="gp-alert gp-alert--danger" role="alert"></div>
+        <div class="gp-form__row">
+            <div class="gp-field">
+                <label class="gp-label" asp-for="Name"></label>
+                <input class="gp-input" asp-for="Name" required autofocus placeholder="Counter 3" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <div class="gp-field">
+                <label class="gp-label" asp-for="WarehouseId"></label>
+                <select class="gp-input" asp-for="WarehouseId" aria-describedby="wh-hint">
+                    <option value="">Choose…</option>
+                    @foreach (var w in Model.Warehouses)
+                    {
+                        <option value="@w.Id" selected="@(w.Id == Model.WarehouseId)">@w.Name</option>
+                    }
+                </select>
+                <span class="gp-hint" id="wh-hint">Sales on this register take stock from here.</span>
+                <span asp-validation-for="WarehouseId"></span>
+            </div>
+        </div>
+        <div class="gp-check">
+            <input type="checkbox" asp-for="IsActive" />
+            <label asp-for="IsActive"></label>
+            <span class="gp-hint">Registers that are off can't be opened. An open register must be closed first.</span>
+        </div>
+        <div class="gp-form__actions">
+            <button type="submit" class="gp-button gp-button--primary">@(Model.IsNew ? "Add register" : "Save changes")</button>
+            <a class="gp-button gp-button--secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>

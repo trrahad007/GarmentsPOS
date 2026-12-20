@@ -135,7 +135,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 
 ## Cash registers (POS-01)
 - `CashRegisterService` (Application/Features/Sales): `OpenAsync` (needs `ICurrentUser.EmployeeId`; one open session per register and per employee — filtered unique indexes `UX_CashRegisterSessions_Open*`, and a racing insert's `DbUpdateException` is turned back into the friendly message), `CloseAsync` (opener, or `register.view.all` + reason = force close; version-checked; variance = counted − expected; managers notified over `Sales.RegisterVarianceThreshold`), `GetAsync` (opener or view.all, else null → 404), `ListAsync`.
-- Expected cash comes only from `CashSummaryFor` / `CashSummary`; add cash payments, refunds and cash expenses there when they exist. Payment methods and two registers are seeded by `ReferenceDataSeeder` into empty tables (management UI is SYS-03).
+- Expected cash comes only from `CashSummaryFor` / `CashSummary`; add cash payments, refunds and cash expenses there when they exist. Payment methods and two registers are seeded by `ReferenceDataSeeder` into empty tables; `TillSetupService` (SYS-03b, `settings.business`, page `Administration/Till`) manages them: never deleted, codes fixed, new methods never cash, the cash method stays on, internal methods hidden, an open register keeps its warehouse and stays on.
 - Pages: `Sales/Register` (own session, `register.operate`), `Sales/Register/Sessions` (`RegisterSessionsController`, view.all; details allow the opener too). Admin is in the Sales area only for sessions.
 
 ## Payments (FIN-01)
