@@ -58,6 +58,7 @@ internal static class SqlServerServices
         services.AddScoped<GarmentsPOS.Application.Features.Finance.ExpenseService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockAdjustmentService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockTransferService>();
+        services.AddScoped<GarmentsPOS.Application.Features.Reports.ProfitAndLossService>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IUserNames, GarmentsPOS.Infrastructure.Identity.UserNames>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockQueryService>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IPortalAccounts, GarmentsPOS.Infrastructure.Identity.PortalAccounts>();

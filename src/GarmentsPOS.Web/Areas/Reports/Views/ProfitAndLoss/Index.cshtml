@@ -1,0 +1,146 @@
+@using GarmentsPOS.Application.Common.Time
+@using GarmentsPOS.Web.Areas.Reports.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model ProfitAndLossViewModel
+@{
+    var r = Model.Report;
+    var q = Model.Query;
+    ViewData["Title"] = "Profit and loss";
+    ViewData["Subtitle"] = r is null ? "Sales, cost of goods, stock losses and expenses, excluding VAT." : $"{ReportLabels.Range(r.Range)} · amounts exclude VAT";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Reports"), new("Profit and loss") };
+}
+
+<section class="gp-panel">
+    <form class="gp-panel__header gp-filters" method="get" asp-action="Index">
+        <label class="gp-visually-hidden" for="pl-preset">Dates</label>
+        <select class="gp-input" id="pl-preset" name="preset">
+            @foreach (var (value, text) in ReportLabels.Presets)
+            {
+                <option value="@value" selected="@(q.Preset == value)">@text</option>
+            }
+        </select>
+        <label class="gp-visually-hidden" for="pl-from">From</label>
+        <input class="gp-input" id="pl-from" type="date" name="from" value="@((r?.Range.From ?? q.From)?.ToString("yyyy-MM-dd"))" />
+        <label class="gp-visually-hidden" for="pl-to">To</label>
+        <input class="gp-input" id="pl-to" type="date" name="to" value="@((r?.Range.To ?? q.To)?.ToString("yyyy-MM-dd"))" />
+        <button type="submit" class="gp-button gp-button--secondary">Show</button>
+    </form>
+    <div class="gp-panel__body">
+        <p class="gp-hint">The dates are used when "Choose dates" is selected; the other choices fill them in.</p>
+    </div>
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (r is not null && !r.HasActivity)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("file-text", "Nothing to report for these dates", "No sales, returns, stock losses or expenses were recorded between these dates.")' />
+    </section>
+}
+else if (r is not null)
+{
+    <section class="gp-panel">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Net revenue</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(r.NetRevenue)</div>
+                <div class="gp-figure__note">@r.SalesCount sales, @r.ReturnsCount returns</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Gross profit</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(r.GrossProfit)</div>
+                <div class="gp-figure__note">@(r.GrossMarginPercent is { } margin ? $"{margin:0.0}% of net revenue" : "No revenue in these dates")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Net profit</div>
+                <div class="gp-figure__value gp-figure__value--text">@Money.Format(r.NetProfit)</div>
+                <div class="gp-figure__note">After stock losses and @(r.TotalExpenses > 0 ? "expenses" : "expenses (none recorded)")</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="pl-statement">
+        <div class="gp-panel__header"><h2 id="pl-statement">Statement</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <tbody>
+                    <tr><th scope="row">Sales</th><td class="gp-num">@Money.Format(r.GrossSales)</td></tr>
+                    <tr><th scope="row">Less returns</th><td class="gp-num">@Money.Format(-r.Returns)</td></tr>
+                    <tr><th scope="row"><strong>Net revenue</strong></th><td class="gp-num"><strong>@Money.Format(r.NetRevenue)</strong></td></tr>
+                    <tr><th scope="row">Cost of goods sold</th><td class="gp-num">@Money.Format(-r.CostOfSales)</td></tr>
+                    <tr><th scope="row">Cost of goods returned</th><td class="gp-num">@Money.Format(r.CostOfReturns)</td></tr>
+                    <tr><th scope="row"><strong>Gross profit</strong></th><td class="gp-num"><strong>@Money.Format(r.GrossProfit)</strong></td></tr>
+                    <tr><th scope="row">Stock adjustments (losses less found goods)</th><td class="gp-num">@Money.Format(-r.AdjustmentLosses)</td></tr>
+                    <tr><th scope="row">Rejected goods written off</th><td class="gp-num">@Money.Format(-r.ScrappedLosses)</td></tr>
+                    @foreach (var e in r.Expenses)
+                    {
+                        <tr><th scope="row">Expenses: @e.Category</th><td class="gp-num">@Money.Format(-e.Amount)</td></tr>
+                    }
+                    @if (r.Expenses.Count == 0)
+                    {
+                        <tr><th scope="row">Expenses</th><td class="gp-num">@Money.Format(0m)</td></tr>
+                    }
+                    <tr><th scope="row"><strong>Net profit</strong></th><td class="gp-num"><strong>@Money.Format(r.NetProfit)</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="gp-panel__body">
+            <p class="gp-hint">VAT collected in these dates (not part of revenue): @Money.Format(r.VatCollected). Cost of goods is the average cost recorded on each sale. Returns count on the day they were completed; cancelled sales are left out.</p>
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="pl-days">
+        <div class="gp-panel__header"><h2 id="pl-days">By day</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="gp-num">Net revenue</th>
+                        <th scope="col" class="gp-num">Cost of goods</th>
+                        <th scope="col" class="gp-num">Gross profit</th>
+                        <th scope="col" class="gp-num">Stock losses</th>
+                        <th scope="col" class="gp-num">Expenses</th>
+                        <th scope="col" class="gp-num">Net profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in r.Days)
+                    {
+                        <tr>
+                            <td class="gp-nowrap">@d.Date.ToString("ddd d MMM")</td>
+                            <td class="gp-num">@Money.Format(d.NetRevenue)</td>
+                            <td class="gp-num">@Money.Format(d.CostOfGoodsSold)</td>
+                            <td class="gp-num">@Money.Format(d.GrossProfit)</td>
+                            <td class="gp-num">@Money.Format(d.StockLosses)</td>
+                            <td class="gp-num">@Money.Format(d.Expenses)</td>
+                            <td class="gp-num">@Money.Format(d.NetProfit)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Total</th>
+                        <td class="gp-num">@Money.Format(r.NetRevenue)</td>
+                        <td class="gp-num">@Money.Format(r.CostOfGoodsSold)</td>
+                        <td class="gp-num">@Money.Format(r.GrossProfit)</td>
+                        <td class="gp-num">@Money.Format(r.StockLosses)</td>
+                        <td class="gp-num">@Money.Format(r.TotalExpenses)</td>
+                        <td class="gp-num"><strong>@Money.Format(r.NetProfit)</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+}

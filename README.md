@@ -202,6 +202,17 @@ A manager can cancel a sale from its invoice page (same day by default; once som
 
 ![Stock transfer](docs/screenshots/stock-transfer-details.png)
 
+## Profit and loss
+
+**Reports → Profit and loss** (admins and managers) shows, for today, yesterday, the last 7 or 30 days, this or last month, or chosen dates, all excluding VAT:
+- sales and returns, giving net revenue;
+- cost of goods sold, at the average cost recorded on each sale;
+- gross profit and margin;
+- stock written off (adjustments and scrapped rejections);
+- expenses by category;
+- net profit;
+- a day-by-day table.
+
 ## Purchase returns
 
 From a goods receipt, **Return to supplier** sends goods back: either goods already in stock (found faulty later) or goods rejected at receiving. Inventory officers and managers request a return with a reason; a manager approves it. On approval, goods from stock leave stock and their cost is credited against what we owe the supplier; rejected goods leave the rejections register (they were never owed). Once handed over, the return is marked as sent with a courier or challan reference. **Purchasing → Purchase returns** lists them by status, and the supplier statement shows each credit.
