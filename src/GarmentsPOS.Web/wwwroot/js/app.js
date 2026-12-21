@@ -103,6 +103,22 @@
         const ok = confirmElement.querySelector("[data-gp-confirm-ok]");
         let pending = null;
         let pendingSubmitter = null;
+        let answer = null; // resolves gp.confirm(...) for buttons handled by script
+
+        const prepare = (question, action, primary) => {
+            text.textContent = question;
+            ok.textContent = action || "Confirm";
+            ok.classList.toggle("gp-button--primary", primary);
+            ok.classList.toggle("gp-button--danger", !primary);
+        };
+
+        // Scripts ask with: if (await gp.confirm("Clear this sale?", "Clear sale")) { … }
+        window.gp.confirm = (question, action, tone) => new Promise((resolve) => {
+            pending = null;
+            answer = resolve;
+            prepare(question, action, tone === "primary");
+            dialog.show();
+        });
 
         document.addEventListener("submit", (event) => {
             const form = event.target;
@@ -114,16 +130,19 @@
             event.preventDefault();
             pending = form;
             pendingSubmitter = event.submitter ?? null;
-            text.textContent = source.dataset.gpConfirm;
-            ok.textContent = source.dataset.gpConfirmAction || "Confirm";
             // Destructive by default; data-gp-confirm-tone="primary" for a positive action such as confirming an order.
-            const primary = source.dataset.gpConfirmTone === "primary";
-            ok.classList.toggle("gp-button--primary", primary);
-            ok.classList.toggle("gp-button--danger", !primary);
+            prepare(source.dataset.gpConfirm, source.dataset.gpConfirmAction, source.dataset.gpConfirmTone === "primary");
             dialog.show();
         });
 
         ok.addEventListener("click", () => {
+            if (answer) {
+                const resolve = answer;
+                answer = null;
+                dialog.hide();
+                resolve(true);
+                return;
+            }
             if (!pending) { return; }
             pending.dataset.gpConfirmed = "1";
             dialog.hide();
@@ -132,6 +151,7 @@
 
         confirmElement.addEventListener("hidden.bs.modal", () => {
             if (pending && pending.dataset.gpConfirmed !== "1") { pending = null; }
+            if (answer) { answer(false); answer = null; }
         });
     }
 

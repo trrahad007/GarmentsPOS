@@ -30,6 +30,25 @@ public sealed class CustomersController(CustomerService customers, CustomerAccou
     public async Task<IActionResult> Lookup(string? q, CancellationToken cancellationToken) =>
         Json(await customers.LookupAsync(q, cancellationToken));
 
+    /// <summary>
+    /// Adds a customer from the POS with a name and mobile number only (no credit). Answers like <see cref="Lookup"/>,
+    /// or 400 with the first validation message (e.g. the number is already a customer's).
+    /// </summary>
+    [HttpPost("quick")]
+    [Authorize(Policy = Permissions.Parties.CustomersManage)]
+    public async Task<IActionResult> QuickAdd([FromBody] QuickCustomerDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var result = await customers.SaveAsync(null, new CustomerInput { Name = input.Name?.Trim() ?? string.Empty, Phone = input.Phone?.Trim() }, cancellationToken);
+        if (result.IsFailure)
+        {
+            return BadRequest(new { code = result.Errors[0].Code, message = result.Errors[0].Message });
+        }
+
+        var saved = await customers.GetDetailsAsync(result.Value, cancellationToken);
+        return Json(new CustomerLookup(saved!.Id, saved.Code, saved.Name, saved.Phone, saved.CreditLimit));
+    }
+
     [HttpGet("{id:int}")]
     [Authorize(Policy = Permissions.Parties.CustomersView)]
     public async Task<IActionResult> Details(int id, int? received, CancellationToken cancellationToken) =>

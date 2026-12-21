@@ -7,7 +7,9 @@ public sealed record PosPageViewModel(
     IReadOnlyList<PosCategory> Categories,
     IReadOnlyList<PosPaymentMethod> PaymentMethods,
     decimal MaxDiscountPercent,
-    bool CashierMayDiscount);
+    bool CashierMayDiscount,
+    IReadOnlyList<PosItemGroup> ItemGroups,
+    bool CanAddCustomers);
 
 /// <summary>A discount as the POS script sends it: kind "amount" or "percent" and a value.</summary>
 public sealed class PosDiscountDto

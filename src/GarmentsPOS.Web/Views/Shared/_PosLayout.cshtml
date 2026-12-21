@@ -1,0 +1,54 @@
+@using GarmentsPOS.Web.Navigation
+@*
+    Full-screen till layout for the POS (front of house). Unlike _AppLayout it has no sidebar: the whole screen is the
+    catalogue and the cart. The top bar carries the register, the scanner box, the clock, held sales, the theme switch
+    and the cashier's menu. Pages fill the top bar's middle with @section PosBar and its end with @section PosBarEnd.
+*@
+@{
+    var home = NavigationMenu.HomeFor(User);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>@ViewData["Title"] · GarmentsPOS</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <link rel="preload" href="~/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bootstrap-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="gp-till">
+    <a class="gp-visually-hidden-focusable" href="#main">Skip to the till</a>
+    <header class="gp-till__bar">
+        <a class="gp-till__back" href="@(home is null ? "/" : Url.Action(home.Action, home.Controller, new { area = home.Area }))" title="Back to the menu" aria-label="Back to the menu">
+            <icon name="arrow-left" />
+            <partial name="_BrandMark" />
+        </a>
+        <div class="gp-till__middle">
+            @await RenderSectionAsync("PosBar", required: false)
+        </div>
+        <div class="gp-till__end">
+            @await RenderSectionAsync("PosBarEnd", required: false)
+            <partial name="_ThemeToggle" />
+            @await Component.InvokeAsync("UserMenu")
+        </div>
+    </header>
+
+    <main class="gp-till__main" id="main">
+        <h1 class="gp-visually-hidden">@ViewData["Title"]</h1>
+        @RenderBody()
+    </main>
+
+    <partial name="_Toasts" />
+    <partial name="_ConfirmModal" />
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

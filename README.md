@@ -149,11 +149,17 @@ Managers **approve** a submitted order (optionally with a note) or **reject** it
 
 ## Point of sale
 
-**Sales → Point of sale** (needs an open register). Search by name, style or SKU, filter by category, or scan a barcode (the scanner's Enter adds one unit); each product shows its size × colour variants with the stock left in the register's warehouse. The cart takes quantities and taka discounts per line plus an invoice discount (৳ or %), an optional customer (search by name or mobile), and one or more payments (cash, card, bKash, Nagad, bank — card and mobile need their reference). Every total on screen comes from the server; **Complete sale** (F9) prices everything again and, in one transaction, numbers the invoice (`INV-yyyy-######`), takes the stock, records the cost of each item and posts the payments. Cash over the total is change; anything unpaid becomes the customer's due within their credit limit (walk-ins pay in full). A discount above the cashier's limit needs a manager's login and password. A double click never sells twice. The register's expected cash now includes the cash taken.
+**Sales → Point of sale** (needs an open register) is a full-screen till: products on the left, the current sale on the right (one column with a "jump to cart" bar on tablets and phones). The top bar holds the register, the barcode box (F2; the scanner's Enter adds one unit), a Dhaka clock, sales on hold, the light/dark switch and the cashier's menu. Filter by item group (pills), category, name/style/SKU (/) or "In stock only"; product cards show the main photo, price, colours and stock in the register's warehouse. Tapping a product opens a size and colour picker with the stock of each variant. The cart shows each line's photo, colour and size, a quantity stepper, an item discount (৳) and remove (or swipe left on a touch screen); below it the order discount (৳ or %), VAT included and the total. **Charge** (F9) opens the payment dialog: cash, card, bKash, Nagad or bank (references where needed), quick cash amounts, and **Split payment** for several tenders. Customers can be searched by name or mobile, or added on the spot (name and mobile; staff with `customers.manage`). Every total on screen comes from the server; **Complete sale** (Enter) prices everything again and, in one transaction, numbers the invoice (`INV-yyyy-######`), takes the stock, records the cost of each item and posts the payments. Cash over the total is change; anything unpaid becomes the customer's due within their credit limit (walk-ins pay in full). A discount above the cashier's limit needs a manager's login and password. A double click never sells twice. The register's expected cash now includes the cash taken.
 
-| Selling | Sale complete |
+| Selling | Size and colour | Payment |
+|---|---|---|
+| ![Point of sale](docs/screenshots/point-of-sale.png) | ![Size and colour picker](docs/screenshots/pos-size-colour.png) | ![Payment](docs/screenshots/pos-payment.png) |
+
+| Sale complete | Dark mode |
 |---|---|
-| ![Point of sale](docs/screenshots/point-of-sale.png) | ![Sale complete](docs/screenshots/sale-complete.png) |
+| ![Sale complete](docs/screenshots/sale-complete.png) | ![Point of sale in dark mode](docs/screenshots/point-of-sale-dark.png) |
+
+**Light and dark mode:** the sun/moon button in the top bar (every page, the till and the sign-in page follow it) switches the whole app; the choice is kept in that browser, and without one the device's setting decides. Printed documents are always black on white.
 
 ## Exchanges
 

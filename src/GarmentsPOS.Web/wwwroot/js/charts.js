@@ -7,21 +7,23 @@
         return;
     }
 
-    var styles = getComputedStyle(document.documentElement);
     function token(name, fallback) {
-        var value = styles.getPropertyValue(name).trim();
+        var value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         return value || fallback;
     }
 
+    var money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+
+    // Colours are read again on every draw, so charts follow the light/dark theme (theme.js sends "gp:themechange").
+    function draw() {
     var tones = {
-        blue: token("--gp-blue", "#2563eb"),
+        blue: token("--gp-accent", "#4f46e5"),
         success: token("--gp-success", "#15803d"),
         navy: token("--gp-navy", "#0f1f3d"),
         warning: token("--gp-warning", "#b45309")
     };
     var text = token("--gp-text-muted", "#64748b");
     var grid = token("--gp-border", "#e2e8f0");
-    var money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
     document.querySelectorAll("canvas[data-gp-chart]").forEach(function (canvas) {
         var spec;
@@ -34,6 +36,11 @@
         var format = function (value) {
             return spec.money ? "৳" + money.format(value) : money.format(value);
         };
+
+        var existing = window.Chart.getChart(canvas);
+        if (existing) {
+            existing.destroy();
+        }
 
         new window.Chart(canvas, {
             type: spec.type || "bar",
@@ -70,4 +77,8 @@
             }
         });
     });
+    }
+
+    draw();
+    document.addEventListener("gp:themechange", draw);
 })();

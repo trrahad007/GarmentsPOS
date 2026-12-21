@@ -19,6 +19,9 @@ ICONS = [
     "layout-dashboard", "log-out", "menu", "package", "package-x", "panel-left-close", "panel-left-open", "receipt",
     "settings", "shield-check", "shopping-cart", "store", "triangle-alert", "truck", "user", "user-cog",
     "user-round", "users", "wallet", "x",
+    # POS redesign and dark mode
+    "arrow-left", "banknote", "check", "clock", "credit-card", "minus", "moon", "pause", "plus", "printer",
+    "scan-barcode", "search", "smartphone", "sun", "tag", "trash-2", "user-round-plus",
 ]
 
 def main() -> None:
