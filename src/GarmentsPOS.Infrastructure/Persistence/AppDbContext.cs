@@ -57,6 +57,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
 
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
 
     public DbSet<StockBalance> StockBalances => Set<StockBalance>();

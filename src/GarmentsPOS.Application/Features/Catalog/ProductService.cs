@@ -54,7 +54,8 @@ public sealed class ProductService(IApplicationDbContext db, ICurrentUser curren
                 p.Variants.Where(v => !v.IsDeleted).Min(v => (decimal?)v.SellingPrice),
                 p.Variants.Where(v => !v.IsDeleted).Max(v => (decimal?)v.SellingPrice),
                 p.DefaultSellingPrice,
-                p.IsActive))
+                p.IsActive,
+                p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefault()))
             .ToPagedResultAsync(new PageRequest(query.Page, query.PageSize), cancellationToken)
             .ConfigureAwait(false);
     }

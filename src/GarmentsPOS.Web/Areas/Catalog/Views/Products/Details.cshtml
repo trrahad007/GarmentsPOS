@@ -49,6 +49,76 @@
     }
 </section>
 
+<section class="gp-panel" aria-labelledby="photos-title">
+    <div class="gp-panel__header">
+        <h2 id="photos-title">Photos</h2>
+        <span class="gp-muted">@Model.Images.Count of @ProductImageService.MaxImages</span>
+    </div>
+    @if (Model.Images.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyState("package", "No photos yet", Model.CanManage ? "Add a photo so staff can spot the item on the POS." : "An administrator or manager adds product photos.")' />
+    }
+    else
+    {
+        <ul class="gp-photos">
+            @foreach (var image in Model.Images)
+            {
+                <li class="gp-photo">
+                    <img class="gp-photo__image" src="@Url.Action("Show", "ProductImages", new { imageId = image.Id })"
+                         alt="@p.Name@(image.ColorName is null ? "" : $", {image.ColorName}")" loading="lazy" />
+                    <div class="gp-photo__meta">
+                        @if (image.IsPrimary) { <span class="gp-badge gp-badge--success">Main photo</span> }
+                        @if (image.ColorName is not null) { <span class="gp-muted">@image.ColorName</span> }
+                    </div>
+                    @if (Model.CanManage)
+                    {
+                        <div class="gp-photo__actions">
+                            @if (!image.IsPrimary)
+                            {
+                                <form method="post" asp-controller="ProductImages" asp-action="MakePrimary" asp-route-id="@p.Id" asp-route-imageId="@image.Id">
+                                    <button type="submit" class="gp-button gp-button--secondary gp-button--small">Make main</button>
+                                </form>
+                            }
+                            <form method="post" asp-controller="ProductImages" asp-action="Remove" asp-route-id="@p.Id" asp-route-imageId="@image.Id"
+                                  data-gp-confirm="Remove this photo? It is deleted and can't be brought back." data-gp-confirm-action="Remove photo">
+                                <button type="submit" class="gp-button gp-button--ghost gp-button--small">Remove</button>
+                            </form>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (Model.CanManage && Model.Images.Count < ProductImageService.MaxImages)
+    {
+        var photoColours = p.Variants.GroupBy(v => v.ColorId).Select(g => g.First()).OrderBy(v => v.ColorName).ToList();
+        <form class="gp-panel__body gp-panel__body--bordered gp-photo-upload" method="post" enctype="multipart/form-data"
+              asp-controller="ProductImages" asp-action="Upload" asp-route-id="@p.Id">
+            <div class="gp-form__row">
+                <div class="gp-field">
+                    <label class="gp-label" for="photo-file">Photo</label>
+                    <input class="gp-input" id="photo-file" name="File" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="photo-hint" />
+                    <span class="gp-hint" id="photo-hint">JPEG, PNG or WebP, up to @(ProductImageService.MaxBytes / 1024 / 1024) MB. The first photo becomes the main one.</span>
+                </div>
+                @if (photoColours.Count > 1)
+                {
+                    <div class="gp-field gp-field--narrow">
+                        <label class="gp-label" for="photo-colour">Colour shown</label>
+                        <select class="gp-input" id="photo-colour" name="ColorId">
+                            <option value="">Any / several</option>
+                            @foreach (var colour in photoColours)
+                            {
+                                <option value="@colour.ColorId">@colour.ColorName</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+            <button type="submit" class="gp-button gp-button--primary">Upload photo</button>
+        </form>
+    }
+</section>
+
 <section class="gp-panel" aria-labelledby="variants-title">
     <div class="gp-panel__header">
         <h2 id="variants-title">Variants</h2>

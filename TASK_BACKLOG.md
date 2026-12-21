@@ -37,7 +37,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-01 | Lookups: item groups, categories, brands, sizes (groups, sort), colours | M | UI-04 | Done (PR #11) |
 | CAT-02 | Products CRUD (soft delete, activate/deactivate) | M | CAT-01 | Done (PR #12) |
 | CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | Done (PR #12) |
-| CAT-04 | Product images upload | M | CAT-02 | Todo |
+| CAT-04 | Product images upload | M | CAT-02 | InReview (PR #63) |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Done (PR #25) |
@@ -117,7 +117,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | QA-02 | Supplier isolation tests | M | SUP-03 | Done (PR #59) |
 | QA-03 | Ledger and payment reconciliation tests | M | RET-02 | Done (PR #60) |
 | QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | Done (PR #61) |
-| QA-05 | Responsive and print review | M | all UI | InReview (PR #62) |
+| QA-05 | Responsive and print review | M | all UI | Done (PR #62) |
 | DOC-01 | README: install, Docker SQL, migrations, dev credentials | M | FND-08 | InProgress (setup, one-click Mac start script, database, sign-in and dev accounts documented) |
 | DOC-02 | Module documentation + known limitations | M | QA-* | Todo |
 | DOC-03 | Release notes and release-readiness checklist | M | DOC-02 | Todo |

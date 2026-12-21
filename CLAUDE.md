@@ -83,6 +83,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Selling-price changes require `catalog.prices.edit`, checked in the service (inventory officers hold `catalog.variants.manage` only).
 - Optimistic concurrency: implement `IConcurrencyVersioned` (Guid `Version`, mapped `IsConcurrencyToken()`); the interceptor renews it on every save. Forms post the version back and the service refuses stale edits.
 - Money in views: `Money.Format` (`Web/Formatting`). Header buttons go in `@section PageActions` (wrapped in `.gp-page-actions`).
+- Photos (CAT-04): `ProductImageService` (`catalog.manage` checked in the service for add/main/remove): JPEG/PNG/WebP recognised by first bytes (`ImageFiles.Detect`), ≤ 2 MB, ≤ 8 per product, colour must be one of the product's variant colours; first photo is the main one; removal deletes row then file. Files go through `IFileStorage` (`LocalFileStorage`, keys `{folder}/{guid}.{ext}`, root `FileStorage:RootPath`, default `App_Data/uploads`) and are sent only by `ProductImagesController.Show` (`catalog.view`), never as static files. Lists pick the main photo inside their projection (no extra query). Tests: `InMemoryFileStorage` (unit), `SqliteWebApplicationFactory.UploadsPath` (integration).
 - Lookup removal checks product usage (`CatalogSetupService.InUseByProductsAsync`); stock and sales checks join product/variant removal when INV and POS exist.
 
 ## Stock ledger (INV-01)

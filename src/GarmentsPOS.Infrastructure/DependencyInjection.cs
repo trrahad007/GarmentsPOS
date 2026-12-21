@@ -1,9 +1,11 @@
+using GarmentsPOS.Application.Common.Files;
 using GarmentsPOS.Application.Common.Interfaces;
 using GarmentsPOS.Application.Common.Numbering;
 using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Features.Accounts;
 using GarmentsPOS.Application.Features.Dashboards;
 using GarmentsPOS.Infrastructure.Dashboards;
+using GarmentsPOS.Infrastructure.Files;
 using GarmentsPOS.Infrastructure.Identity;
 using GarmentsPOS.Infrastructure.Numbering;
 using GarmentsPOS.Infrastructure.Persistence;
@@ -32,6 +34,9 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         var timeZone = BusinessCalendar.FindTimeZone(configuration["Business:TimeZone"]);
         services.AddSingleton<IBusinessCalendar>(sp => new BusinessCalendar(sp.GetRequiredService<IClock>(), timeZone));
+
+        services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
 
         services.AddScoped<AuditSaveChangesInterceptor>();
         var connectionString = configuration.GetConnectionString(ConnectionStringName);

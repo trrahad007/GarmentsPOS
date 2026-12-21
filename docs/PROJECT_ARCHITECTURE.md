@@ -120,7 +120,7 @@ Browser ──► Controller (thin: bind ViewModel, check ModelState, call servi
 | Cookies | `HttpOnly`, `Secure`, `SameSite=Lax`, 8-hour sliding expiry for staff, lockout after 5 failed logins |
 | Concurrency | `rowversion` on `StockBalances`, `PurchaseOrders`, `Sales`, `CashRegisterSessions`; conflicts surface as "record changed, reload" |
 | Time | `IClock` (UTC now) + `IBusinessCalendar` (Dhaka day ranges) injected everywhere; never `DateTime.Now` in business code |
-| Files | Uploads stored under `wwwroot/uploads/{type}/{guid}.ext` (dev) behind `IFileStorage`; size/type validated; evidence files served through an authorized controller, not as static files |
+| Files | Uploads stored as `{folder}/{guid}.{ext}` behind `IFileStorage` (Infrastructure `LocalFileStorage`; root `FileStorage:RootPath`, default `App_Data/uploads` under the content root, outside wwwroot). Type is decided by the file's first bytes (JPEG/PNG/WebP), size capped, keys validated before any disk access. All files, product photos included, are sent by authorized controllers, never as static files |
 
 ## 6. UI architecture
 

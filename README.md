@@ -119,6 +119,8 @@ After signing in, each user lands on their role's dashboard. The sidebar shows o
 
 A product is a style (e.g. *Oxford cotton shirt*, style code `OXF-001`). Its variants are the sizes and colours actually sold and stocked: tick sizes and colours and the generator creates every missing combination with a SKU such as `OXF-001-NVY-M`. Variants can carry a supplier barcode, or get an in-store EAN-13 (`200…`). SKUs, style codes and barcodes are never reused, even after removal. Inventory officers manage variants, barcodes and reorder levels; only managers and administrators change selling prices (checked on the server).
 
+**Photos** (CAT-04): managers and administrators add up to 8 photos per product on its page (JPEG, PNG or WebP, up to 2 MB; optionally tagged with one of its colours) and choose the main one, which shows on the product list and on the POS product cards. Files are checked by their content, stored under server-chosen names in `App_Data/uploads` (setting `FileStorage:RootPath`) and only sent to signed-in staff. Back the folder up with the database.
+
 | Product list | Variants and generator |
 |---|---|
 | ![Product list](docs/screenshots/product-list.png) | ![Product variants](docs/screenshots/product-variants.png) |

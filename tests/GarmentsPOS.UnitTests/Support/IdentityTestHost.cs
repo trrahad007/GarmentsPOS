@@ -49,6 +49,9 @@ internal sealed class IdentityTestHost : IAsyncDisposable
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<GarmentsPOS.Application.Features.Catalog.CatalogSetupService>();
         services.AddScoped<GarmentsPOS.Application.Features.Catalog.ProductService>();
+        services.AddSingleton(Files);
+        services.AddSingleton<GarmentsPOS.Application.Common.Files.IFileStorage>(Files);
+        services.AddScoped<GarmentsPOS.Application.Features.Catalog.ProductImageService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.IStockBalanceRows, GarmentsPOS.Infrastructure.Inventory.StockBalanceRows>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.StockService>();
         services.AddScoped<GarmentsPOS.Application.Features.Inventory.OpeningStockService>();
@@ -125,6 +128,11 @@ internal sealed class IdentityTestHost : IAsyncDisposable
     public GarmentsPOS.Application.Features.Catalog.CatalogSetupService Catalog => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.CatalogSetupService>();
 
     public GarmentsPOS.Application.Features.Catalog.ProductService Products => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.ProductService>();
+
+    public GarmentsPOS.Application.Features.Catalog.ProductImageService ProductImages => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Catalog.ProductImageService>();
+
+    /// <summary>In-memory file storage behind <c>IFileStorage</c>.</summary>
+    public InMemoryFileStorage Files { get; } = new();
 
     public GarmentsPOS.Application.Features.Inventory.StockService Stock => Scope.ServiceProvider.GetRequiredService<GarmentsPOS.Application.Features.Inventory.StockService>();
 

@@ -46,3 +46,20 @@ internal sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Pro
         builder.HasIndex(v => new { v.ProductId, v.SizeId, v.ColorId }).IsUnique().HasFilter("[IsDeleted] = 0");
     }
 }
+
+internal sealed class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
+{
+    public void Configure(EntityTypeBuilder<ProductImage> builder)
+    {
+        builder.ToTable("ProductImages");
+        builder.Property(i => i.FilePath).HasMaxLength(ProductImage.FilePathLength).IsRequired();
+
+        // Products are only ever soft-deleted, so their images stay with them; ClientNoAction keeps EF from
+        // touching loaded images when a product is "removed" (CLAUDE.md, soft-deletable parents).
+        builder.HasOne(i => i.Product).WithMany(p => p.Images).HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.ClientNoAction);
+        builder.HasOne(i => i.Color).WithMany().HasForeignKey(i => i.ColorId).OnDelete(DeleteBehavior.ClientNoAction);
+
+        builder.HasIndex(i => new { i.ProductId, i.SortOrder });
+        builder.HasIndex(i => i.FilePath).IsUnique();
+    }
+}

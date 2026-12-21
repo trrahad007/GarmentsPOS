@@ -26,6 +26,9 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    /// <summary>A private folder for uploaded files, deleted with the factory.</summary>
+    public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"garmentspos-uploads-{Guid.NewGuid():N}");
+
     /// <summary>The in-memory database's connection, so tests can count the SQL commands this app instance runs (QA-04).</summary>
     internal SqliteConnection Connection => _connection;
 
@@ -38,6 +41,7 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
         _connection.Open();
 
         builder.UseEnvironment(GarmentsWebApplicationFactory.EnvironmentName);
+        builder.UseSetting("FileStorage:RootPath", UploadsPath);
         builder.UseSetting("Security:LoginAttemptsPerMinute", LoginAttemptsPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.ConfigureTestServices(services =>
         {
@@ -88,6 +92,10 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
         if (disposing)
         {
             _connection.Dispose();
+            if (Directory.Exists(UploadsPath))
+            {
+                Directory.Delete(UploadsPath, recursive: true);
+            }
         }
     }
 }

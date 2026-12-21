@@ -22,7 +22,8 @@ public sealed record ProductRow(
     decimal? MinPrice,
     decimal? MaxPrice,
     decimal DefaultSellingPrice,
-    bool IsActive);
+    bool IsActive,
+    int? ImageId = null);
 
 public sealed record ProductInput
 {

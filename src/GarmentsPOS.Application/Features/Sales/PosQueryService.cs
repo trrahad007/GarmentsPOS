@@ -6,7 +6,8 @@ namespace GarmentsPOS.Application.Features.Sales;
 
 public sealed record PosVariant(int Id, string Sku, string? Barcode, string ColorName, string? ColorHex, string SizeName, decimal Price, int Available);
 
-public sealed record PosProduct(int Id, string Name, string StyleCode, string CategoryName, IReadOnlyList<PosVariant> Variants);
+/// <summary>A product card on the POS; <paramref name="ImageId"/> is its primary photo, if any (search results only).</summary>
+public sealed record PosProduct(int Id, string Name, string StyleCode, string CategoryName, IReadOnlyList<PosVariant> Variants, int? ImageId = null);
 
 public sealed record PosCategory(int Id, string Name);
 
@@ -56,10 +57,14 @@ public sealed class PosQueryService(IApplicationDbContext db, ICurrentUser curre
         }
 
         var found = await products.OrderBy(p => p.Name).Take(MaxResults)
-            .Select(p => new { p.Id, p.Name, p.StyleCode, CategoryName = p.Category!.Name })
+            .Select(p => new
+            {
+                p.Id, p.Name, p.StyleCode, CategoryName = p.Category!.Name,
+                ImageId = p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefault(),
+            })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var variants = await VariantsAsync(warehouseId, found.Select(p => p.Id).ToList(), null, cancellationToken).ConfigureAwait(false);
-        return found.Select(p => new PosProduct(p.Id, p.Name, p.StyleCode, p.CategoryName, variants.GetValueOrDefault(p.Id, []))).ToList();
+        return found.Select(p => new PosProduct(p.Id, p.Name, p.StyleCode, p.CategoryName, variants.GetValueOrDefault(p.Id, []), p.ImageId)).ToList();
     }
 
     /// <summary>The one active variant whose barcode or SKU is exactly <paramref name="code"/>; null if none.</summary>

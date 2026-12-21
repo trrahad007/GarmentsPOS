@@ -13,6 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+// Uploaded files (product photos) live outside wwwroot and are sent by authorized controllers.
+builder.Services.PostConfigure<GarmentsPOS.Infrastructure.Files.FileStorageOptions>(o =>
+    o.RootPath = string.IsNullOrWhiteSpace(o.RootPath) ? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads") : o.RootPath);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
