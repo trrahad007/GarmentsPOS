@@ -299,4 +299,7 @@
         window.setInterval(refresh, 60000);
         document.addEventListener("visibilitychange", refresh);
     });
+
+    // Report pages: "Print" prints the page as it is (print styles in app.css hide the app chrome and filters).
+    document.querySelectorAll("[data-gp-print]").forEach((button) => button.addEventListener("click", () => window.print()));
 })();

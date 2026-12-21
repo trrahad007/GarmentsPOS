@@ -1525,3 +1525,39 @@ td.gp-qty--inactive {
     justify-content: space-between;
     gap: var(--gp-space-3);
 }
+
+/* Printing back-office pages (RPT-06): the page content only, no app chrome, filters or buttons. */
+@media print {
+    .gp-sidebar,
+    .gp-topbar,
+    .gp-scrim,
+    .gp-page-actions,
+    .gp-filters,
+    .gp-toasts,
+    .gp-visually-hidden-focusable,
+    .gp-panel:has(> .gp-filters:only-child) {
+        display: none !important;
+    }
+
+    .gp-shell,
+    .gp-main,
+    .gp-content {
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+
+    .gp-panel {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+
+    .gp-grid {
+        display: block;
+    }
+
+    a.gp-link {
+        color: inherit;
+        text-decoration: none;
+    }
+}

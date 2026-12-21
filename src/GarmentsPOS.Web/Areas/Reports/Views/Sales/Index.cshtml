@@ -9,6 +9,13 @@
     var periods = Model.Periods;
 }
 
+@section PageActions {
+    @if (Model.Summary is not null)
+    {
+        <partial name="_ReportActions" model='Url.Action("Export", new { preset = Model.Query.Preset, from = Model.Query.From?.ToString("yyyy-MM-dd"), to = Model.Query.To?.ToString("yyyy-MM-dd") })' />
+    }
+}
+
 <section class="gp-panel">
     <partial name="_DateRangeFilter" model='new DateRangeFilter(Model.Query.Preset, s?.Range, "sr")' />
     <div class="gp-panel__body">
