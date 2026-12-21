@@ -289,3 +289,8 @@
   - **Branch:** `claude/employee-report` · commit `7098946` · PR [#56](https://github.com/trrahad007/GarmentsPOS/pull/56)
   - **Build:** 0 warnings. **Tests:** local 1233 passed / 21 skipped; **CI 1254/1254 passed**, including SQL Server.
   - **Next task:** RPT-06 Excel export (ClosedXML) for reports.
+- **13:49:** Merged PR #56 (`3907be6`) after CI and started RPT-06 on `claude/report-export`.
+- **14:00:** Completed **RPT-06** Excel export and report printing: ClosedXML 0.105.1 (MIT; SixLabors.Fonts 1.0.0, Apache-2.0) behind `ISpreadsheetWriter`, an export for each of the five reports (own permission + `reports.export`, same hidden columns as the page), Print and Download Excel buttons, print styles for back-office pages. The print check found an empty filter frame under the title; hidden in print.
+  - **Branch:** `claude/report-export` · commit `88b1d5c` · PR [#57](https://github.com/trrahad007/GarmentsPOS/pull/57)
+  - **Build:** 0 warnings. **Tests:** local 1254 passed / 21 skipped; **CI 1275/1275 passed**, including SQL Server.
+  - **Next task:** CAT-04 product images, then QA tasks.

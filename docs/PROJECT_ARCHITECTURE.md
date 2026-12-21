@@ -138,7 +138,7 @@ Browser ──► Controller (thin: bind ViewModel, check ModelState, call servi
 | Infrastructure | `Microsoft.EntityFrameworkCore.SqlServer` | Database provider |
 | Infrastructure | `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | Identity stores |
 | Web | `Microsoft.EntityFrameworkCore.Design` | Migrations tooling |
-| Infrastructure | `ClosedXML` | Excel export (added in the Reports phase, not before) |
+| Infrastructure | `ClosedXML` | Excel export (added in RPT-06: 0.105.1, MIT; it pulls SixLabors.Fonts 1.0.0, Apache-2.0 — later SixLabors versions use a different licence, so check before raising it) |
 | Application | `Microsoft.Extensions.DependencyInjection.Abstractions` | `AddApplication()` registration without an ASP.NET Core dependency |
 | Tests | `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `coverlet.collector` | Test framework (xUnit v3 on Microsoft Testing Platform, opted in via `global.json`) |
 | Application | `Microsoft.EntityFrameworkCore` | `DbSet` / `DatabaseFacade` on `IApplicationDbContext` (no provider dependency) |

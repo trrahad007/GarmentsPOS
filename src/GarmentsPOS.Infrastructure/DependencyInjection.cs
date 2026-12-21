@@ -61,6 +61,7 @@ public static class DependencyInjection
 
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminDashboardQueries, AdminDashboardQueries>();
+        services.AddSingleton<GarmentsPOS.Application.Common.Exports.ISpreadsheetWriter, GarmentsPOS.Infrastructure.Exports.ClosedXmlSpreadsheetWriter>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IUserNames, GarmentsPOS.Infrastructure.Identity.UserNames>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IPortalAccounts, GarmentsPOS.Infrastructure.Identity.PortalAccounts>();
         services.AddScoped<GarmentsPOS.Application.Common.Interfaces.IStaffAccounts, GarmentsPOS.Infrastructure.Identity.StaffAccounts>();

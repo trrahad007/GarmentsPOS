@@ -100,8 +100,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-02 | Profit & loss | M | FIN-04 | Done (PR #39) |
 | RPT-03 | Purchase and supplier reports | M | FIN-03 | Done (PR #54) |
 | RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Done (PR #55) |
-| RPT-05 | Employee sales and returns reports | M | RET-01 | InReview (PR #56) |
-| RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
+| RPT-05 | Employee sales and returns reports | M | RET-01 | Done (PR #56) |
+| RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | InReview (PR #57) |
 | SYS-01 | Audit log viewer | M | FND-03 | Done (PR #48) |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
 | SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Done (PR #51): settings + health check |

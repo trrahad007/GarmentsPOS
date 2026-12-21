@@ -10,6 +10,13 @@
     string Percent(decimal? p) => p is { } v ? $"{v}%" : "—";
 }
 
+@section PageActions {
+    @if (Model.Report is not null)
+    {
+        <partial name="_ReportActions" model='Url.Action("Export", new { preset = q.Preset, from = q.From?.ToString("yyyy-MM-dd"), to = q.To?.ToString("yyyy-MM-dd"), supplierId = q.SupplierId })' />
+    }
+}
+
 <section class="gp-panel">
     <partial name="_DateRangeFilter" model='new DateRangeFilter(q.Preset, r?.Range, "pur")' />
 </section>

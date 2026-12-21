@@ -274,6 +274,12 @@ A supplier's page (for managers and admins) shows what the shop owes them, their
 |---|---|---|
 | ![Supplier account](docs/screenshots/supplier-account.png) | ![Pay supplier](docs/screenshots/pay-supplier.png) | ![Supplier statement](docs/screenshots/supplier-statement.png) |
 
+## Reports, Excel and printing
+
+Reports (`/Reports`): sales, profit and loss, purchasing, inventory and employee sales. Each one checks its own permission, and some columns (profit, money owed) only show for roles allowed to see them.
+- **Print** prints the page without the app's menus, filters or buttons.
+- **Download Excel** is for Admin, Manager and Inventory officer (`reports.export`). The file has one sheet per table. It holds the same figures and the same hidden columns as the page.
+
 ## Supplier account (portal)
 
 Suppliers see **Account** in their portal:

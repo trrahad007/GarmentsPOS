@@ -1,0 +1,9 @@
+@* Page header buttons for a report (RPT-06): print the page, and download it as Excel for holders of reports.export. Model: the export URL. *@
+@using GarmentsPOS.Application.Security
+@using GarmentsPOS.Web.Authorization
+@model string
+<button type="button" class="gp-button gp-button--secondary" data-gp-print>Print</button>
+@if (User.HasClaim(AppClaimTypes.Permission, Permissions.Reports.Export))
+{
+    <a class="gp-button gp-button--secondary" href="@Model">Download Excel</a>
+}
