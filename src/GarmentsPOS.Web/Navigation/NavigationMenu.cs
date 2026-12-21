@@ -62,6 +62,7 @@ public static class NavigationMenu
         new("Expense categories", "settings", "Finance", "Expenses", "Categories", Permissions.Finance.ExpensesManage, FinanceSection),
         new("Sales report", "receipt", "Reports", "Sales", "Index", AnyPermissionPolicies.SalesReports, ReportsSection),
         new("Profit and loss", "file-text", "Reports", "ProfitAndLoss", "Index", Permissions.Reports.Profit, ReportsSection),
+        new("Purchasing report", "truck", "Reports", "Purchasing", "Index", Permissions.Reports.Purchasing, ReportsSection),
         new("Users", "key-round", "Admin", "Users", "Index", Permissions.Administration.UsersView, SystemSection),
         new("Audit log", "shield-check", "Administration", "Audit", "Index", AnyPermissionPolicies.Audit, SystemSection),
         new("Settings", "settings", "Administration", "Settings", "Index", Permissions.Administration.SettingsBusiness, SystemSection),

@@ -27,4 +27,19 @@ public sealed class ReportDatabaseTests(SqlServerFixture sqlServer)
         Assert.Equal(result.Value.NetProfit, result.Value.Days.Sum(d => d.NetProfit));
         AmbientUser.Current = null;
     }
+
+    [Fact]
+    public async Task Purchasing_report_runs_on_SQL_Server()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "purchasingreport", new AmbientUser());
+        await provider.InitializeDatabaseAsync("GarmentsDev2026", _ct);
+        AmbientUser.Current = new StaffUser("manager", 0, RolePermissionMap.For(Roles.Manager).ToHashSet(StringComparer.Ordinal));
+        await using var scope = provider.CreateAsyncScope();
+
+        var result = await scope.ServiceProvider.GetRequiredService<PurchasingReportService>().GetAsync(new PurchasingReportQuery(DateRangePreset.Last30Days), _ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Value.ShowsMoneyOwed);
+        AmbientUser.Current = null;
+    }
 }
