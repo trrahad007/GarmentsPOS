@@ -37,6 +37,8 @@ public sealed class Product : AuditableEntity, ISoftDeletable
 
     public List<ProductVariant> Variants { get; } = [];
 
+    public List<ProductImage> Images { get; } = [];
+
     public bool IsDeleted { get; set; }
 
     public DateTime? DeletedAt { get; set; }

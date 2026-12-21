@@ -72,8 +72,20 @@
                     {
                         <tr>
                             <td>
-                                <a class="gp-cell-title gp-link" asp-action="Details" asp-route-id="@row.Id">@row.Name</a>
-                                <div class="gp-muted gp-cell-note"><code>@row.StyleCode</code></div>
+                                <div class="gp-product-cell">
+                                    @if (row.ImageId is { } imageId)
+                                    {
+                                        <img class="gp-product-cell__thumb" src="@Url.Action("Show", "ProductImages", new { imageId })" alt="" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="gp-product-cell__thumb gp-product-cell__thumb--empty" aria-hidden="true"><icon name="package" /></span>
+                                    }
+                                    <div>
+                                        <a class="gp-cell-title gp-link" asp-action="Details" asp-route-id="@row.Id">@row.Name</a>
+                                        <div class="gp-muted gp-cell-note"><code>@row.StyleCode</code></div>
+                                    </div>
+                                </div>
                             </td>
                             <td>@row.CategoryName <span class="gp-muted">· @row.ItemGroupName</span></td>
                             <td>@(row.BrandName ?? "—")</td>

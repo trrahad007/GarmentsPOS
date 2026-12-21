@@ -125,7 +125,8 @@ public sealed record ProductDetailsViewModel(
     bool CanManage,
     bool CanManageVariants,
     bool CanEditPrices,
-    GenerateVariantsViewModel Generate);
+    GenerateVariantsViewModel Generate,
+    IReadOnlyList<ProductImageView> Images);
 
 public sealed class VariantFormViewModel
 {
@@ -162,4 +163,12 @@ public sealed class VariantFormViewModel
         IsActive = view.Input.IsActive,
         Version = view.Input.Version,
     };
+}
+
+/// <summary>The photo upload form on the product page.</summary>
+public sealed class ProductImageFormViewModel
+{
+    public IFormFile? File { get; set; }
+
+    public int? ColorId { get; set; }
 }

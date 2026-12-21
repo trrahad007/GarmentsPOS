@@ -56,8 +56,18 @@
         const grid = el("div", { class: "gp-pos__grid" });
         products.forEach((product) => {
             const card = el("article", { class: "gp-pos__product" });
-            card.append(el("h3", { class: "gp-pos__product-name" }, product.name));
-            card.append(el("p", { class: "gp-muted gp-pos__product-meta" }, `${product.styleCode} · ${product.categoryName}`));
+            const head = el("div", { class: "gp-pos__product-head" });
+            if (product.imageId) {
+                head.append(el("img", {
+                    class: "gp-pos__product-image", alt: "", loading: "lazy",
+                    src: `${root.dataset.imageUrl}/${encodeURIComponent(product.imageId)}`,
+                }));
+            }
+            const title = el("div");
+            title.append(el("h3", { class: "gp-pos__product-name" }, product.name));
+            title.append(el("p", { class: "gp-muted gp-pos__product-meta" }, `${product.styleCode} · ${product.categoryName}`));
+            head.append(title);
+            card.append(head);
             const chips = el("div", { class: "gp-pos__chips" });
             product.variants.forEach((variant) => {
                 const out = variant.available <= 0;

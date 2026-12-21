@@ -320,3 +320,8 @@
   - **Branch:** `claude/responsive-review` · commit `c50efa1` · PR [#62](https://github.com/trrahad007/GarmentsPOS/pull/62)
   - **Build:** 0 warnings. **Tests:** local 1266 passed / 21 skipped; **CI 1287/1287 passed**, including SQL Server.
   - **Next task:** DOC-02 module docs and known limitations (CAT-04/PUR-04b uploads and SYS-04 email still open).
+- **15:43:** Merged PR #62 (`93193a0`) after CI and started CAT-04 on `claude/product-images` (incomplete core module, ahead of the documentation tasks).
+- **16:03:** Completed **CAT-04** product photos. `ProductImages` table (migration `AddProductImages`), `IFileStorage` with local storage outside wwwroot, `ProductImageService` (type by first bytes: JPEG, PNG or WebP; 2 MB; 8 per product; colour must be one of the product's; main photo), photos panel on the product page, thumbnail on the product list, photo on POS cards. Photos are sent through an authorized controller (`catalog.view`), with `nosniff` and the stored type. No image library was added: photos are stored as uploaded. Checked in the browser: upload, product list, POS search card. One test expectation was wrong on the first run (refusals redirect to Access denied, not 403); fixed in the test.
+  - **Branch:** `claude/product-images` · commit `5a5cc2e` · PR [#63](https://github.com/trrahad007/GarmentsPOS/pull/63)
+  - **Build:** 0 warnings. **Tests:** local 1298 passed / 21 skipped; **CI 1319/1319 passed**, including SQL Server.
+  - **Next task:** PUR-04b evidence photos on goods receipt lines and rejections (reuses IFileStorage).

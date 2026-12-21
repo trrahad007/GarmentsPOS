@@ -38,6 +38,8 @@ public interface IApplicationDbContext
 
     DbSet<ProductVariant> ProductVariants { get; }
 
+    DbSet<ProductImage> ProductImages { get; }
+
     DbSet<Warehouse> Warehouses { get; }
 
     /// <summary>Read-only outside <c>StockService</c>, the only code allowed to change stock.</summary>

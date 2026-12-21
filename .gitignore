@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Uploaded files (product photos) in development
+src/GarmentsPOS.Web/App_Data/

@@ -955,6 +955,72 @@ input.gp-num {
     border-top: 1px solid var(--gp-border);
 }
 
+/* Product photos (CAT-04): a wrapping row of square tiles; the upload form below them. */
+.gp-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--gp-space-4);
+    margin: 0;
+    padding: var(--gp-space-5);
+    list-style: none;
+}
+
+.gp-photo {
+    display: grid;
+    gap: var(--gp-space-2);
+    align-content: start;
+}
+
+.gp-photo__image {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius);
+    background: var(--gp-bg);
+}
+
+.gp-photo__meta,
+.gp-photo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gp-space-2);
+    font-size: var(--gp-text-sm);
+}
+
+.gp-photo-upload {
+    display: grid;
+    justify-items: start;
+    gap: var(--gp-space-4);
+}
+
+.gp-photo-upload .gp-form__row {
+    width: 100%;
+}
+
+.gp-product-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--gp-space-3);
+}
+
+.gp-product-cell__thumb {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius-sm);
+    background: var(--gp-bg);
+}
+
+.gp-product-cell__thumb--empty {
+    display: inline-grid;
+    place-items: center;
+    color: var(--gp-text-muted);
+}
+
 .gp-matrix {
     display: grid;
     gap: var(--gp-space-5);

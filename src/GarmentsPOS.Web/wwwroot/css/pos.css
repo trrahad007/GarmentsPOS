@@ -42,6 +42,22 @@
     background: var(--gp-surface);
 }
 
+.gp-pos__product-head {
+    display: flex;
+    align-items: center;
+    gap: var(--gp-space-3);
+}
+
+.gp-pos__product-image {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius-sm);
+    background: var(--gp-bg);
+}
+
 .gp-pos__product-name {
     margin: 0;
     font-size: var(--gp-text-base);

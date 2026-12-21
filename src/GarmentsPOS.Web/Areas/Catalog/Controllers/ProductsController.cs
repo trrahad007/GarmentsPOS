@@ -11,7 +11,7 @@ namespace GarmentsPOS.Web.Areas.Catalog.Controllers;
 /// <summary>Products and their size × colour variants.</summary>
 [Area("Catalog")]
 [Route("Catalog/Products")]
-public sealed class ProductsController(ProductService products) : Controller
+public sealed class ProductsController(ProductService products, ProductImageService images) : Controller
 {
     [HttpGet("")]
     [Authorize(Policy = Permissions.Catalog.View)]
@@ -32,7 +32,8 @@ public sealed class ProductsController(ProductService products) : Controller
         }
 
         var generate = new GenerateVariantsViewModel { SellingPrice = product.DefaultSellingPrice };
-        return View(new ProductDetailsViewModel(product, Has(Permissions.Catalog.Manage), Has(Permissions.Catalog.VariantsManage), Has(Permissions.Catalog.PricesEdit), generate));
+        var photos = await images.ListAsync(id, cancellationToken);
+        return View(new ProductDetailsViewModel(product, Has(Permissions.Catalog.Manage), Has(Permissions.Catalog.VariantsManage), Has(Permissions.Catalog.PricesEdit), generate, photos));
     }
 
     [HttpGet("new")]
