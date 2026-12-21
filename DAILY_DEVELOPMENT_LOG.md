@@ -338,3 +338,12 @@
   - **Branch:** `claude/pos-redesign` · commit `de046f8` · PR [#64](https://github.com/trrahad007/GarmentsPOS/pull/64)
   - **Build:** 0 warnings. **Tests:** local 1305 passed / 21 skipped; **CI 1326/1326 passed**, including SQL Server.
   - **Next task:** PUR-04b evidence photos on goods receipt lines and rejections (reuses IFileStorage).
+
+## 2026-12-22 (Asia/Dhaka)
+- **Task:** UI-08 — visual direction pass across every screen (owner asked to "unslop" the whole UI and chose the full direction)
+  - **Audit:** stock Tailwind slate + `#4F46E5`, navy-tinted dark mode, solid indigo active nav, pills on most till controls, weights 650–800, negative tracking on small figures, 20px/2 icons, initials on till tiles, looping skeleton shimmer, hover scaling, total that grows on change, wrapped figure rows without dividers.
+  - **Direction:** a counter till and back office for a clothing shop; exact, tidy, a little warm; the stockroom (kraft tags, cotton, indigo dye). Warm graphite neutrals, dyed-indigo accent `#3E4A94`, mono SKUs and document numbers as the signature.
+  - **Changes:** tokens (light + graphite dark, tag and fold tokens, mono stack); shell (quiet active nav with an indigo thread, flat brand mark, role as text, 18px/1.5 icons); components (weights 400/500, figures with a lead value and hairlines that survive wrapping, quiet badges and empty states, table hover); till (segmented categories, quiet held count and stock text, keycaps, folded-cloth stack in the item's colours when there is no photo, no hover scale or shimmer, calmer total); sign-in kraft swing tag on an indigo string; charts (accent bars, ink profit line, mono ticks); manager/sales dashboards give the chart two thirds; 49 views wrap codes in `<code>`.
+  - **Browser check:** sign-in, sales/manager dashboards, till, invoices, products, reports in light and dark; phone width on products, dashboard, report, stock, till (no horizontal overflow). The Python responsive sweep was not run (Playwright isn't installed on this Mac).
+  - **Branch:** `claude/unslop-ui` · commit `cd642b4` · PR [#65](https://github.com/trrahad007/GarmentsPOS/pull/65)
+  - **Build:** 0 errors. **Tests:** local 1326/1326 passed.

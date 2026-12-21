@@ -77,7 +77,7 @@ else if (r.Status == SalesReturnStatus.PendingApproval)
                 @foreach (var l in r.Lines)
                 {
                     <tr>
-                        <td>@l.ProductName <span class="gp-muted gp-cell-note">@l.Sku</span></td>
+                        <td>@l.ProductName <span class="gp-muted gp-cell-note"><code>@l.Sku</code></span></td>
                         <td>@l.ColorName · @l.SizeName</td>
                         <td class="gp-num">@l.Quantity</td>
                         <td>@ReturnLabels.Condition(l.Condition)@(l.DamageReason is null ? "" : $": {l.DamageReason}")</td>

@@ -53,7 +53,7 @@
                     @foreach (var t in Model.Rows.Items)
                     {
                         <tr>
-                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@t.Id">@t.TransferNumber</a></td>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@t.Id"><code>@t.TransferNumber</code></a></td>
                             <td class="gp-nowrap">@t.CompletedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
                             <td>@t.FromWarehouse</td>
                             <td>@t.ToWarehouse</td>

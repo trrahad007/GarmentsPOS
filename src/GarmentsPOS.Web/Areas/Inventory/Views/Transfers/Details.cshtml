@@ -22,11 +22,11 @@
 
 @if (t.ReversesTransferId is { } reverses)
 {
-    <div class="gp-alert gp-alert--info" role="status">This moves <a class="gp-link" asp-action="Details" asp-route-id="@reverses">@t.ReversesNumber</a> back.</div>
+    <div class="gp-alert gp-alert--info" role="status">This moves <a class="gp-link" asp-action="Details" asp-route-id="@reverses"><code>@t.ReversesNumber</code></a> back.</div>
 }
 else if (t.ReversedById is { } reversedBy)
 {
-    <div class="gp-alert gp-alert--info" role="status">Moved back by <a class="gp-link" asp-action="Details" asp-route-id="@reversedBy">@t.ReversedByNumber</a>.</div>
+    <div class="gp-alert gp-alert--info" role="status">Moved back by <a class="gp-link" asp-action="Details" asp-route-id="@reversedBy"><code>@t.ReversedByNumber</code></a>.</div>
 }
 
 <section class="gp-panel">

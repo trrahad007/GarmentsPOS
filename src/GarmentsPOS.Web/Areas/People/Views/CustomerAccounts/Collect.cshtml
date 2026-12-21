@@ -95,7 +95,7 @@ else
                     @foreach (var i in a.OpenInvoices)
                     {
                         <tr>
-                            <td class="gp-nowrap">@i.InvoiceNumber</td>
+                            <td class="gp-nowrap"><code>@i.InvoiceNumber</code></td>
                             <td class="gp-nowrap">@i.SaleAtLocal.ToString("d MMM yyyy")</td>
                             <td class="gp-num">@Money.Format(i.GrandTotal)</td>
                             <td class="gp-num">@Money.Format(i.PaidAmount)</td>

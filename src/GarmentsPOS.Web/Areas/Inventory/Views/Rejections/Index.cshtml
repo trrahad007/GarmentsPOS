@@ -61,7 +61,7 @@
                     {
                         var (statusText, statusBadge) = RejectionLabels.Disposition(r.Disposition, r.Outstanding);
                         <tr>
-                            <td><a class="gp-link" asp-action="Details" asp-route-id="@r.Id">@r.ProductName</a> <span class="gp-muted gp-cell-note">@r.Sku</span></td>
+                            <td><a class="gp-link" asp-action="Details" asp-route-id="@r.Id">@r.ProductName</a> <span class="gp-muted gp-cell-note"><code>@r.Sku</code></span></td>
                             <td>@r.ColorName · @r.SizeName</td>
                             <td>@RejectionLabels.Source(r.Source)@if (r.SourceNumber is not null) { <span class="gp-muted gp-cell-note">@r.SourceNumber@(r.SupplierName is null ? "" : $" · {r.SupplierName}")</span> }</td>
                             <td>@r.Reason</td>

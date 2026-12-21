@@ -87,7 +87,7 @@ else if (r is not null)
                     @foreach (var e in r.Employees)
                     {
                         <tr>
-                            <td>@e.Name <span class="gp-muted">@e.Code</span></td>
+                            <td>@e.Name <span class="gp-muted"><code>@e.Code</code></span></td>
                             <td class="gp-num">@e.Sales<br /><span class="gp-muted">@e.Units.ToString("N0") items</span></td>
                             <td class="gp-num">@Money.Format(e.NetSales)</td>
                             <td class="gp-num">@(e.AverageSale is { } avg ? Money.Format(avg) : "—")</td>

@@ -71,7 +71,7 @@
                     {
                         var (statusText, statusBadge) = ExpenseLabels.Status(e.Status);
                         <tr>
-                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@e.Id">@e.ExpenseNumber</a></td>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@e.Id"><code>@e.ExpenseNumber</code></a></td>
                             <td class="gp-nowrap">@e.ExpenseDate.ToString("d MMM yyyy")</td>
                             <td>@e.Category</td>
                             <td class="gp-cell-wrap">@e.Description</td>

@@ -69,6 +69,13 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - The POS uses `_PosLayout` (full screen, no sidebar; sections `PosBar`, `PosBarEnd`). `pos.js` sends no prices; dialogs are native `<dialog>` (Esc closes); shortcuts F2 scanner, / search, F9 charge/confirm, Enter next sale. Product search filters: `PosSearch` (term, category, item group, in stock). Customers can be added from the till via `POST /People/Customers/quick` (`customers.manage`).
 - Script confirmations: `await gp.confirm(question, action, tone)` (shared dialog in app.js); forms keep `data-gp-confirm`.
 
+## Visual direction (UI-08)
+- Neutrals are a warm graphite ramp (light and dark); the only chrome accent is dyed indigo `--gp-accent`. Colour belongs to content (charts, product colours, the swing tag), not to backgrounds, badges or buttons. Dark mode is graphite, never navy.
+- Type: weights 400/500, 600 only for headings; no 700+, no uppercase tracked labels, negative tracking only at ≥ 24px. Icons 18px, stroke 1.5, in the text colour.
+- Signature: SKUs, style codes and document numbers render in `<code>` (mono, `--gp-font-mono`), like swing-tag print. Linked numbers keep the link colour.
+- Radius by size: controls 8, cards 10–12, dialogs 16; full rounding only for dots, avatars and the switch. Counts and stock are quiet text (status dot when low/out), not pills. No hover scaling, looping animation or width transitions.
+- Moments: the kraft swing tag on sign-in (`_SwingTag`, `--gp-tag-*`), the folded-cloth stack for till items without a photo (`pos.js` `photo()`, `.gp-folds`, `--gp-fold-*`), the main dashboard chart (`gp-grid--lead`/`--side`, one accent series; `charts.js` tone `ink` for the second). In `.gp-figures` the first figure leads.
+
 ## Application shell (UI-01/02/05/06)
 - Back-office views use `_AppLayout` (set by `Areas/_ViewStart.cshtml`); set `ViewData["Title"]`, optional `ViewData["Subtitle"]`, `ViewData["Breadcrumbs"] = new List<Breadcrumb>{…}`, and `@section PageActions`.
 - New page → add a `NavItem` to `Web/Navigation/NavigationMenu` with its permission. Never link to a page that doesn't exist yet.

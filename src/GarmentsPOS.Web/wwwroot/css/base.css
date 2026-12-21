@@ -25,8 +25,22 @@ h2,
 h3 {
     margin: 0;
     line-height: var(--gp-leading-tight);
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+}
+
+h1 {
+    letter-spacing: -0.01em; /* display sizes only */
+}
+
+/* Codes printed like a swing tag (UI-08 signature): SKUs, style codes and document numbers. */
+code,
+kbd,
+.gp-code {
+    font-family: var(--gp-font-mono);
+    font-size: 0.92em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    color: inherit;
 }
 
 p {
@@ -66,7 +80,7 @@ a:hover {
 
 .gp-label {
     font-size: var(--gp-text-sm);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .gp-hint {
@@ -84,7 +98,12 @@ a:hover {
     background: var(--gp-surface);
     border: 1px solid var(--gp-border);
     border-radius: var(--gp-radius-sm);
-    transition: border-color 120ms ease, box-shadow 120ms ease;
+    transition: border-color var(--gp-duration-fast) var(--gp-ease), box-shadow var(--gp-duration-fast) var(--gp-ease);
+}
+
+.gp-input::placeholder {
+    color: var(--gp-text-muted);
+    opacity: 0.8;
 }
 
 .gp-input:hover {
@@ -120,12 +139,16 @@ a:hover {
     padding: 0 var(--gp-space-5);
     font: inherit;
     font-size: var(--gp-text-md);
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     border: 1px solid transparent;
     border-radius: var(--gp-radius-sm);
     cursor: pointer;
-    transition: background-color 120ms ease, border-color 120ms ease;
+    transition: background-color var(--gp-duration-fast) var(--gp-ease), border-color var(--gp-duration-fast) var(--gp-ease), transform var(--gp-duration-fast) var(--gp-ease);
+}
+
+.gp-button:active {
+    transform: scale(0.98);
 }
 
 .gp-button--primary {
@@ -147,7 +170,7 @@ a:hover {
 .gp-button--secondary:hover {
     color: var(--gp-text);
     border-color: var(--gp-border-strong);
-    background: var(--gp-bg);
+    background: var(--gp-surface-muted);
 }
 
 .gp-button--block {
@@ -279,7 +302,7 @@ select.gp-input {
 }
 
 .gp-check label {
-    font-weight: 600;
+    font-weight: 500;
     font-size: var(--gp-text-sm);
 }
 

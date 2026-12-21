@@ -106,7 +106,7 @@
                         @foreach (var i in account.OpenInvoices)
                         {
                             <tr>
-                                <td><a class="gp-link gp-nowrap" asp-area="Sales" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.SaleId">@i.InvoiceNumber</a></td>
+                                <td><a class="gp-link gp-nowrap" asp-area="Sales" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.SaleId"><code>@i.InvoiceNumber</code></a></td>
                                 <td class="gp-nowrap">@i.SaleAtLocal.ToString("d MMM yyyy")</td>
                                 <td class="gp-num">@Money.Format(i.GrandTotal)</td>
                                 <td class="gp-num">@Money.Format(i.PaidAmount)</td>

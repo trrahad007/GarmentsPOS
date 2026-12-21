@@ -1,6 +1,6 @@
 /*
  * GarmentsPOS design tokens. The only place colours, type sizes, radii and shadows are defined.
- * Palette: docs (master brief, "Official colour palette"). Every other stylesheet uses these variables.
+ * Palette (UI-08): warm graphite neutrals from the stockroom, one dyed-indigo accent. Every other stylesheet uses these variables.
  */
 
 @font-face {
@@ -14,46 +14,67 @@
 :root {
     color-scheme: light;
 
-    /* Brand and surfaces */
-    --gp-navy: #172B4D;
-    --gp-accent: #4F46E5;          /* Indigo: primary actions, links, active states */
-    --gp-accent-hover: #4338CA;
-    --gp-accent-soft: #EEF2FF;     /* tinted backgrounds behind accent text */
-    --gp-accent-rgb: 79, 70, 229;  /* for Bootstrap's rgba() variables */
+    /* Brand and surfaces: a warm graphite ramp; colour lives in the content, not the chrome */
+    --gp-navy: #2E3566;            /* quiet indigo ink for role labels and chart series */
+    --gp-accent: #3E4A94;          /* dyed indigo: primary action, selection, the one figure that matters */
+    --gp-accent-hover: #333D7E;
+    --gp-accent-soft: #ECEDF5;     /* tinted backgrounds behind accent text */
+    --gp-accent-rgb: 62, 74, 148;  /* for Bootstrap's rgba() variables */
     --gp-on-accent: #FFFFFF;       /* text on accent and danger buttons */
-    --gp-bg: #F8FAFC;
+    --gp-bg: #F6F5F2;
     --gp-surface: #FFFFFF;
-    --gp-surface-muted: #F1F5F9;
+    --gp-surface-muted: #F0EEEA;
     --gp-ink: #000000; /* printed documents: pure black for thermal printers */
-    --gp-text: #0F172A;
-    --gp-text-muted: #64748B;
-    --gp-border: #E2E8F0;
-    --gp-border-strong: #CBD5E1;
-    --gp-hover-wash: rgba(148, 163, 184, 0.16);
-    --gp-overlay: rgba(15, 23, 42, 0.45);
+    --gp-text: #1D1C1A;
+    --gp-text-muted: #6B6760;
+    --gp-border: #E6E3DE;
+    --gp-border-strong: #D3CFC8;
+    --gp-hover-wash: rgba(29, 28, 26, 0.05);
+    --gp-overlay: rgba(29, 28, 26, 0.45);
 
-    /* Status */
-    --gp-success: #0F766E;
-    --gp-success-bg: #CCFBF1;
-    --gp-warning: #D97706;
-    --gp-warning-bg: #FEF3C7;
-    --gp-warning-text: #92400E;
-    --gp-danger: #DC2626;
-    --gp-danger-hover: #B91C1C;
-    --gp-danger-bg: #FEE2E2;
-    --gp-danger-text: #B91C1C;
+    /* Status: toned to sit inside the palette */
+    --gp-success: #2F7A5B;
+    --gp-success-bg: #E5F1EA;
+    --gp-warning: #B06F14;
+    --gp-warning-bg: #FAEFDA;
+    --gp-warning-text: #7E500E;
+    --gp-danger: #B43A31;
+    --gp-danger-hover: #992F27;
+    --gp-danger-bg: #F8E5E2;
+    --gp-danger-text: #992F27;
 
-    /* Navigation (the sidebar stays dark in both themes) */
-    --gp-sidebar-bg: #172B4D;
-    --gp-sidebar-text: #CBD5E1;
-    --gp-sidebar-strong: #FFFFFF;
-    --gp-sidebar-muted: #8FA0BA;
-    --gp-sidebar-hover: rgba(255, 255, 255, 0.06);
-    --gp-sidebar-divider: rgba(255, 255, 255, 0.08);
-    --gp-sidebar-active: #4F46E5;
+    /* Navigation (the sidebar stays dark graphite in both themes) */
+    --gp-sidebar-bg: #1B1A18;
+    --gp-sidebar-text: #C8C4BD;
+    --gp-sidebar-strong: #F4F2EE;
+    --gp-sidebar-muted: #8C877F;
+    --gp-sidebar-hover: rgba(255, 255, 255, 0.05);
+    --gp-sidebar-divider: rgba(255, 255, 255, 0.07);
+    --gp-sidebar-active: #2B2926;
+    --gp-sidebar-active-line: rgba(255, 255, 255, 0.08);
+    --gp-sidebar-indicator: #A7AFE4; /* the dyed-indigo thread beside the current page */
+
+    /* The swing tag (sign-in moment): kraft card, ink print, indigo cotton string. Same in both themes. */
+    --gp-tag-card-top: #E2CFAE;
+    --gp-tag-card-bottom: #CFB68D;
+    --gp-tag-edge: rgba(74, 52, 24, 0.22);
+    --gp-tag-ink: #2E2418;
+    --gp-tag-muted: #6E5B41;
+    --gp-tag-price: #34408A;
+    --gp-tag-thread: #6B76BE;
+    --gp-tag-eyelet: #B9B4AA;
+    --gp-tag-shadow: rgba(0, 0, 0, 0.35);
+
+    /* Folded-cloth stack on the till (items without a photo) */
+    --gp-fold-highlight: rgba(255, 255, 255, 0.22);
+    --gp-fold-shade: rgba(0, 0, 0, 0.16);
+    --gp-fold-edge: rgba(0, 0, 0, 0.10);
+    --gp-fold-shadow: rgba(29, 28, 26, 0.16);
 
     /* Typography */
     --gp-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Codes printed like a swing tag: SKUs, style codes, document numbers */
+    --gp-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --gp-text-xs: 12px;
     --gp-text-sm: 13px;
     --gp-text-base: 14px;
@@ -77,23 +98,23 @@
     --gp-space-10: 40px;
     --gp-space-12: 48px;
 
-    /* Shape */
+    /* Shape: controls 8, cards 10-12, dialogs 16; full rounding only for dots and avatars */
     --gp-radius-sm: 8px;
     --gp-radius: 10px;
     --gp-radius-lg: 12px;
     --gp-radius-xl: 16px;
     --gp-radius-pill: 999px;
-    --gp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-    --gp-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-    --gp-shadow-raised: 0 8px 20px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
-    --gp-shadow-menu: 0 8px 24px rgba(15, 23, 42, 0.12);
-    --gp-shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.14);
-    --gp-shadow-dialog: 0 24px 60px rgba(15, 23, 42, 0.28);
-    --gp-focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
-    --gp-skeleton: #E2E8F0;
-    --gp-skeleton-shine: #F1F5F9;
+    --gp-shadow-sm: 0 1px 2px rgba(29, 28, 26, 0.04);
+    --gp-shadow: 0 1px 3px rgba(29, 28, 26, 0.06), 0 1px 2px rgba(29, 28, 26, 0.03);
+    --gp-shadow-raised: 0 4px 12px rgba(29, 28, 26, 0.07), 0 1px 3px rgba(29, 28, 26, 0.05);
+    --gp-shadow-menu: 0 8px 24px rgba(29, 28, 26, 0.10);
+    --gp-shadow-lg: 0 10px 28px rgba(29, 28, 26, 0.12);
+    --gp-shadow-dialog: 0 24px 56px rgba(29, 28, 26, 0.22);
+    --gp-focus-ring: 0 0 0 3px rgba(62, 74, 148, 0.32);
+    --gp-skeleton: #ECE9E4;
+    --gp-skeleton-shine: #F4F2EF;
 
-    /* Motion */
+    /* Motion: one curve, two durations */
     --gp-ease: cubic-bezier(0.2, 0, 0, 1);
     --gp-duration-fast: 120ms;
     --gp-duration: 200ms;
@@ -105,49 +126,51 @@
 
 /*
  * Dark theme (screen only: printing always uses the light, black-ink palette). Set by wwwroot/js/theme.js
- * from the viewer's choice or the system setting.
+ * from the viewer's choice or the system setting. Graphite, not navy: depth comes from surface steps.
  */
 @media screen {
     :root[data-theme="dark"] {
         color-scheme: dark;
 
-        --gp-navy: #94A3B8;
-        --gp-accent: #818CF8;
-        --gp-accent-hover: #A5B4FC;
-        --gp-accent-soft: rgba(129, 140, 248, 0.16);
-        --gp-accent-rgb: 129, 140, 248;
-        --gp-on-accent: #0F172A;
-        --gp-bg: #0F172A;
-        --gp-surface: #1E293B;
-        --gp-surface-muted: #273449;
-        --gp-text: #F1F5F9;
-        --gp-text-muted: #94A3B8;
-        --gp-border: #334155;
-        --gp-border-strong: #475569;
-        --gp-hover-wash: rgba(148, 163, 184, 0.14);
-        --gp-overlay: rgba(2, 6, 23, 0.65);
+        --gp-navy: #B9BCD6;
+        --gp-accent: #A3ABE2;
+        --gp-accent-hover: #BAC0EA;
+        --gp-accent-soft: rgba(163, 171, 226, 0.14);
+        --gp-accent-rgb: 163, 171, 226;
+        --gp-on-accent: #151513;
+        --gp-bg: #141413;
+        --gp-surface: #1C1B1A;
+        --gp-surface-muted: #252422;
+        --gp-text: #ECEAE6;
+        --gp-text-muted: #A09C95;
+        --gp-border: #2E2D2A;
+        --gp-border-strong: #403E3A;
+        --gp-hover-wash: rgba(255, 255, 255, 0.05);
+        --gp-overlay: rgba(0, 0, 0, 0.6);
 
-        --gp-success: #2DD4BF;
-        --gp-success-bg: rgba(45, 212, 191, 0.14);
-        --gp-warning: #FBBF24;
-        --gp-warning-bg: rgba(251, 191, 36, 0.14);
-        --gp-warning-text: #FCD34D;
-        --gp-danger: #F87171;
-        --gp-danger-hover: #FCA5A5;
-        --gp-danger-bg: rgba(248, 113, 113, 0.14);
-        --gp-danger-text: #FCA5A5;
+        --gp-success: #79C29F;
+        --gp-success-bg: rgba(121, 194, 159, 0.13);
+        --gp-warning: #E2AA5B;
+        --gp-warning-bg: rgba(226, 170, 91, 0.13);
+        --gp-warning-text: #EBC285;
+        --gp-danger: #E68A80;
+        --gp-danger-hover: #EFA69E;
+        --gp-danger-bg: rgba(230, 138, 128, 0.13);
+        --gp-danger-text: #EFA69E;
 
-        --gp-sidebar-bg: #111A2E;
-        --gp-sidebar-active: #4F46E5;
+        --gp-sidebar-bg: #111110;
+        --gp-sidebar-active: #252422;
 
-        --gp-shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.4);
-        --gp-shadow: 0 1px 3px rgba(2, 6, 23, 0.5);
-        --gp-shadow-raised: 0 8px 20px rgba(2, 6, 23, 0.5);
-        --gp-shadow-menu: 0 8px 24px rgba(2, 6, 23, 0.55);
-        --gp-shadow-lg: 0 10px 30px rgba(2, 6, 23, 0.6);
-        --gp-shadow-dialog: 0 24px 60px rgba(2, 6, 23, 0.7);
-        --gp-focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.45);
-        --gp-skeleton: #273449;
-        --gp-skeleton-shine: #334155;
+        --gp-shadow-sm: none;
+        --gp-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --gp-shadow-raised: 0 6px 16px rgba(0, 0, 0, 0.45);
+        --gp-shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+        --gp-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.55);
+        --gp-shadow-dialog: 0 24px 56px rgba(0, 0, 0, 0.65);
+        --gp-focus-ring: 0 0 0 3px rgba(163, 171, 226, 0.4);
+        --gp-fold-edge: rgba(255, 255, 255, 0.10);
+        --gp-fold-shadow: rgba(0, 0, 0, 0.45);
+        --gp-skeleton: #252422;
+        --gp-skeleton-shine: #2E2D2A;
     }
 }
