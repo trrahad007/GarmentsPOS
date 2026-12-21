@@ -284,3 +284,5 @@
   - **Branch:** `claude/inventory-report` · commit `6ee9f93` · PR [#55](https://github.com/trrahad007/GarmentsPOS/pull/55)
   - **Build:** 0 warnings. **Tests:** local 1227 passed / 20 skipped; **CI 1247/1247 passed**, including SQL Server.
   - **Next task:** RPT-05 employee sales and returns report.
+- **13:36:** Merged PR #55 (`e682d93`) after CI and started RPT-05 on `claude/employee-report`.
+- **13:42:** Completed **RPT-05** employee sales report: per salesperson sales, units, net sales, average sale, returns and return rate, discounts and approved overrides, cancellations, register over/short, gross profit (with `reports.profit`). Unit, page and SQL Server tests.
