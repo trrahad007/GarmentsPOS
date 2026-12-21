@@ -325,3 +325,16 @@
   - **Branch:** `claude/product-images` · commit `5a5cc2e` · PR [#63](https://github.com/trrahad007/GarmentsPOS/pull/63)
   - **Build:** 0 warnings. **Tests:** local 1298 passed / 21 skipped; **CI 1319/1319 passed**, including SQL Server.
   - **Next task:** PUR-04b evidence photos on goods receipt lines and rejections (reuses IFileStorage).
+- **16:11:** Merged PR #63 (`6268278`) after CI.
+- **16:17:** The owner asked for a modern POS front end for the garments shop (split screen, variant picker, payment dialog with quick cash and split payments, held-orders drawer, dark mode, animations, shortcuts). Confirmed with the owner: leave out coupons, loyalty points and "Print draft" (the system has none of these, and the rules forbid placeholder buttons); Indigo accent with app-wide dark mode; add the brief's garments to the Development demo catalogue only. Started UI-07 on `claude/pos-redesign` (ASP.NET Core MVC Razor + Bootstrap 5 and the existing tokens; Tailwind and Animate.css not added: no CDNs, no new packages, no build pipeline).
+- **16:54:** Completed **UI-07**:
+  - **Theme:** Indigo accent; every colour now a token (about 30 literal colours in base/app/auth/bootstrap-overrides moved into tokens); dark palette; `theme.js` with a toggle on every layout; charts redraw on theme change.
+  - **Till:** full-screen `_PosLayout`. Top bar with register, scanner (F2), Dhaka clock, held-sales drawer with count, theme switch and cashier menu. Item-group pills with a sliding indicator, search, category and in-stock filters, photo cards with stock badges. Size and colour picker dialog with per-variant stock. Cart with photo, colour/size tags, steppers, item discount, remove and swipe-to-remove. Order discount ৳/%, animated total. Payment dialog: methods, quick cash amounts, split payment, manager approval, sale-complete view with receipt. Skeleton loading, card hover lift, line slide-in, tactile buttons; reduced-motion respected.
+  - **Server additions:** item groups and the in-stock filter in `PosQueryService`, photo id on scans, payment method codes for icons, quick add customer endpoint.
+  - **Demo catalogue:** Development-only Winterwear group (Sweaters, Jackets) and six garments (Slim-fit Oxford shirt, Selvedge denim jeans, Merino wool sweater, Quilted puffer jacket, Pashmina-blend scarf, Kids' fleece set).
+  - **Browser check, light and dark:** catalogue, picker, cart, payment and a completed sale (INV-2026-000001 in the preview), dashboard, sign-in, tablet and phone.
+  - **Bugs found and fixed on the way:** product cards clipped by the scrolling grid (rows now `max-content`); the photo collapsing inside a flex button; Enter after a quick-cash tap pressed that button instead of completing the sale; adding an item on a phone scrolled the page to the cart; the sign-in brand panel turned grey in dark mode.
+  - **Responsive sweep:** clean on all 86 menu pages.
+  - **Branch:** `claude/pos-redesign` · commit `de046f8` · PR [#64](https://github.com/trrahad007/GarmentsPOS/pull/64)
+  - **Build:** 0 warnings. **Tests:** local 1305 passed / 21 skipped; **CI 1326/1326 passed**, including SQL Server.
+  - **Next task:** PUR-04b evidence photos on goods receipt lines and rejections (reuses IFileStorage).

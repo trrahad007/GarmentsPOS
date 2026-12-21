@@ -34,12 +34,12 @@ p {
 }
 
 a {
-    color: var(--gp-blue);
+    color: var(--gp-accent);
     text-underline-offset: 2px;
 }
 
 a:hover {
-    color: var(--gp-blue-hover);
+    color: var(--gp-accent-hover);
 }
 
 :focus-visible {
@@ -88,12 +88,12 @@ a:hover {
 }
 
 .gp-input:hover {
-    border-color: #CBD5E1;
+    border-color: var(--gp-border-strong);
 }
 
 .gp-input:focus {
     outline: none;
-    border-color: var(--gp-blue);
+    border-color: var(--gp-accent);
     box-shadow: var(--gp-focus-ring);
 }
 
@@ -129,13 +129,13 @@ a:hover {
 }
 
 .gp-button--primary {
-    color: #FFFFFF;
-    background: var(--gp-blue);
+    color: var(--gp-on-accent);
+    background: var(--gp-accent);
 }
 
 .gp-button--primary:hover {
-    color: #FFFFFF;
-    background: var(--gp-blue-hover);
+    color: var(--gp-on-accent);
+    background: var(--gp-accent-hover);
 }
 
 .gp-button--secondary {
@@ -146,7 +146,7 @@ a:hover {
 
 .gp-button--secondary:hover {
     color: var(--gp-text);
-    border-color: #CBD5E1;
+    border-color: var(--gp-border-strong);
     background: var(--gp-bg);
 }
 
@@ -223,8 +223,8 @@ a:hover {
     left: var(--gp-space-3);
     z-index: 2000;
     padding: var(--gp-space-2) var(--gp-space-4);
-    color: #FFFFFF;
-    background: var(--gp-blue);
+    color: var(--gp-on-accent);
+    background: var(--gp-accent);
     border-radius: var(--gp-radius-sm);
 }
 
@@ -235,13 +235,13 @@ a:hover {
 }
 
 .gp-button--danger {
-    color: #FFFFFF;
+    color: var(--gp-on-accent);
     background: var(--gp-danger);
 }
 
 .gp-button--danger:hover {
-    color: #FFFFFF;
-    background: #B91C1C;
+    color: var(--gp-on-accent);
+    background: var(--gp-danger-hover);
 }
 
 .gp-button--ghost {
@@ -275,7 +275,7 @@ select.gp-input {
 .gp-check input {
     width: 18px;
     height: 18px;
-    accent-color: var(--gp-blue);
+    accent-color: var(--gp-accent);
 }
 
 .gp-check label {

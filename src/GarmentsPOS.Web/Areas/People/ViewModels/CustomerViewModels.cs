@@ -106,3 +106,11 @@ public sealed record CollectDueViewModel(
 }
 
 public sealed record DueReceiptViewModel(DueReceipt Receipt, int CustomerId, bool AutoPrint);
+
+/// <summary>A customer added from the POS: name and mobile number.</summary>
+public sealed class QuickCustomerDto
+{
+    public string? Name { get; set; }
+
+    public string? Phone { get; set; }
+}

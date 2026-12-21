@@ -26,10 +26,11 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 |---|---|---|---|---|
 | UI-01 | Design tokens (official palette, Inter), Bootstrap overrides, base components CSS | M | FND-01 | Done (PR #6, PR #9) |
 | UI-02 | `_AppLayout`: collapsible sidebar (permission-filtered menu), top bar (breadcrumb, search, notifications, date, role, profile) | M | UI-01, FND-05 | Done (PR #9; global search with CAT, notification bell: PR #19) |
-| UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InProgress (`_AuthLayout` done in PR #6; `_PosLayout` with POS-03) |
+| UI-03 | `_AuthLayout` and `_PosLayout` | M | UI-01 | InReview (`_AuthLayout` PR #6; full-screen `_PosLayout` with UI-07, PR #64) |
 | UI-04 | Partials: page header, stat card, filter bar, data table, pagination, status badge, empty/loading/error states, confirm modal | M | UI-01 | InReview (PR #9 + search bar, pager, tabs, forms, confirm dialog in PR #11) |
 | UI-05 | Toast notification system (TempData + JS) | M | UI-01 | Done (PR #9) |
 | UI-06 | Five role dashboards as shells with empty states | M | UI-02 | Done (PR #9) |
+| UI-07 | POS redesign (full-screen till, size/colour picker, payment dialog with quick cash and split, held drawer, animations, shortcuts) + Indigo accent and app-wide dark mode | M | POS-03, CAT-04 | InReview (PR #64) |
 
 ## Catalog and parties
 | ID | Task | Pri | Depends on | Status |
@@ -37,7 +38,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | CAT-01 | Lookups: item groups, categories, brands, sizes (groups, sort), colours | M | UI-04 | Done (PR #11) |
 | CAT-02 | Products CRUD (soft delete, activate/deactivate) | M | CAT-01 | Done (PR #12) |
 | CAT-03 | Variant matrix generator (size × colour), SKU generation, barcode, price, reorder level; uniqueness validation | M | CAT-02 | Done (PR #12) |
-| CAT-04 | Product images upload | M | CAT-02 | InReview (PR #63) |
+| CAT-04 | Product images upload | M | CAT-02 | Done (PR #63) |
 | CAT-05 | Demo catalog seed (~25 products / ~200 variants) | M | CAT-03 | Done (PR #14; 16 products / 155 variants) |
 | PPL-01 | Supplier management | M | UI-04 | Done (PR #16) |
 | PPL-02 | Customer management (credit limit, phone uniqueness) | M | UI-04 | Done (PR #25) |

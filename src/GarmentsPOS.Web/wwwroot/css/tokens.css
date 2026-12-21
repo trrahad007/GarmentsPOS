@@ -12,29 +12,45 @@
 }
 
 :root {
+    color-scheme: light;
+
     /* Brand and surfaces */
     --gp-navy: #172B4D;
-    --gp-blue: #2563EB;
-    --gp-blue-hover: #1D4ED8;
+    --gp-accent: #4F46E5;          /* Indigo: primary actions, links, active states */
+    --gp-accent-hover: #4338CA;
+    --gp-accent-soft: #EEF2FF;     /* tinted backgrounds behind accent text */
+    --gp-accent-rgb: 79, 70, 229;  /* for Bootstrap's rgba() variables */
+    --gp-on-accent: #FFFFFF;       /* text on accent and danger buttons */
     --gp-bg: #F8FAFC;
     --gp-surface: #FFFFFF;
+    --gp-surface-muted: #F1F5F9;
     --gp-ink: #000000; /* printed documents: pure black for thermal printers */
     --gp-text: #0F172A;
     --gp-text-muted: #64748B;
     --gp-border: #E2E8F0;
+    --gp-border-strong: #CBD5E1;
+    --gp-hover-wash: rgba(148, 163, 184, 0.16);
+    --gp-overlay: rgba(15, 23, 42, 0.45);
 
     /* Status */
     --gp-success: #0F766E;
     --gp-success-bg: #CCFBF1;
     --gp-warning: #D97706;
     --gp-warning-bg: #FEF3C7;
+    --gp-warning-text: #92400E;
     --gp-danger: #DC2626;
+    --gp-danger-hover: #B91C1C;
     --gp-danger-bg: #FEE2E2;
+    --gp-danger-text: #B91C1C;
 
-    /* Navigation */
+    /* Navigation (the sidebar stays dark in both themes) */
     --gp-sidebar-bg: #172B4D;
     --gp-sidebar-text: #CBD5E1;
-    --gp-sidebar-active: #2563EB;
+    --gp-sidebar-strong: #FFFFFF;
+    --gp-sidebar-muted: #8FA0BA;
+    --gp-sidebar-hover: rgba(255, 255, 255, 0.06);
+    --gp-sidebar-divider: rgba(255, 255, 255, 0.08);
+    --gp-sidebar-active: #4F46E5;
 
     /* Typography */
     --gp-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -46,6 +62,7 @@
     --gp-text-xl: 20px;
     --gp-text-2xl: 24px;
     --gp-text-3xl: 28px;
+    --gp-text-4xl: 36px;
     --gp-leading-tight: 1.25;
     --gp-leading: 1.5;
 
@@ -64,10 +81,73 @@
     --gp-radius-sm: 8px;
     --gp-radius: 10px;
     --gp-radius-lg: 12px;
+    --gp-radius-xl: 16px;
+    --gp-radius-pill: 999px;
     --gp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
     --gp-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-    --gp-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+    --gp-shadow-raised: 0 8px 20px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
+    --gp-shadow-menu: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --gp-shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.14);
+    --gp-shadow-dialog: 0 24px 60px rgba(15, 23, 42, 0.28);
+    --gp-focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
+    --gp-skeleton: #E2E8F0;
+    --gp-skeleton-shine: #F1F5F9;
+
+    /* Motion */
+    --gp-ease: cubic-bezier(0.2, 0, 0, 1);
+    --gp-duration-fast: 120ms;
+    --gp-duration: 200ms;
 
     /* Controls */
     --gp-control-height: 44px;
+    --gp-touch-target: 48px;
+}
+
+/*
+ * Dark theme (screen only: printing always uses the light, black-ink palette). Set by wwwroot/js/theme.js
+ * from the viewer's choice or the system setting.
+ */
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        --gp-navy: #94A3B8;
+        --gp-accent: #818CF8;
+        --gp-accent-hover: #A5B4FC;
+        --gp-accent-soft: rgba(129, 140, 248, 0.16);
+        --gp-accent-rgb: 129, 140, 248;
+        --gp-on-accent: #0F172A;
+        --gp-bg: #0F172A;
+        --gp-surface: #1E293B;
+        --gp-surface-muted: #273449;
+        --gp-text: #F1F5F9;
+        --gp-text-muted: #94A3B8;
+        --gp-border: #334155;
+        --gp-border-strong: #475569;
+        --gp-hover-wash: rgba(148, 163, 184, 0.14);
+        --gp-overlay: rgba(2, 6, 23, 0.65);
+
+        --gp-success: #2DD4BF;
+        --gp-success-bg: rgba(45, 212, 191, 0.14);
+        --gp-warning: #FBBF24;
+        --gp-warning-bg: rgba(251, 191, 36, 0.14);
+        --gp-warning-text: #FCD34D;
+        --gp-danger: #F87171;
+        --gp-danger-hover: #FCA5A5;
+        --gp-danger-bg: rgba(248, 113, 113, 0.14);
+        --gp-danger-text: #FCA5A5;
+
+        --gp-sidebar-bg: #111A2E;
+        --gp-sidebar-active: #4F46E5;
+
+        --gp-shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.4);
+        --gp-shadow: 0 1px 3px rgba(2, 6, 23, 0.5);
+        --gp-shadow-raised: 0 8px 20px rgba(2, 6, 23, 0.5);
+        --gp-shadow-menu: 0 8px 24px rgba(2, 6, 23, 0.55);
+        --gp-shadow-lg: 0 10px 30px rgba(2, 6, 23, 0.6);
+        --gp-shadow-dialog: 0 24px 60px rgba(2, 6, 23, 0.7);
+        --gp-focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.45);
+        --gp-skeleton: #273449;
+        --gp-skeleton-shine: #334155;
+    }
 }

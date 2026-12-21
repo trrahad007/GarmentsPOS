@@ -16,14 +16,14 @@
     justify-content: space-between;
     padding: var(--gp-space-10);
     color: var(--gp-sidebar-text);
-    background: var(--gp-navy);
+    background: var(--gp-sidebar-bg);
     overflow: hidden;
 }
 
 .auth-brand__name {
     font-size: var(--gp-text-lg);
     font-weight: 650;
-    color: #FFFFFF;
+    color: var(--gp-sidebar-strong);
     letter-spacing: -0.01em;
 }
 

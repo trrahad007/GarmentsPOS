@@ -6,10 +6,12 @@ using Microsoft.EntityFrameworkCore;
 namespace GarmentsPOS.Infrastructure.Seeding;
 
 /// <summary>
-/// Development-only demo catalog (16 products, 155 variants) with opening stock posted through
+/// Development-only demo catalog (22 products) with opening stock posted through
 /// <see cref="OpeningStockService"/>, so the stock ledger reconciles. Idempotent by style code: a product that
 /// exists (or was removed) is never recreated, and stock is only posted for products created in this run.
-/// Some variants get no stock on purpose, so low-stock lists have something to show.
+/// Some variants get no stock on purpose, so low-stock lists have something to show. It also adds a demo
+/// "Winterwear" item group (Sweaters, Jackets) so the POS group filters have a seasonal example. Opening stock can only
+/// be posted before the first sale, so products added to a database that already has sales start with no stock.
 /// </summary>
 public sealed class DemoCatalogSeeder(AppDbContext db, OpeningStockService openingStock)
 {
@@ -33,10 +35,22 @@ public sealed class DemoCatalogSeeder(AppDbContext db, OpeningStockService openi
         new("KID-702", "Girls' party frock", "Girls' Frocks", "Kids Corner", Gender.Kids, 1490m, 720m, ["2Y", "4Y", "6Y", "8Y"], ["Pink", "White"]),
         new("ACC-801", "Leather belt", "Belts", "Nodi Wear", Gender.Men, 650m, 290m, ["30", "32", "34", "36", "38"], ["Black", "Brown"]),
         new("ACC-802", "Cotton cap", "Caps", "Shapla", Gender.Unisex, 350m, 140m, ["Free Size"], ["Black", "Navy", "Olive"]),
+        new("SHR-103", "Slim-fit Oxford shirt", "Shirts", "Nodi Wear", Gender.Men, 1650m, 860m, ["S", "M", "L", "XL", "XXL"], ["White", "Sky Blue", "Charcoal"]),
+        new("JNS-503", "Selvedge denim jeans", "Jeans", "Meghna Denim", Gender.Men, 3450m, 1850m, ["30", "32", "34", "36"], ["Indigo", "Black"]),
+        new("SWT-901", "Merino wool sweater", "Sweaters", "Nodi Wear", Gender.Unisex, 2950m, 1600m, ["S", "M", "L", "XL"], ["Navy", "Charcoal", "Olive", "Maroon"]),
+        new("JKT-902", "Quilted puffer jacket", "Jackets", "Shapla", Gender.Unisex, 3850m, 2100m, ["M", "L", "XL", "XXL"], ["Black", "Olive", "Navy"]),
+        new("SCF-803", "Pashmina-blend scarf", "Scarves", "Shapla", Gender.Women, 890m, 420m, ["Free Size"], ["Maroon", "Beige", "Grey"]),
+        new("KID-703", "Kids' fleece set", "Kids' Sets", "Kids Corner", Gender.Kids, 1250m, 620m, ["4Y", "6Y", "8Y", "10Y"], ["Red", "Navy"]),
     ];
+
+    /// <summary>The demo-only item group and its categories (the starter groups come from ReferenceDataSeeder).</summary>
+    public const string DemoGroup = "Winterwear";
+
+    private static readonly (string Name, SizeGroup Sizes)[] DemoCategories = [("Sweaters", SizeGroup.Alpha), ("Jackets", SizeGroup.Alpha)];
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
+        await EnsureDemoGroupAsync(cancellationToken).ConfigureAwait(false);
         var created = new List<(Product Product, DemoProduct Demo)>();
         foreach (var demo in Products)
         {
@@ -83,6 +97,27 @@ public sealed class DemoCatalogSeeder(AppDbContext db, OpeningStockService openi
                 throw new InvalidOperationException($"Could not post demo opening stock: {result.Errors[0].Message}");
             }
         }
+    }
+
+    /// <summary>Adds the Winterwear group and its categories once; never recreates them after the shop removes them.</summary>
+    private async Task EnsureDemoGroupAsync(CancellationToken cancellationToken)
+    {
+        if (await db.ItemGroups.IgnoreQueryFilters().AnyAsync(g => g.Name == DemoGroup, cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var group = new ItemGroup { Name = DemoGroup, Description = "Sweaters, jackets and other cold-weather wear", SortOrder = 35 };
+        foreach (var (name, sizes) in DemoCategories)
+        {
+            if (!await db.Categories.IgnoreQueryFilters().AnyAsync(c => c.Name == name, cancellationToken).ConfigureAwait(false))
+            {
+                group.Categories.Add(new Category { Name = name, SizeGroup = sizes });
+            }
+        }
+
+        db.ItemGroups.Add(group);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>A stable, varied quantity per SKU and warehouse; about one in five is 0 (out of stock there).</summary>

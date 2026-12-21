@@ -63,6 +63,12 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Document numbers: inject `IDocumentNumberGenerator` and call `NextAsync(DocumentType.X)` **inside** the transaction that saves the document. Never build numbers yourself.
 - New demo data goes into `DevelopmentDataSeeder` (Development only, idempotent by natural key). Reference/lookup data needed in every environment gets its own seeder called from `DatabaseInitializer`.
 
+## Theme and till layout (UI-07)
+- Accent is Indigo (`--gp-accent`, `--gp-accent-hover`, `--gp-accent-soft`, `--gp-on-accent`; the old `--gp-blue` names are gone). Every colour, shadow and overlay is a token; `tokens.css` holds a dark palette under `@media screen { :root[data-theme="dark"] }` (print stays light). Use tokens only, never literal colours, or the dark theme breaks.
+- `wwwroot/js/theme.js` loads in `<head>` of every layout except `_PrintLayout`, sets `data-theme`/`data-bs-theme` from localStorage or the system, and handles `[data-gp-theme-toggle]` (partial `_ThemeToggle`); it fires `gp:themechange` (charts redraw). Elements in the always-dark sidebar and sign-in panel use `--gp-sidebar-*`.
+- The POS uses `_PosLayout` (full screen, no sidebar; sections `PosBar`, `PosBarEnd`). `pos.js` sends no prices; dialogs are native `<dialog>` (Esc closes); shortcuts F2 scanner, / search, F9 charge/confirm, Enter next sale. Product search filters: `PosSearch` (term, category, item group, in stock). Customers can be added from the till via `POST /People/Customers/quick` (`customers.manage`).
+- Script confirmations: `await gp.confirm(question, action, tone)` (shared dialog in app.js); forms keep `data-gp-confirm`.
+
 ## Application shell (UI-01/02/05/06)
 - Back-office views use `_AppLayout` (set by `Areas/_ViewStart.cshtml`); set `ViewData["Title"]`, optional `ViewData["Subtitle"]`, `ViewData["Breadcrumbs"] = new List<Breadcrumb>{…}`, and `@section PageActions`.
 - New page → add a `NavItem` to `Web/Navigation/NavigationMenu` with its permission. Never link to a page that doesn't exist yet.

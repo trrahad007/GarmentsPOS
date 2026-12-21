@@ -1,15 +1,43 @@
+@using System.Globalization
 @using GarmentsPOS.Web.Areas.Sales.ViewModels
 @model PosPageViewModel
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@*
+    Point of sale (POS-03, redesigned). The page holds the structure only: products, prices, stock, totals and the sale
+    come from the JSON endpoints and are priced on the server (wwwroot/js/pos.js). Nothing here is sample data.
+*@
 @{
+    Layout = "_PosLayout";
     ViewData["Title"] = "Point of sale";
-    ViewData["Subtitle"] = $"{Model.Session.RegisterName} · selling from {Model.Session.WarehouseName}";
-    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Sales"), new("Point of sale") };
     var token = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var maxDiscount = Model.MaxDiscountPercent.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/pos.css" asp-append-version="true" />
+}
+
+@section PosBar {
+    <a class="gp-till__register" asp-controller="Register" asp-action="Index" title="Your register session">
+        <icon name="store" />
+        <span><strong>@Model.Session.RegisterName</strong> <span class="gp-till__register-place">@Model.Session.WarehouseName</span></span>
+    </a>
+    <div class="gp-till__scan">
+        <icon name="scan-barcode" class="gp-till__scan-icon" />
+        <label class="gp-visually-hidden" for="pos-scan">Scan a barcode or type a SKU</label>
+        <input class="gp-till__scan-input" id="pos-scan" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Scan barcode or type SKU, then Enter" data-gp-pos-scan autofocus />
+        <kbd class="gp-kbd">F2</kbd>
+    </div>
+}
+
+@section PosBarEnd {
+    <time class="gp-till__clock" data-gp-pos-clock aria-label="Time in Dhaka"></time>
+    <button type="button" class="gp-till__held" data-gp-pos-held-open aria-haspopup="dialog">
+        <icon name="pause" />
+        <span>On hold</span>
+        <span class="gp-till__count" data-gp-pos-held-count>0</span>
+    </button>
 }
 
 <div class="gp-pos" data-gp-pos
@@ -23,143 +51,256 @@
      data-held-url="@Url.Action("Held")"
      data-invoices-url="@Url.Action("Index", "Invoices", new { area = "Sales" })"
      data-customers-url="@Url.Action("Lookup", "Customers", new { area = "People" })"
-     data-max-discount="@Model.MaxDiscountPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+     data-customer-add-url="@(Model.CanAddCustomers ? Url.Action("QuickAdd", "Customers", new { area = "People" }) : "")"
+     data-max-discount="@Model.MaxDiscountPercent.ToString(CultureInfo.InvariantCulture)"
      data-may-discount="@(Model.CashierMayDiscount ? "true" : "false")">
 
-    <section class="gp-panel gp-pos__catalog" aria-labelledby="pos-find">
-        <div class="gp-panel__header gp-pos__search">
-            <h2 id="pos-find" class="gp-visually-hidden">Find items</h2>
-            <label class="gp-visually-hidden" for="pos-q">Search or scan</label>
-            <input class="gp-input gp-pos__q" id="pos-q" type="search" autocomplete="off" placeholder="Scan a barcode, or search name / SKU  ( / )" data-gp-pos-q autofocus />
-            <label class="gp-visually-hidden" for="pos-category">Category</label>
-            <select class="gp-input" id="pos-category" data-gp-pos-category>
-                <option value="">All categories</option>
-                @foreach (var c in Model.Categories)
+    @* ---------- Catalogue ---------- *@
+    <section class="gp-pos__catalog" aria-labelledby="pos-catalog-title">
+        <h2 id="pos-catalog-title" class="gp-visually-hidden">Products</h2>
+        <div class="gp-pos__toolbar">
+            <div class="gp-pos__pills" role="group" aria-label="Item group" data-gp-pos-pills>
+                <button type="button" class="gp-pos__pill is-active" aria-pressed="true" data-group="">All</button>
+                @foreach (var group in Model.ItemGroups)
                 {
-                    <option value="@c.Id">@c.Name</option>
+                    <button type="button" class="gp-pos__pill" aria-pressed="false" data-group="@group.Id">@group.Name</button>
                 }
-            </select>
+                <span class="gp-pos__pill-indicator" aria-hidden="true" data-gp-pos-pill-indicator></span>
+            </div>
+            <div class="gp-pos__filters">
+                <div class="gp-pos__search">
+                    <icon name="search" />
+                    <label class="gp-visually-hidden" for="pos-q">Search items</label>
+                    <input class="gp-input" id="pos-q" type="search" autocomplete="off" placeholder="Search name, style code or SKU" data-gp-pos-q />
+                    <kbd class="gp-kbd">/</kbd>
+                </div>
+                <label class="gp-visually-hidden" for="pos-category">Category</label>
+                <select class="gp-input gp-pos__category" id="pos-category" data-gp-pos-category>
+                    <option value="">All categories</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+                <button type="button" class="gp-pos__switch" aria-pressed="false" data-gp-pos-instock>
+                    <span class="gp-pos__switch-track" aria-hidden="true"><span class="gp-pos__switch-thumb"></span></span>
+                    In stock only
+                </button>
+            </div>
         </div>
-        <div class="gp-panel__body gp-pos__results" data-gp-pos-results aria-live="polite">
-            <p class="gp-muted">Loading items…</p>
+
+        <div class="gp-pos__results" data-gp-pos-results aria-live="polite" aria-busy="true">
+            @for (var i = 0; i < 8; i++)
+            {
+                <div class="gp-pos__card gp-pos__card--skeleton" aria-hidden="true">
+                    <span class="gp-skeleton gp-skeleton--photo"></span>
+                    <span class="gp-skeleton gp-skeleton--line"></span>
+                    <span class="gp-skeleton gp-skeleton--line gp-skeleton--short"></span>
+                </div>
+            }
         </div>
     </section>
 
-    <section class="gp-panel gp-pos__cart" aria-labelledby="pos-cart">
-        <div class="gp-panel__header">
-            <h2 id="pos-cart">Cart</h2>
-            <div class="gp-pos__cart-actions">
-                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-held-toggle aria-expanded="false" aria-controls="pos-held">On hold (<span data-gp-pos-held-count>0</span>)</button>
-                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-hold>Hold</button>
-                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-clear>Clear</button>
+    @* ---------- Cart ---------- *@
+    <aside class="gp-pos__cart" aria-labelledby="pos-cart-title" id="pos-cart">
+        <div class="gp-pos__cart-head">
+            <h2 id="pos-cart-title">Current sale <span class="gp-pos__cart-count" data-gp-pos-cart-count></span></h2>
+            <div class="gp-pos__customer">
+                <icon name="user-round" />
+                <label class="gp-visually-hidden" for="pos-customer">Customer</label>
+                <input class="gp-pos__customer-input" id="pos-customer" type="search" autocomplete="off" placeholder="Walk-in customer · search name or mobile" data-gp-pos-customer />
+                <button type="button" class="gp-pos__customer-clear" data-gp-pos-customer-clear hidden aria-label="Back to walk-in customer"><icon name="x" /></button>
+                @if (Model.CanAddCustomers)
+                {
+                    <button type="button" class="gp-icon-button" data-gp-pos-customer-new aria-label="New customer" title="New customer"><icon name="user-round-plus" /></button>
+                }
+                <ul class="gp-pos__suggestions" data-gp-pos-customer-results hidden></ul>
             </div>
-        </div>
-
-        <div class="gp-panel__body gp-pos__hold-form" data-gp-pos-hold-form hidden>
-            <label class="gp-label" for="pos-hold-label">Note to recognise this sale (optional)</label>
-            <div class="gp-pos__customer-row">
-                <input class="gp-input" id="pos-hold-label" maxlength="60" autocomplete="off" placeholder="e.g. Lady in blue, trying on" data-gp-pos-hold-label />
-                <button type="button" class="gp-button gp-button--primary" data-gp-pos-hold-confirm>Hold sale</button>
-                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-hold-cancel>Cancel</button>
-            </div>
-            <p class="gp-hint">Held sales don't keep stock aside; prices and stock are checked again when you resume.</p>
-        </div>
-
-        <div class="gp-panel__body gp-pos__held" id="pos-held" data-gp-pos-held hidden>
-            <h3 class="gp-pos__heading">Sales on hold</h3>
-            <ul class="gp-pos__held-list" data-gp-pos-held-list></ul>
-        </div>
-
-        <div class="gp-panel__body gp-pos__customer">
-            <label class="gp-label" for="pos-customer">Customer</label>
-            <div class="gp-pos__customer-row">
-                <input class="gp-input" id="pos-customer" type="search" autocomplete="off" placeholder="Walk-in — search name or mobile to choose" data-gp-pos-customer />
-                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-customer-clear hidden>Walk-in</button>
-            </div>
-            <ul class="gp-pos__suggestions" data-gp-pos-customer-results hidden></ul>
-            <p class="gp-hint" data-gp-pos-customer-note>Walk-in customers pay in full.</p>
+            <p class="gp-pos__customer-note" data-gp-pos-customer-note>Walk-in customers pay in full.</p>
+            @if (Model.CanAddCustomers)
+            {
+                <form class="gp-pos__customer-form" data-gp-pos-customer-form hidden>
+                    <label class="gp-visually-hidden" for="pos-new-name">Customer name</label>
+                    <input class="gp-input" id="pos-new-name" maxlength="100" required placeholder="Name" data-gp-pos-new-name />
+                    <label class="gp-visually-hidden" for="pos-new-phone">Mobile number</label>
+                    <input class="gp-input" id="pos-new-phone" type="tel" inputmode="tel" maxlength="20" required placeholder="Mobile, e.g. 01712345678" data-gp-pos-new-phone />
+                    <button type="submit" class="gp-button gp-button--primary">Add</button>
+                    <button type="button" class="gp-button gp-button--ghost" data-gp-pos-customer-cancel>Cancel</button>
+                </form>
+            }
         </div>
 
         <div class="gp-pos__lines" data-gp-pos-lines>
-            <p class="gp-muted gp-pos__empty">Scan or pick items to start a sale.</p>
+            <div class="gp-pos__empty">
+                <icon name="shopping-cart" />
+                <p>Scan a barcode or tap a product to start a sale.</p>
+            </div>
         </div>
 
-        <div class="gp-panel__body gp-pos__money">
-            <div class="gp-pos__discount">
-                <label class="gp-label" for="pos-inv-discount">Invoice discount</label>
-                <div class="gp-pos__discount-row">
-                    <input class="gp-input" id="pos-inv-discount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" data-gp-pos-inv-discount />
-                    <label class="gp-visually-hidden" for="pos-inv-kind">Discount type</label>
-                    <select class="gp-input" id="pos-inv-kind" data-gp-pos-inv-kind>
-                        <option value="amount">৳</option>
-                        <option value="percent">%</option>
-                    </select>
-                </div>
-            </div>
-            <dl class="gp-pos__totals" data-gp-pos-totals>
+        <div class="gp-pos__summary">
+            <dl class="gp-pos__totals">
                 <dt>Subtotal</dt><dd data-total="subtotal">৳0.00</dd>
                 <dt>Discounts</dt><dd data-total="discount">৳0.00</dd>
                 <dt>VAT included</dt><dd data-total="tax">৳0.00</dd>
-                <dt class="gp-pos__grand">Total</dt><dd class="gp-pos__grand" data-total="grand">৳0.00</dd>
             </dl>
-            <p class="gp-alert gp-alert--warning gp-pos__override-note" data-gp-pos-override-note hidden>
-                A discount is above @Model.MaxDiscountPercent.ToString("0.##")%: a manager must approve it.
+            <div class="gp-pos__invoice-discount">
+                <label for="pos-inv-discount">Order discount</label>
+                <div class="gp-pos__segmented" role="group" aria-label="Discount type">
+                    <button type="button" aria-pressed="true" data-gp-pos-inv-kind="amount">৳</button>
+                    <button type="button" aria-pressed="false" data-gp-pos-inv-kind="percent">%</button>
+                </div>
+                <input class="gp-input" id="pos-inv-discount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" data-gp-pos-inv-discount />
+            </div>
+            <p class="gp-pos__note gp-pos__note--warning" data-gp-pos-override-note hidden>
+                Discounts above @maxDiscount% need a manager's approval at payment.
             </p>
+            <p class="gp-pos__note gp-pos__note--danger" role="alert" data-gp-pos-error hidden></p>
+            <div class="gp-pos__grand">
+                <span>Total</span>
+                <strong data-total="grand" aria-live="polite">৳0.00</strong>
+            </div>
+            <div class="gp-pos__actions">
+                <button type="button" class="gp-button gp-button--secondary" data-gp-pos-hold><icon name="pause" /> Hold</button>
+                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-clear><icon name="trash-2" /> Clear</button>
+            </div>
+            <button type="button" class="gp-pos__charge" data-gp-pos-charge disabled>
+                <span>Charge</span>
+                <strong data-total="charge">৳0.00</strong>
+                <kbd class="gp-kbd gp-kbd--on-accent">F9</kbd>
+            </button>
         </div>
+    </aside>
 
-        <div class="gp-panel__body gp-pos__pay">
-            <h3 class="gp-pos__heading">Payment</h3>
-            <div data-gp-pos-tenders></div>
-            <button type="button" class="gp-button gp-button--ghost" data-gp-pos-add-tender>+ Add another payment</button>
-            <dl class="gp-pos__totals">
-                <dt>Paid</dt><dd data-total="paid">৳0.00</dd>
-                <dt data-change-label>Change</dt><dd data-total="change">৳0.00</dd>
+    <a class="gp-pos__cart-jump" href="#pos-cart" data-gp-pos-cart-jump hidden>
+        <icon name="shopping-cart" /> <span data-gp-pos-jump-count>0 items</span> <strong data-total="jump">৳0.00</strong>
+    </a>
+
+    @* ---------- Choosing a size and colour ---------- *@
+    <dialog class="gp-dialog gp-pos-variant" data-gp-pos-variant aria-labelledby="pos-variant-title">
+        <form method="dialog" class="gp-dialog__close-form">
+            <button class="gp-icon-button gp-dialog__close" aria-label="Close"><icon name="x" /></button>
+        </form>
+        <div class="gp-pos-variant__head">
+            <div class="gp-pos-variant__photo" data-variant="photo"></div>
+            <div>
+                <h2 id="pos-variant-title" data-variant="name"></h2>
+                <p class="gp-pos-variant__meta" data-variant="meta"></p>
+                <p class="gp-pos-variant__price" data-variant="price"></p>
+            </div>
+        </div>
+        <fieldset class="gp-pos-variant__group">
+            <legend>Colour <span data-variant="colour-name"></span></legend>
+            <div class="gp-pos-variant__swatches" data-variant="colours"></div>
+        </fieldset>
+        <fieldset class="gp-pos-variant__group">
+            <legend>Size</legend>
+            <div class="gp-pos-variant__sizes" data-variant="sizes"></div>
+        </fieldset>
+        <div class="gp-pos-variant__foot">
+            <div class="gp-stepper" role="group" aria-label="Quantity">
+                <button type="button" aria-label="One fewer" data-variant="less"><icon name="minus" /></button>
+                <input type="number" min="1" step="1" inputmode="numeric" value="1" aria-label="Quantity" data-variant="qty" />
+                <button type="button" aria-label="One more" data-variant="more"><icon name="plus" /></button>
+            </div>
+            <button type="button" class="gp-button gp-button--primary gp-pos-variant__add" data-variant="add" disabled>Add to sale</button>
+        </div>
+    </dialog>
+
+    @* ---------- Payment ---------- *@
+    <dialog class="gp-dialog gp-pos-pay" data-gp-pos-pay aria-labelledby="pos-pay-title">
+        <div class="gp-pos-pay__taking" data-pay="taking">
+            <form method="dialog" class="gp-dialog__close-form">
+                <button class="gp-icon-button gp-dialog__close" aria-label="Close"><icon name="x" /></button>
+            </form>
+            <p class="gp-pos-pay__label" id="pos-pay-title">Amount due</p>
+            <p class="gp-pos-pay__due" data-pay="due">৳0.00</p>
+            <p class="gp-pos-pay__customer" data-pay="customer"></p>
+
+            <div class="gp-pos-pay__methods" role="group" aria-label="Payment method" data-pay="methods">
+                @foreach (var m in Model.PaymentMethods)
+                {
+                    <button type="button" class="gp-pos-pay__method" aria-pressed="false"
+                            data-method="@m.Id" data-icon="@(m.IsCash ? "banknote" : m.Code == "CARD" ? "credit-card" : m.Code == "BANK" ? "building-2" : "smartphone")" data-cash="@(m.IsCash ? "true" : "false")" data-ref="@(m.RequiresReference ? "true" : "false")">
+                        <icon name="@(m.IsCash ? "banknote" : m.Code == "CARD" ? "credit-card" : m.Code == "BANK" ? "building-2" : "smartphone")" />
+                        <span>@m.Name</span>
+                    </button>
+                }
+            </div>
+
+            <div class="gp-pos-pay__tenders" data-pay="tenders"></div>
+            <div class="gp-pos-pay__quick" data-pay="quick" aria-label="Quick cash amounts"></div>
+            <button type="button" class="gp-button gp-button--ghost gp-pos-pay__split" data-pay="split"><icon name="plus" /> Split payment</button>
+
+            <dl class="gp-pos-pay__balance">
+                <dt>Paid</dt><dd data-pay="paid">৳0.00</dd>
+                <dt data-pay="change-label">Change</dt><dd data-pay="change">৳0.00</dd>
             </dl>
-            <div class="gp-pos__override" data-gp-pos-override hidden>
-                <p class="gp-hint">Manager approval for the discount:</p>
-                <label class="gp-visually-hidden" for="pos-mgr">Manager login</label>
+
+            <div class="gp-pos-pay__override" data-pay="override" hidden>
+                <p>A discount is above @maxDiscount%. A manager signs it off here:</p>
+                <label class="gp-visually-hidden" for="pos-mgr">Manager username</label>
                 <input class="gp-input" id="pos-mgr" autocomplete="off" placeholder="Manager username" data-gp-pos-mgr />
                 <label class="gp-visually-hidden" for="pos-mgr-pass">Manager password</label>
                 <input class="gp-input" id="pos-mgr-pass" type="password" autocomplete="off" placeholder="Password" data-gp-pos-mgr-pass />
             </div>
-            <div class="gp-alert gp-alert--danger" role="alert" data-gp-pos-error hidden></div>
-            <button type="button" class="gp-button gp-button--primary gp-pos__complete" data-gp-pos-complete disabled>Complete sale (F9)</button>
+            <p class="gp-pos__note gp-pos__note--danger" role="alert" data-pay="error" hidden></p>
+            <button type="button" class="gp-pos__charge gp-pos__charge--confirm" data-pay="confirm">
+                <span>Complete sale</span>
+                <kbd class="gp-kbd gp-kbd--on-accent">Enter</kbd>
+            </button>
         </div>
-    </section>
 
-    <div class="gp-pos__done" data-gp-pos-done hidden role="status" aria-live="assertive">
-        <div class="gp-panel gp-pos__done-card">
-            <div class="gp-panel__body">
-                <h2>Sale complete</h2>
-                <p class="gp-pos__invoice" data-done="invoice"></p>
-                <dl class="gp-pos__totals">
-                    <dt>Total</dt><dd data-done="total"></dd>
-                    <dt>Paid</dt><dd data-done="paid"></dd>
-                    <dt>Due</dt><dd data-done="due"></dd>
-                    <dt class="gp-pos__grand">Change to give</dt><dd class="gp-pos__grand" data-done="change"></dd>
-                </dl>
-                <div class="gp-pos__done-actions">
-                    <a class="gp-button gp-button--secondary" data-done="print" href="#" target="_blank" rel="noopener">Print receipt</a>
-                    <button type="button" class="gp-button gp-button--primary" data-gp-pos-new>New sale (Enter)</button>
-                </div>
+        <div class="gp-pos-pay__done" data-pay="done" hidden role="status">
+            <span class="gp-pos-pay__tick" aria-hidden="true"><icon name="check" /></span>
+            <h2>Sale complete</h2>
+            <p class="gp-pos-pay__invoice" data-done="invoice"></p>
+            <p class="gp-pos-pay__label" data-done="change-label">Change to give</p>
+            <p class="gp-pos-pay__due" data-done="change"></p>
+            <dl class="gp-pos-pay__balance">
+                <dt>Total</dt><dd data-done="total"></dd>
+                <dt>Paid</dt><dd data-done="paid"></dd>
+                <dt>On credit</dt><dd data-done="due"></dd>
+            </dl>
+            <div class="gp-pos-pay__done-actions">
+                <a class="gp-button gp-button--secondary" data-done="print" href="#" target="_blank" rel="noopener"><icon name="printer" /> Print receipt</a>
+                <button type="button" class="gp-button gp-button--primary" data-gp-pos-new>New sale <kbd class="gp-kbd gp-kbd--on-accent">Enter</kbd></button>
             </div>
         </div>
-    </div>
+    </dialog>
+
+    @* ---------- Sales on hold ---------- *@
+    <dialog class="gp-dialog gp-dialog--drawer gp-pos-held" data-gp-pos-held aria-labelledby="pos-held-title">
+        <div class="gp-pos-held__head">
+            <h2 id="pos-held-title">Sales on hold</h2>
+            <form method="dialog"><button class="gp-icon-button" aria-label="Close"><icon name="x" /></button></form>
+        </div>
+        <p class="gp-pos-held__hint">Held sales don't keep stock aside. Prices and stock are checked again when you resume.</p>
+        <ul class="gp-pos-held__list" data-gp-pos-held-list></ul>
+    </dialog>
+
+    <dialog class="gp-dialog gp-pos-hold" data-gp-pos-hold-dialog aria-labelledby="pos-hold-title">
+        <form class="gp-pos-hold__form" data-gp-pos-hold-form>
+            <h2 id="pos-hold-title">Hold this sale</h2>
+            <label class="gp-label" for="pos-hold-label">A note to recognise it (optional)</label>
+            <input class="gp-input" id="pos-hold-label" maxlength="60" autocomplete="off" placeholder="e.g. Lady in blue, trying on" data-gp-pos-hold-label />
+            <div class="gp-pos-hold__actions">
+                <button type="button" class="gp-button gp-button--ghost" data-gp-pos-hold-cancel>Cancel</button>
+                <button type="submit" class="gp-button gp-button--primary">Hold sale</button>
+            </div>
+        </form>
+    </dialog>
 
     <template data-gp-pos-tender-template>
-        <div class="gp-pos__tender" data-tender>
-            <label class="gp-visually-hidden">Payment method</label>
-            <select class="gp-input" data-tender-method>
-                @foreach (var m in Model.PaymentMethods)
-                {
-                    <option value="@m.Id" data-cash="@(m.IsCash ? "true" : "false")" data-ref="@(m.RequiresReference ? "true" : "false")">@m.Name</option>
-                }
-            </select>
+        <div class="gp-pos-pay__tender" data-tender>
+            <span class="gp-pos-pay__tender-method" data-tender-name></span>
             <label class="gp-visually-hidden">Amount</label>
-            <input class="gp-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount" data-tender-amount />
+            <div class="gp-pos-pay__amount">
+                <span aria-hidden="true">৳</span>
+                <input type="number" min="0" step="0.01" inputmode="decimal" data-tender-amount />
+            </div>
             <label class="gp-visually-hidden">Reference</label>
-            <input class="gp-input" autocomplete="off" placeholder="TrxID / slip no." data-tender-ref hidden />
-            <button type="button" class="gp-icon-button" aria-label="Remove payment" data-tender-remove><icon name="x" /></button>
+            <input class="gp-input gp-pos-pay__ref" autocomplete="off" placeholder="TrxID / slip no." data-tender-ref hidden />
+            <button type="button" class="gp-icon-button" aria-label="Remove this payment" data-tender-remove><icon name="x" /></button>
         </div>
     </template>
 </div>

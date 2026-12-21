@@ -28,14 +28,15 @@ public sealed class PosController(PosQueryService pos, CheckoutService checkout,
 
         var policy = await settings.GetPricingPolicyAsync(cancellationToken);
         return View(new PosPageViewModel(session, await pos.CategoriesAsync(cancellationToken), await pos.PaymentMethodsAsync(cancellationToken),
-            policy.MaxDiscountPercent, User.HasClaim(AppClaimTypes.Permission, Permissions.Sales.DiscountOverride)));
+            policy.MaxDiscountPercent, User.HasClaim(AppClaimTypes.Permission, Permissions.Sales.DiscountOverride),
+            await pos.ItemGroupsAsync(cancellationToken), User.HasClaim(AppClaimTypes.Permission, Permissions.Parties.CustomersManage)));
     }
 
     [HttpGet("products")]
     [Authorize(Policy = Permissions.Sales.Pos)]
-    public async Task<IActionResult> Products(string? q, int? categoryId, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Products(string? q, int? categoryId, int? itemGroupId, bool inStock, CancellationToken cancellationToken) =>
         await pos.MySessionAsync(cancellationToken) is { } session
-            ? Json(await pos.SearchAsync(session.WarehouseId, q, categoryId, cancellationToken))
+            ? Json(await pos.SearchAsync(session.WarehouseId, new PosSearch(q, categoryId, itemGroupId, inStock), cancellationToken))
             : Problem("Open a register before selling.", statusCode: StatusCodes.Status409Conflict);
 
     [HttpGet("scan")]

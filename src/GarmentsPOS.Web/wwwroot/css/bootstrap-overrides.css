@@ -9,15 +9,19 @@
     --bs-border-color: var(--gp-border);
     --bs-border-radius: var(--gp-radius-sm);
     --bs-border-radius-lg: var(--gp-radius-lg);
-    --bs-primary: var(--gp-blue);
-    --bs-primary-rgb: 37, 99, 235;
-    --bs-link-color: var(--gp-blue);
-    --bs-link-color-rgb: 37, 99, 235;
-    --bs-link-hover-color: var(--gp-blue-hover);
+    --bs-primary: var(--gp-accent);
+    --bs-primary-rgb: var(--gp-accent-rgb);
+    --bs-link-color: var(--gp-accent);
+    --bs-link-color-rgb: var(--gp-accent-rgb);
+    --bs-link-hover-color: var(--gp-accent-hover);
     --bs-success: var(--gp-success);
     --bs-warning: var(--gp-warning);
     --bs-danger: var(--gp-danger);
-    --bs-focus-ring-color: rgba(37, 99, 235, 0.35);
+    --bs-tertiary-bg: var(--gp-surface-muted);
+    --bs-secondary-bg: var(--gp-surface-muted);
+    --bs-emphasis-color: var(--gp-text);
+    --bs-heading-color: var(--gp-text);
+    --bs-focus-ring-color: rgba(var(--gp-accent-rgb), 0.35);
 }
 
 .btn {
@@ -28,21 +32,21 @@
 }
 
 .btn-primary {
-    --bs-btn-bg: var(--gp-blue);
-    --bs-btn-border-color: var(--gp-blue);
-    --bs-btn-hover-bg: var(--gp-blue-hover);
-    --bs-btn-hover-border-color: var(--gp-blue-hover);
-    --bs-btn-active-bg: var(--gp-blue-hover);
-    --bs-btn-active-border-color: var(--gp-blue-hover);
+    --bs-btn-bg: var(--gp-accent);
+    --bs-btn-border-color: var(--gp-accent);
+    --bs-btn-hover-bg: var(--gp-accent-hover);
+    --bs-btn-hover-border-color: var(--gp-accent-hover);
+    --bs-btn-active-bg: var(--gp-accent-hover);
+    --bs-btn-active-border-color: var(--gp-accent-hover);
 }
 
 .dropdown-menu {
     --bs-dropdown-border-color: var(--gp-border);
     --bs-dropdown-border-radius: var(--gp-radius);
     --bs-dropdown-font-size: var(--gp-text-base);
-    --bs-dropdown-link-active-bg: var(--gp-blue);
+    --bs-dropdown-link-active-bg: var(--gp-accent);
     --bs-dropdown-padding-y: var(--gp-space-2);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    box-shadow: var(--gp-shadow-menu);
 }
 
 .table {
