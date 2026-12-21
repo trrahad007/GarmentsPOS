@@ -31,6 +31,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.HasIndex(p => p.PaymentNumber).IsUnique();
         builder.HasIndex(p => new { p.SupplierId, p.PaidAt });
+        builder.HasIndex(p => p.BusinessDate); // date-range reports (QA-04)
         builder.HasIndex(p => new { p.CustomerId, p.PaidAt });
         builder.HasIndex(p => p.CashRegisterSessionId);
         builder.HasIndex(p => new { p.PaymentMethodId, p.TransactionReference });

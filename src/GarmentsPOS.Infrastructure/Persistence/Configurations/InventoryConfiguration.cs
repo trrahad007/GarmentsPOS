@@ -41,6 +41,7 @@ internal sealed class StockTransactionConfiguration : IEntityTypeConfiguration<S
         builder.HasOne(t => t.Warehouse).WithMany().HasForeignKey(t => t.WarehouseId).OnDelete(DeleteBehavior.ClientNoAction);
         builder.HasIndex(t => new { t.VariantId, t.WarehouseId, t.OccurredAt });
         builder.HasIndex(t => new { t.SourceType, t.SourceId });
+        builder.HasIndex(t => t.OccurredAt); // movements in a date range across all items (QA-04)
     }
 }
 
@@ -110,6 +111,7 @@ internal sealed class StockAdjustmentConfiguration : IEntityTypeConfiguration<St
         builder.HasMany(a => a.Lines).WithOne(l => l.StockAdjustment).HasForeignKey(l => l.StockAdjustmentId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(a => a.AdjustmentNumber).IsUnique();
         builder.HasIndex(a => new { a.Status, a.RequestedAt });
+        builder.HasIndex(a => a.ApprovedAt); // profit and loss: adjustments approved in a range (QA-04)
     }
 }
 

@@ -26,6 +26,9 @@ public class SqliteWebApplicationFactory : WebApplicationFactory<Program>
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    /// <summary>The in-memory database's connection, so tests can count the SQL commands this app instance runs (QA-04).</summary>
+    internal SqliteConnection Connection => _connection;
+
     /// <summary>Per-IP sign-in attempts allowed per minute (high by default so tests don't trip it).</summary>
     protected virtual int LoginAttemptsPerMinute => 1000;
 

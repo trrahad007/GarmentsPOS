@@ -902,6 +902,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BusinessDate");
+
                     b.HasIndex("CashRegisterSessionId");
 
                     b.HasIndex("PaymentNumber")
@@ -1220,6 +1222,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                     b.HasIndex("AdjustmentNumber")
                         .IsUnique();
 
+                    b.HasIndex("ApprovedAt");
+
                     b.HasIndex("RejectionReasonId");
 
                     b.HasIndex("WarehouseId");
@@ -1351,6 +1355,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OccurredAt");
 
                     b.HasIndex("WarehouseId");
 
@@ -1853,6 +1859,10 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PurchaseOrderId");
 
+                    b.HasIndex("ReceivedAt");
+
+                    b.HasIndex("ReceivedOn");
+
                     b.HasIndex("WarehouseId");
 
                     b.HasIndex("SupplierId", "ReceivedAt");
@@ -2048,6 +2058,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrderDate");
+
                     b.HasIndex("PoNumber")
                         .IsUnique();
 
@@ -2202,6 +2214,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApprovedAt");
 
                     b.HasIndex("GoodsReceiptId");
 
@@ -2376,6 +2390,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UX_CashRegisterSessions_OpenRegister")
                         .HasFilter("[Status] = 'Open'");
+
+                    b.HasIndex("ClosedAt");
 
                     b.HasIndex("OpenedByEmployeeId")
                         .IsUnique()
@@ -2627,6 +2643,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CancelledAt");
+
                     b.HasIndex("CashRegisterSessionId");
 
                     b.HasIndex("IdempotencyKey")
@@ -2824,6 +2842,8 @@ namespace GarmentsPOS.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApprovedAt");
 
                     b.HasIndex("CustomerId");
 
