@@ -42,4 +42,19 @@ public sealed class ReportDatabaseTests(SqlServerFixture sqlServer)
         Assert.True(result.Value.ShowsMoneyOwed);
         AmbientUser.Current = null;
     }
+
+    [Fact]
+    public async Task Inventory_report_runs_on_SQL_Server()
+    {
+        await using var provider = SqlServerServices.Build(sqlServer.RequireConnectionString(), "inventoryreport", new AmbientUser());
+        await provider.InitializeDatabaseAsync("GarmentsDev2026", _ct);
+        AmbientUser.Current = new StaffUser("manager", 0, RolePermissionMap.For(Roles.Manager).ToHashSet(StringComparer.Ordinal));
+        await using var scope = provider.CreateAsyncScope();
+
+        var result = await scope.ServiceProvider.GetRequiredService<InventoryReportService>().GetAsync(new InventoryReportQuery(DateRangePreset.Last30Days), _ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(result.Value.ByWarehouse.Sum(w => w.Units), result.Value.ByCategory.Sum(c => c.Units));
+        AmbientUser.Current = null;
+    }
 }

@@ -98,8 +98,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | DSH-05 | Inventory officer dashboard | M | PUR-04 | Done (PR #42) |
 | RPT-01 | Daily / monthly sales reports | M | DSH-01 | Done (PR #41) |
 | RPT-02 | Profit & loss | M | FIN-04 | Done (PR #39) |
-| RPT-03 | Purchase and supplier reports | M | FIN-03 | InReview (PR #54) |
-| RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Todo |
+| RPT-03 | Purchase and supplier reports | M | FIN-03 | Done (PR #54) |
+| RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | InReview (PR #55) |
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Todo |
 | RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Todo |
 | SYS-01 | Audit log viewer | M | FND-03 | Done (PR #48) |

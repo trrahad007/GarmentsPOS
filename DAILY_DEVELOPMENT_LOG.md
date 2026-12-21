@@ -279,3 +279,5 @@
   - **Branch:** `claude/purchasing-report` · commit `e59422a` · PR [#54](https://github.com/trrahad007/GarmentsPOS/pull/54)
   - **Build:** 0 warnings. **Tests:** local 1222 passed / 19 skipped; **CI 1241/1241 passed**, including SQL Server.
   - **Next task:** RPT-04 inventory reports.
+- **13:16:** Merged PR #54 (`68f8c39`) after CI and started RPT-04 on `claude/inventory-report`.
+- **13:28:** Completed **RPT-04** inventory report: stock value at cost and selling price by warehouse and category, movements by type in the range, items not sold in the range (completed sales only), refused/damaged goods waiting. The browser check showed "last sold" from the ledger would count cancelled sales; switched to completed sale lines.
