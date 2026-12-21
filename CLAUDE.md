@@ -87,6 +87,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 ## Stock ledger (INV-01)
 - Move stock only through `StockService.IncreaseAsync` / `DecreaseAsync(new StockMovement(variantId, warehouseId, qty, StockTransactionType.X, StockSourceType.Y, sourceId, lineId, unitCost))`. Open the transaction that saves your document first (the service throws without one), go through lines ordered by `VariantId`, and roll back if any line returns `stock.insufficient`.
 - Each call saves the context (your pending changes too); nothing is final until you commit.
+- `LedgerReconciliationTests` (QA-03) runs one shop day through every stock and money flow with the real services and checks the health check plus hand-worked balances (stock per warehouse, customer due, supplier owed, drawer). A new flow that moves stock or money should get a step there.
 - `StockTransaction` is `IAppendOnly`: never update or delete it; correct mistakes with a reversing movement. `StockWriterTests` fails if any other file writes `StockBalances`/`StockTransactions`.
 - Warehouses `MAIN` (default, sellable) and `BACK` come from `ReferenceDataSeeder`.
 - Opening stock: `OpeningStockService` (permission `inventory.opening`, Admin/Manager). Allowed until the first `Sale` movement, once per variant and warehouse; unit costs update `ProductVariant.AverageCost` (weighted across warehouses). Demo catalog + stock: `DemoCatalogSeeder` (Development only, idempotent by style code).
