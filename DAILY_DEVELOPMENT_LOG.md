@@ -276,3 +276,6 @@
 
 - **13:01:** The owner asked to continue. Started RPT-03 on `claude/purchasing-report` from `develop` (`977a49a`).
 - **13:09:** Completed **RPT-03** purchasing report: `PurchasingReportService` and `Reports/Purchasing` (orders, goods accepted, refused units and reasons, late deliveries, returns; paid and owed now only for finance roles; per-supplier table with drill-down to one supplier). Unit tests, page tests and a SQL Server query test.
+  - **Branch:** `claude/purchasing-report` · commit `e59422a` · PR [#54](https://github.com/trrahad007/GarmentsPOS/pull/54)
+  - **Build:** 0 warnings. **Tests:** local 1222 passed / 19 skipped; **CI 1241/1241 passed**, including SQL Server.
+  - **Next task:** RPT-04 inventory reports.
