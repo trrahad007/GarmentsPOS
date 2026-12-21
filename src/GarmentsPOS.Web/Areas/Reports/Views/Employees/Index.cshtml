@@ -1,0 +1,98 @@
+@using GarmentsPOS.Web.Areas.Reports.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model EmployeeSalesReportViewModel
+@{
+    var r = Model.Report;
+    var q = Model.Query;
+    ViewData["Title"] = "Employee sales";
+    ViewData["Subtitle"] = r is null ? "Sales, returns, discounts and register counts by salesperson." : $"{DateRangeFilter.Describe(r.Range)} · amounts exclude VAT";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Reports"), new("Employee sales") };
+    string Percent(decimal? p) => p is { } v ? $"{v}%" : "—";
+}
+
+<section class="gp-panel">
+    <partial name="_DateRangeFilter" model='new DateRangeFilter(q.Preset, r?.Range, "emp")' />
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors) { <li>@error</li> }
+        </ul>
+    </div>
+}
+
+@if (r is not null && !r.HasActivity)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("users", "Nothing to report for these dates", "No sales, returns, cancellations or register closings between these dates.")' />
+    </section>
+}
+else if (r is not null)
+{
+    <section class="gp-panel" aria-label="Totals">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Net sales</div>
+                <div class="gp-figure__value">@Money.Format(r.NetSales)</div>
+                <div class="gp-figure__note">@r.Sales sale@(r.Sales == 1 ? "" : "s"), after @Money.Format(r.ReturnsValue) returns</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Discounts given</div>
+                <div class="gp-figure__value">@Money.Format(r.Discounts)</div>
+                <div class="gp-figure__note">As given at the till, VAT included</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Register over / short</div>
+                <div class="gp-figure__value">@Money.Format(r.CashVariance)</div>
+                <div class="gp-figure__note">Counted − expected, sessions closed in range</div>
+            </div>
+            @if (r.ShowsProfit)
+            {
+                <div class="gp-figure">
+                    <div class="gp-figure__label">Gross profit</div>
+                    <div class="gp-figure__value">@Money.Format(r.GrossProfit ?? 0m)</div>
+                    <div class="gp-figure__note">At recorded costs</div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="emp-table">
+        <div class="gp-panel__header"><h2 id="emp-table">By salesperson</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Salesperson</th>
+                        <th scope="col" class="gp-num">Sales</th>
+                        <th scope="col" class="gp-num">Net sales</th>
+                        <th scope="col" class="gp-num">Average sale</th>
+                        <th scope="col" class="gp-num">Returns</th>
+                        <th scope="col" class="gp-num">Discounts</th>
+                        <th scope="col" class="gp-num">Cancelled</th>
+                        <th scope="col" class="gp-num">Over / short</th>
+                        @if (r.ShowsProfit) { <th scope="col" class="gp-num">Gross profit</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in r.Employees)
+                    {
+                        <tr>
+                            <td>@e.Name <span class="gp-muted">@e.Code</span></td>
+                            <td class="gp-num">@e.Sales<br /><span class="gp-muted">@e.Units.ToString("N0") items</span></td>
+                            <td class="gp-num">@Money.Format(e.NetSales)</td>
+                            <td class="gp-num">@(e.AverageSale is { } avg ? Money.Format(avg) : "—")</td>
+                            <td class="gp-num">@Money.Format(e.ReturnsValue)<br /><span class="gp-muted">@e.Returns · @Percent(e.ReturnRatePercent)</span></td>
+                            <td class="gp-num">@Money.Format(e.Discounts)@if (e.OverrideSales > 0) {<br /><span class="gp-muted">@e.OverrideSales with approval</span>}</td>
+                            <td class="gp-num">@e.CancelledSales</td>
+                            <td class="gp-num">@(e.SessionsClosed == 0 ? "—" : Money.Format(e.CashVariance))@if (e.SessionsClosed > 0) {<br /><span class="gp-muted">@e.SessionsClosed session@(e.SessionsClosed == 1 ? "" : "s")</span>}</td>
+                            @if (r.ShowsProfit) { <td class="gp-num">@Money.Format(e.GrossProfit ?? 0m)</td> }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
