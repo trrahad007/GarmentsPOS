@@ -113,8 +113,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## Quality and release
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| QA-01 | Authorization matrix integration tests (all roles × all areas) | M | all modules | InReview (PR #58) |
-| QA-02 | Supplier isolation tests | M | SUP-03 | Todo |
+| QA-01 | Authorization matrix integration tests (all roles × all areas) | M | all modules | Done (PR #58) |
+| QA-02 | Supplier isolation tests | M | SUP-03 | InReview (PR #59) |
 | QA-03 | Ledger and payment reconciliation tests | M | RET-02 | Todo |
 | QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | Todo |
 | QA-05 | Responsive and print review | M | all UI | Todo |

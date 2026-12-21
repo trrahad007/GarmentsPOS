@@ -299,3 +299,5 @@
   - **Branch:** `claude/authorization-matrix` · commit `4b08a1b` · PR [#58](https://github.com/trrahad007/GarmentsPOS/pull/58)
   - **Build:** 0 warnings. **Tests:** local 1260 passed / 21 skipped; **CI 1281/1281 passed**, including SQL Server.
   - **Next task:** QA-02 supplier isolation tests.
+- **14:20:** Merged PR #58 (`e2dd643`) after CI and started QA-02 on `claude/supplier-isolation`.
+- **14:27:** Completed **QA-02** supplier isolation suite. First run flagged two things, both in the test, not the app: the search box echoing the typed text, and a return's reason/dispatch reference, which the portal shows to the supplier by design (SUP-03). No leak found.
