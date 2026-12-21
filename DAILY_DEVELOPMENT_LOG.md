@@ -335,3 +335,6 @@
   - **Browser check, light and dark:** catalogue, picker, cart, payment and a completed sale (INV-2026-000001 in the preview), dashboard, sign-in, tablet and phone.
   - **Bugs found and fixed on the way:** product cards clipped by the scrolling grid (rows now `max-content`); the photo collapsing inside a flex button; Enter after a quick-cash tap pressed that button instead of completing the sale; adding an item on a phone scrolled the page to the cart; the sign-in brand panel turned grey in dark mode.
   - **Responsive sweep:** clean on all 86 menu pages.
+  - **Branch:** `claude/pos-redesign` · commit `de046f8` · PR [#64](https://github.com/trrahad007/GarmentsPOS/pull/64)
+  - **Build:** 0 warnings. **Tests:** local 1305 passed / 21 skipped; **CI 1326/1326 passed**, including SQL Server.
+  - **Next task:** PUR-04b evidence photos on goods receipt lines and rejections (reuses IFileStorage).
