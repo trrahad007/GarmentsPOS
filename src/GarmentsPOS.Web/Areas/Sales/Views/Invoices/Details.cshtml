@@ -86,7 +86,7 @@
                 @foreach (var line in s.Lines)
                 {
                     <tr>
-                        <td>@line.ProductName <span class="gp-muted gp-cell-note">@line.Sku</span></td>
+                        <td>@line.ProductName <span class="gp-muted gp-cell-note"><code>@line.Sku</code></span></td>
                         <td>@InvoiceLabels.Variant(line)</td>
                         <td class="gp-num">@line.Quantity@if (line.QuantityReturned > 0) { <span class="gp-muted gp-cell-note">@line.QuantityReturned returned</span> }</td>
                         <td class="gp-num">@Money.Format(line.UnitPrice)</td>
@@ -188,7 +188,7 @@
                     {
                         var (returnText, returnBadge) = ReturnLabels.Status(r.Status);
                         <tr>
-                            <td><a class="gp-link gp-nowrap" asp-controller="Returns" asp-action="Details" asp-route-id="@r.Id">@r.ReturnNumber</a></td>
+                            <td><a class="gp-link gp-nowrap" asp-controller="Returns" asp-action="Details" asp-route-id="@r.Id"><code>@r.ReturnNumber</code></a></td>
                             <td class="gp-nowrap">@r.ReturnAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
                             <td class="gp-num">@r.Quantity</td>
                             <td class="gp-num">@Money.Format(r.RefundTotal)</td>

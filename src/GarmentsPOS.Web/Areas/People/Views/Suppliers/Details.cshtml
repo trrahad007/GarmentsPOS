@@ -149,7 +149,7 @@
                         @foreach (var r in account.OpenReceipts)
                         {
                             <tr>
-                                <td><a class="gp-link gp-nowrap" asp-area="Purchasing" asp-controller="Receipts" asp-action="Details" asp-route-id="@r.GoodsReceiptId">@r.GrnNumber</a></td>
+                                <td><a class="gp-link gp-nowrap" asp-area="Purchasing" asp-controller="Receipts" asp-action="Details" asp-route-id="@r.GoodsReceiptId"><code>@r.GrnNumber</code></a></td>
                                 <td>@(r.SupplierInvoiceNumber ?? "—")</td>
                                 <td class="gp-nowrap">@r.ReceivedAtLocal.ToString("d MMM yyyy")</td>
                                 <td class="gp-num">@Money.Format(r.AcceptedTotal)</td>

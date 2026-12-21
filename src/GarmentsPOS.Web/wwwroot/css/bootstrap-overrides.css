@@ -21,11 +21,13 @@
     --bs-secondary-bg: var(--gp-surface-muted);
     --bs-emphasis-color: var(--gp-text);
     --bs-heading-color: var(--gp-text);
-    --bs-focus-ring-color: rgba(var(--gp-accent-rgb), 0.35);
+    --bs-focus-ring-color: rgba(var(--gp-accent-rgb), 0.32);
+    --bs-font-monospace: var(--gp-font-mono);
+    --bs-code-color: inherit;
 }
 
 .btn {
-    --bs-btn-font-weight: 600;
+    --bs-btn-font-weight: 500;
     --bs-btn-border-radius: var(--gp-radius-sm);
     --bs-btn-padding-x: var(--gp-space-4);
     --bs-btn-padding-y: var(--gp-space-2);
@@ -45,6 +47,9 @@
     --bs-dropdown-border-radius: var(--gp-radius);
     --bs-dropdown-font-size: var(--gp-text-base);
     --bs-dropdown-link-active-bg: var(--gp-accent);
+    --bs-dropdown-link-hover-bg: var(--gp-hover-wash);
+    --bs-dropdown-bg: var(--gp-surface);
+    --bs-dropdown-link-color: var(--gp-text);
     --bs-dropdown-padding-y: var(--gp-space-2);
     box-shadow: var(--gp-shadow-menu);
 }

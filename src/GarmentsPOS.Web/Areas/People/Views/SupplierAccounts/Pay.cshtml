@@ -97,7 +97,7 @@ else
                     @foreach (var r in a.OpenReceipts)
                     {
                         <tr>
-                            <td class="gp-nowrap">@r.GrnNumber</td>
+                            <td class="gp-nowrap"><code>@r.GrnNumber</code></td>
                             <td>@(r.SupplierInvoiceNumber ?? "—")</td>
                             <td class="gp-nowrap">@r.ReceivedAtLocal.ToString("d MMM yyyy")</td>
                             <td class="gp-num">@Money.Format(r.AcceptedTotal)</td>

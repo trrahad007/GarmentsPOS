@@ -110,7 +110,7 @@ else if (r is not null)
                         <tr>
                             <td>
                                 <a class="gp-link" asp-action="Index" asp-route-preset="@q.Preset" asp-route-from="@q.From?.ToString("yyyy-MM-dd")" asp-route-to="@q.To?.ToString("yyyy-MM-dd")" asp-route-supplierId="@s.SupplierId">@s.Supplier</a>
-                                <span class="gp-muted">@s.Code</span>
+                                <span class="gp-muted"><code>@s.Code</code></span>
                             </td>
                             <td class="gp-num">@s.Orders</td>
                             <td class="gp-num">@Money.Format(s.Ordered)</td>

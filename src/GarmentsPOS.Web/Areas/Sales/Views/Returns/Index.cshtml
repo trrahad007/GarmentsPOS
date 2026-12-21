@@ -69,9 +69,9 @@
                     {
                         var (statusText, statusBadge) = ReturnLabels.Status(r.Status);
                         <tr>
-                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@r.Id">@r.ReturnNumber</a></td>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@r.Id"><code>@r.ReturnNumber</code></a></td>
                             <td class="gp-nowrap">@r.ReturnAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
-                            <td class="gp-nowrap">@r.InvoiceNumber</td>
+                            <td class="gp-nowrap"><code>@r.InvoiceNumber</code></td>
                             <td>@(r.CustomerName ?? "Walk-in")</td>
                             <td>@(r.ProcessedBy ?? "—")</td>
                             <td class="gp-num">@r.Quantity</td>

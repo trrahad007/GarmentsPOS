@@ -27,7 +27,7 @@ public static class DashboardCharts
         series = new object[]
         {
             new { label = "Net revenue", data = days.Select(d => d.NetRevenue), tone = "blue", kind = "bar" },
-            new { label = "Gross profit", data = days.Select(d => d.GrossProfit), tone = "success", kind = "line" },
+            new { label = "Gross profit", data = days.Select(d => d.GrossProfit), tone = "ink", kind = "line" },
         },
     });
 }

@@ -1,5 +1,5 @@
 // Dashboard charts (DSH-02). Each <canvas data-gp-chart="…json…"> describes one chart:
-// { "type": "bar", "labels": [...], "series": [{ "label": "...", "data": [...], "tone": "blue" | "success" | "navy", "kind": "bar" | "line" }],
+// { "type": "bar", "labels": [...], "series": [{ "label": "...", "data": [...], "tone": "blue" | "ink" | "success" | "navy", "kind": "bar" | "line" }],
 //   "money": true }. Colours come from tokens.css so charts follow the design system; no data is invented here.
 (function () {
     "use strict";
@@ -16,14 +16,18 @@
 
     // Colours are read again on every draw, so charts follow the light/dark theme (theme.js sends "gp:themechange").
     function draw() {
+    // One accent per chart (the lead series); everything else is ink or a status colour that means something.
     var tones = {
-        blue: token("--gp-accent", "#4f46e5"),
-        success: token("--gp-success", "#15803d"),
-        navy: token("--gp-navy", "#0f1f3d"),
-        warning: token("--gp-warning", "#b45309")
+        blue: token("--gp-accent", "#3e4a94"),
+        ink: token("--gp-text", "#1d1c1a"),
+        success: token("--gp-success", "#2f7a5b"),
+        navy: token("--gp-navy", "#2e3566"),
+        warning: token("--gp-warning", "#b06f14")
     };
-    var text = token("--gp-text-muted", "#64748b");
-    var grid = token("--gp-border", "#e2e8f0");
+    var text = token("--gp-text-muted", "#6b6760");
+    var grid = token("--gp-border", "#e6e3de");
+    var mono = token("--gp-font-mono", "monospace");
+    var tickFont = { family: mono, size: 11 };
 
     document.querySelectorAll("canvas[data-gp-chart]").forEach(function (canvas) {
         var spec;
@@ -52,12 +56,14 @@
                         type: s.kind || spec.type || "bar",
                         label: s.label,
                         data: s.data,
-                        backgroundColor: s.kind === "line" ? colour : colour + "cc",
+                        backgroundColor: colour,
                         borderColor: colour,
-                        borderWidth: s.kind === "line" ? 2 : 0,
-                        borderRadius: 3,
-                        pointRadius: s.kind === "line" ? 2 : 0,
-                        tension: 0.25
+                        borderWidth: s.kind === "line" ? 1.5 : 0,
+                        borderRadius: 4,
+                        maxBarThickness: 28,
+                        pointRadius: 0,
+                        pointHoverRadius: s.kind === "line" ? 4 : 0,
+                        tension: 0.35
                     };
                 })
             },
@@ -67,12 +73,12 @@
                 animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 300 },
                 interaction: { mode: "index", intersect: false },
                 plugins: {
-                    legend: { labels: { color: text, boxWidth: 12 } },
+                    legend: { align: "end", labels: { color: text, usePointStyle: true, pointStyle: "rectRounded", boxWidth: 8, boxHeight: 8 } },
                     tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ": " + format(ctx.parsed.y); } } }
                 },
                 scales: {
-                    x: { ticks: { color: text, maxRotation: 0, autoSkip: true }, grid: { display: false } },
-                    y: { beginAtZero: true, ticks: { color: text, callback: format }, grid: { color: grid } }
+                    x: { ticks: { color: text, font: tickFont, maxRotation: 0, autoSkip: true }, grid: { display: false }, border: { color: grid } },
+                    y: { beginAtZero: true, ticks: { color: text, font: tickFont, callback: format, maxTicksLimit: 5 }, grid: { color: grid }, border: { display: false } }
                 }
             }
         });

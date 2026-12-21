@@ -51,10 +51,10 @@
                     @foreach (var r in Model.Receipts)
                     {
                         <tr>
-                            <td><a class="gp-link gp-nowrap" asp-action="Receipt" asp-route-id="@r.Id">@r.GrnNumber</a></td>
+                            <td><a class="gp-link gp-nowrap" asp-action="Receipt" asp-route-id="@r.Id"><code>@r.GrnNumber</code></a></td>
                             <td class="gp-nowrap">@r.ReceivedOn.ToString("d MMM yyyy")</td>
                             <td>@(r.InvoiceNumber ?? "—")</td>
-                            <td class="gp-nowrap">@r.PoNumber</td>
+                            <td class="gp-nowrap"><code>@r.PoNumber</code></td>
                             <td class="gp-num">@Money.Format(r.Accepted)</td>
                             <td class="gp-num">@Money.Format(r.Returned)</td>
                             <td class="gp-num">@Money.Format(r.Paid)</td>
@@ -83,7 +83,7 @@
                         @foreach (var p in Model.Payments)
                         {
                             <tr>
-                                <td class="gp-nowrap">@p.PaymentNumber</td>
+                                <td class="gp-nowrap"><code>@p.PaymentNumber</code></td>
                                 <td class="gp-nowrap">@p.PaidOn.ToString("d MMM yyyy")</td>
                                 <td>@p.Method@(p.Reference is null ? "" : $", ref. {p.Reference}")</td>
                                 <td class="gp-cell-wrap">@string.Join(", ", p.Receipts)</td>
@@ -111,8 +111,8 @@
                         @foreach (var r in Model.Returns)
                         {
                             <tr>
-                                <td><span class="gp-nowrap">@r.ReturnNumber</span><div class="gp-muted gp-cell-note">@r.ApprovedOn.ToString("d MMM yyyy") · @r.Reason</div></td>
-                                <td class="gp-nowrap">@r.GrnNumber</td>
+                                <td><span class="gp-nowrap"><code>@r.ReturnNumber</code></span><div class="gp-muted gp-cell-note">@r.ApprovedOn.ToString("d MMM yyyy") · @r.Reason</div></td>
+                                <td class="gp-nowrap"><code>@r.GrnNumber</code></td>
                                 <td>@(r.Status == PurchaseReturnStatus.Dispatched ? $"Sent{(r.DispatchReference is null ? "" : $", ref. {r.DispatchReference}")}" : "Being sent")</td>
                                 <td class="gp-num">@r.Items</td>
                                 <td class="gp-num">@Money.Format(r.Credit)</td>

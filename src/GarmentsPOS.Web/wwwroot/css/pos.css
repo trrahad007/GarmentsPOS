@@ -74,16 +74,18 @@
     color: var(--gp-text);
     font-size: var(--gp-text-sm);
     text-decoration: none;
-    background: var(--gp-surface-muted);
-    border-radius: var(--gp-radius-pill);
+    font-weight: 500;
+    background: transparent;
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius-sm);
 }
 
 .gp-till__register:hover {
-    background: var(--gp-accent-soft);
+    background: var(--gp-hover-wash);
 }
 
 .gp-till__register .gp-icon {
-    color: var(--gp-accent);
+    color: var(--gp-text-muted);
 }
 
 .gp-till__register-place {
@@ -101,22 +103,28 @@
 .gp-till__scan-icon {
     position: absolute;
     left: var(--gp-space-4);
-    color: var(--gp-accent);
+    color: var(--gp-text-muted);
     pointer-events: none;
 }
 
 .gp-till__scan-input {
     width: 100%;
-    height: var(--gp-touch-target);
+    min-width: 200px;
+    height: var(--gp-control-height);
     padding: 0 var(--gp-space-12) 0 calc(var(--gp-space-10) + var(--gp-space-1));
     color: var(--gp-text);
-    font: inherit;
-    font-size: var(--gp-text-md);
+    font-family: var(--gp-font-mono);
+    font-size: var(--gp-text-base);
     font-variant-numeric: tabular-nums;
     background: var(--gp-bg);
-    border: 2px solid var(--gp-border);
-    border-radius: var(--gp-radius-pill);
+    border: 1px solid var(--gp-border);
+    border-radius: var(--gp-radius-sm);
     transition: border-color var(--gp-duration) var(--gp-ease), box-shadow var(--gp-duration) var(--gp-ease);
+}
+
+.gp-till__scan-input::placeholder {
+    font-family: var(--gp-font);
+    color: var(--gp-text-muted);
 }
 
 .gp-till__scan-input:focus {
@@ -148,10 +156,10 @@
     color: var(--gp-text);
     font: inherit;
     font-size: var(--gp-text-sm);
-    font-weight: 600;
+    font-weight: 500;
     background: transparent;
     border: 1px solid var(--gp-border);
-    border-radius: var(--gp-radius-pill);
+    border-radius: var(--gp-radius-sm);
     cursor: pointer;
 }
 
@@ -159,20 +167,18 @@
     background: var(--gp-hover-wash);
 }
 
+/* Held count: quiet mono number; it takes the accent only when something is waiting. */
 .gp-till__count {
-    min-width: 22px;
-    padding: 1px var(--gp-space-2);
-    color: var(--gp-on-accent);
+    min-width: 12px;
+    color: var(--gp-accent);
+    font-family: var(--gp-font-mono);
     font-size: var(--gp-text-xs);
     font-variant-numeric: tabular-nums;
     text-align: center;
-    background: var(--gp-accent);
-    border-radius: var(--gp-radius-pill);
 }
 
 .gp-till__count.is-zero {
     color: var(--gp-text-muted);
-    background: var(--gp-surface-muted);
 }
 
 .gp-till__main {
@@ -182,12 +188,12 @@
 /* ------------------------------------------------------------------ Shared pieces */
 .gp-kbd {
     display: inline-block;
-    padding: 1px 6px;
+    padding: 0 6px;
     color: var(--gp-text-muted);
-    font: inherit;
-    font-size: var(--gp-text-xs);
-    font-weight: 600;
-    line-height: 1.5;
+    font-family: var(--gp-font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 18px;
     background: var(--gp-surface);
     border: 1px solid var(--gp-border);
     border-bottom-width: 2px;
@@ -206,7 +212,7 @@
     align-items: center;
     background: var(--gp-surface);
     border: 1px solid var(--gp-border);
-    border-radius: var(--gp-radius-pill);
+    border-radius: var(--gp-radius-sm);
 }
 
 .gp-stepper button {
@@ -218,7 +224,7 @@
     color: var(--gp-text);
     background: transparent;
     border: 0;
-    border-radius: var(--gp-radius-pill);
+    border-radius: 6px;
     cursor: pointer;
 }
 
@@ -231,7 +237,7 @@
     padding: 0;
     color: var(--gp-text);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-align: center;
     background: transparent;
@@ -265,10 +271,8 @@
 
 .gp-skeleton {
     display: block;
-    background: linear-gradient(90deg, var(--gp-skeleton) 25%, var(--gp-skeleton-shine) 37%, var(--gp-skeleton) 63%);
-    background-size: 400% 100%;
+    background: var(--gp-skeleton);
     border-radius: var(--gp-radius-sm);
-    animation: gp-shimmer 1.4s ease infinite;
 }
 
 .gp-skeleton--photo {
@@ -286,15 +290,10 @@
     margin-bottom: var(--gp-space-4);
 }
 
-@keyframes gp-shimmer {
-    from { background-position: 100% 50%; }
-    to { background-position: 0 50%; }
-}
-
 /* Buttons on the till give a little under the finger. */
 .gp-till .gp-button:active:not(:disabled),
 .gp-till button:active:not(:disabled):not(.gp-pos__card) {
-    transform: scale(0.96);
+    transform: scale(0.98);
 }
 
 .gp-till .gp-button,
@@ -333,7 +332,7 @@
     padding: var(--gp-space-1);
     overflow-x: auto;
     background: var(--gp-surface-muted);
-    border-radius: var(--gp-radius-pill);
+    border-radius: var(--gp-radius);
     scrollbar-width: none;
 }
 
@@ -345,15 +344,15 @@
     position: relative;
     z-index: 1;
     flex: none;
-    height: 40px;
-    padding: 0 var(--gp-space-5);
+    height: 36px;
+    padding: 0 var(--gp-space-4);
     color: var(--gp-text-muted);
     font: inherit;
-    font-weight: 600;
+    font-weight: 400;
     white-space: nowrap;
     background: transparent;
     border: 0;
-    border-radius: var(--gp-radius-pill);
+    border-radius: 6px;
     cursor: pointer;
 }
 
@@ -362,7 +361,8 @@
 }
 
 .gp-pos__pill.is-active {
-    color: var(--gp-on-accent);
+    color: var(--gp-text);
+    font-weight: 500;
 }
 
 .gp-pos__pill-indicator {
@@ -370,12 +370,12 @@
     top: var(--gp-space-1);
     left: 0;
     width: var(--w, 0);
-    height: 40px;
-    background: var(--gp-accent);
-    border-radius: var(--gp-radius-pill);
-    box-shadow: var(--gp-shadow);
+    height: 36px;
+    background: var(--gp-surface);
+    border-radius: 6px;
+    box-shadow: var(--gp-shadow), inset 0 0 0 1px var(--gp-border);
     transform: translateX(var(--x, 0));
-    transition: transform 280ms var(--gp-ease), width 280ms var(--gp-ease);
+    transition: transform var(--gp-duration) var(--gp-ease);
 }
 
 .gp-pos__filters {
@@ -421,7 +421,6 @@
     padding: 0 var(--gp-space-3);
     color: var(--gp-text);
     font: inherit;
-    font-weight: 500;
     background: var(--gp-surface);
     border: 1px solid var(--gp-border);
     border-radius: var(--gp-radius-sm);
@@ -481,17 +480,16 @@
     border-radius: var(--gp-radius-lg);
     box-shadow: var(--gp-shadow-sm);
     cursor: pointer;
-    transition: transform var(--gp-duration) var(--gp-ease), box-shadow var(--gp-duration) var(--gp-ease), border-color var(--gp-duration) var(--gp-ease);
+    transition: transform var(--gp-duration-fast) var(--gp-ease), box-shadow var(--gp-duration) var(--gp-ease), border-color var(--gp-duration) var(--gp-ease);
 }
 
 .gp-pos__card:hover {
     border-color: var(--gp-border-strong);
     box-shadow: var(--gp-shadow-raised);
-    transform: scale(1.02);
 }
 
 .gp-pos__card:active {
-    transform: scale(0.98);
+    transform: scale(0.99);
 }
 
 .gp-pos__card:focus-visible {
@@ -507,7 +505,6 @@
 .gp-pos__card--skeleton:hover {
     border-color: var(--gp-border);
     box-shadow: var(--gp-shadow-sm);
-    transform: none;
 }
 
 .gp-pos__card-photo {
@@ -525,17 +522,64 @@
     object-fit: cover;
 }
 
+/* No photo: the item's own colours as a stack of folded cloth on a shelf (built by pos.js). */
 .gp-pos__card-photo--empty,
 .gp-pos__line-photo--empty,
 .gp-pos-variant__image--empty {
-    color: var(--gp-accent);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    background: var(--gp-accent-soft);
+    color: var(--gp-text-muted);
+    font-weight: 500;
+    background: var(--gp-surface-muted);
 }
 
 .gp-pos__card-photo--empty {
-    font-size: var(--gp-text-3xl);
+    font-size: var(--gp-text-2xl);
+}
+
+.gp-folds {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 62%;
+    filter: drop-shadow(0 6px 8px var(--gp-fold-shadow));
+}
+
+.gp-folds__layer {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 22%;
+    margin-top: -3%;
+    background: var(--swatch, var(--gp-border-strong));
+    border-radius: 6px 6px 4px 4px;
+    box-shadow: inset 0 2px 0 var(--gp-fold-highlight), inset 0 -3px 0 var(--gp-fold-shade), 0 0 0 1px var(--gp-fold-edge);
+}
+
+.gp-folds__layer:first-child {
+    margin-top: 0;
+}
+
+/* The crease where the sleeve is folded under. */
+.gp-folds__layer::after {
+    content: "";
+    position: absolute;
+    top: 22%;
+    bottom: 22%;
+    left: 24%;
+    width: 1px;
+    background: var(--gp-fold-shade);
+}
+
+.gp-folds__layer:nth-child(even) {
+    width: 94%;
+}
+
+.gp-pos__line-photo .gp-folds {
+    width: 70%;
+    filter: none;
+}
+
+.gp-pos__line-photo .gp-folds__layer {
+    border-radius: 3px;
 }
 
 .gp-pos__card.is-out .gp-pos__card-photo {
@@ -552,7 +596,7 @@
 .gp-pos__card-name {
     display: -webkit-box;
     overflow: hidden;
-    font-weight: 600;
+    font-weight: 500;
     line-height: var(--gp-leading-tight);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -560,6 +604,7 @@
 
 .gp-pos__card-code {
     color: var(--gp-text-muted);
+    font-family: var(--gp-font-mono);
     font-size: var(--gp-text-xs);
     font-variant-numeric: tabular-nums;
 }
@@ -572,12 +617,12 @@
 }
 
 .gp-pos__dot {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     flex: none;
     background: var(--swatch, var(--gp-surface-muted));
-    border: 1px solid var(--gp-border-strong);
     border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--gp-fold-edge);
 }
 
 .gp-pos__dot--small {
@@ -600,29 +645,37 @@
 }
 
 .gp-pos__card-price {
-    font-weight: 700;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
+/* Stock: quiet text; a status dot only when it needs attention. */
 .gp-pos__stock {
-    padding: 2px var(--gp-space-2);
-    color: var(--gp-success);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--gp-text-muted);
     font-size: var(--gp-text-xs);
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    background: var(--gp-success-bg);
-    border-radius: var(--gp-radius-pill);
 }
 
-.gp-pos__stock--low {
-    color: var(--gp-warning-text);
-    background: var(--gp-warning-bg);
-}
-
+.gp-pos__stock--low,
 .gp-pos__stock--out {
-    color: var(--gp-danger-text);
-    background: var(--gp-danger-bg);
+    color: var(--gp-text);
+}
+
+.gp-pos__stock--low::before,
+.gp-pos__stock--out::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--gp-warning);
+    border-radius: 50%;
+}
+
+.gp-pos__stock--out::before {
+    background: var(--gp-danger);
 }
 
 .gp-pos__no-results {
@@ -661,13 +714,13 @@
     align-items: baseline;
     gap: var(--gp-space-2);
     margin: 0;
-    font-size: var(--gp-text-lg);
+    font-size: var(--gp-text-md);
 }
 
 .gp-pos__cart-count {
     color: var(--gp-text-muted);
     font-size: var(--gp-text-sm);
-    font-weight: 500;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
 }
 
@@ -679,7 +732,7 @@
     padding: 0 var(--gp-space-1) 0 var(--gp-space-3);
     background: var(--gp-bg);
     border: 1px solid var(--gp-border);
-    border-radius: var(--gp-radius);
+    border-radius: var(--gp-radius-sm);
 }
 
 .gp-pos__customer:focus-within {
@@ -706,7 +759,7 @@
 }
 
 .gp-pos__customer-input.is-chosen {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .gp-pos__customer-clear {
@@ -770,7 +823,7 @@
 
 .gp-pos__suggestion:hover,
 .gp-pos__suggestion:focus-visible {
-    background: var(--gp-accent-soft);
+    background: var(--gp-hover-wash);
     outline: none;
 }
 
@@ -811,13 +864,9 @@
 }
 
 .gp-pos__empty .gp-icon {
-    width: 40px;
-    height: 40px;
-    padding: var(--gp-space-2);
-    color: var(--gp-accent);
-    background: var(--gp-accent-soft);
-    border-radius: 50%;
-    box-sizing: content-box;
+    width: 28px;
+    height: 28px;
+    color: var(--gp-text-muted);
 }
 
 .gp-pos__empty p {
@@ -843,7 +892,7 @@
 }
 
 .gp-pos__line.is-new {
-    animation: gp-line-in 320ms var(--gp-ease);
+    animation: gp-line-in 400ms var(--gp-ease);
 }
 
 .gp-pos__line.is-leaving {
@@ -851,13 +900,13 @@
 }
 
 @keyframes gp-line-in {
-    from { background: var(--gp-accent-soft); opacity: 0; transform: translateX(24px); }
-    60% { background: var(--gp-accent-soft); opacity: 1; transform: none; }
+    from { background: var(--gp-accent-soft); opacity: 0; transform: translateY(-4px); }
+    40% { background: var(--gp-accent-soft); opacity: 1; transform: none; }
     to { background: var(--gp-surface); }
 }
 
 @keyframes gp-line-out {
-    to { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 0; transform: translateX(-12px); }
 }
 
 .gp-pos__line-photo {
@@ -889,7 +938,7 @@
 
 .gp-pos__line-name {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -907,13 +956,13 @@
     padding: 1px var(--gp-space-2);
     color: var(--gp-text);
     font-size: var(--gp-text-xs);
-    font-weight: 500;
     background: var(--gp-surface-muted);
-    border-radius: var(--gp-radius-pill);
+    border-radius: 4px;
 }
 
 .gp-pos__tag--size {
-    font-weight: 700;
+    font-family: var(--gp-font-mono);
+    font-weight: 500;
 }
 
 .gp-pos__line-unit {
@@ -931,7 +980,7 @@
 }
 
 .gp-pos__line-total {
-    font-weight: 700;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
@@ -953,7 +1002,7 @@
     font-variant-numeric: tabular-nums;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--gp-radius-pill);
+    border-radius: 6px;
     cursor: pointer;
 }
 
@@ -998,7 +1047,7 @@
     margin: 0;
     color: var(--gp-danger-text);
     font-size: var(--gp-text-xs);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 @keyframes gp-rise {
@@ -1063,7 +1112,7 @@
     height: 32px;
     color: var(--gp-text-muted);
     font: inherit;
-    font-weight: 700;
+    font-weight: 500;
     background: transparent;
     border: 0;
     border-radius: 6px;
@@ -1103,24 +1152,23 @@
 }
 
 .gp-pos__grand span {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .gp-pos__grand strong {
     font-size: var(--gp-text-3xl);
-    font-weight: 800;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    transform-origin: right center;
+    letter-spacing: -0.01em;
 }
 
+/* A changed total gets a brief accent; the number itself tweens in pos.js. No scaling. */
 .gp-pos__grand strong.is-pulsing {
-    animation: gp-pulse 420ms var(--gp-ease);
+    animation: gp-pulse 600ms var(--gp-ease);
 }
 
 @keyframes gp-pulse {
-    40% { color: var(--gp-accent); transform: scale(1.06); }
-    to { transform: none; }
+    30% { color: var(--gp-accent); }
 }
 
 .gp-pos__actions {
@@ -1140,11 +1188,10 @@
     color: var(--gp-on-accent);
     font: inherit;
     font-size: var(--gp-text-lg);
-    font-weight: 700;
+    font-weight: 500;
     background: var(--gp-accent);
     border: 0;
-    border-radius: var(--gp-radius-lg);
-    box-shadow: var(--gp-shadow-raised);
+    border-radius: var(--gp-radius);
     cursor: pointer;
 }
 
@@ -1157,10 +1204,15 @@
     box-shadow: var(--gp-focus-ring);
 }
 
+/* Nothing to charge: a quiet surface, so the accent appears only once there is a sale. */
 .gp-pos__charge:disabled {
+    color: var(--gp-text-muted);
+    background: var(--gp-surface-muted);
     cursor: not-allowed;
-    opacity: 0.45;
-    box-shadow: none;
+}
+
+.gp-pos__charge:disabled .gp-kbd--on-accent {
+    opacity: 0.6;
 }
 
 .gp-pos__charge strong {
@@ -1195,11 +1247,10 @@
 
 .gp-dialog::backdrop {
     background: var(--gp-overlay);
-    backdrop-filter: blur(2px);
 }
 
 @keyframes gp-dialog-in {
-    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
 }
 
@@ -1224,11 +1275,11 @@
 }
 
 .gp-dialog--drawer[open] {
-    animation: gp-drawer-in 260ms var(--gp-ease);
+    animation: gp-drawer-in var(--gp-duration) var(--gp-ease);
 }
 
 @keyframes gp-drawer-in {
-    from { transform: translateX(40px); opacity: 0; }
+    from { transform: translateX(16px); opacity: 0; }
     to { transform: none; opacity: 1; }
 }
 
@@ -1279,7 +1330,7 @@
 .gp-pos-variant__price {
     margin: var(--gp-space-2) 0 0;
     font-size: var(--gp-text-xl);
-    font-weight: 700;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1293,7 +1344,7 @@
 .gp-pos-variant__group legend {
     margin-bottom: var(--gp-space-2);
     font-size: var(--gp-text-sm);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .gp-pos-variant__group legend span {
@@ -1318,7 +1369,7 @@
     font-size: var(--gp-text-sm);
     background: var(--gp-surface);
     border: 1px solid var(--gp-border);
-    border-radius: var(--gp-radius-pill);
+    border-radius: var(--gp-radius-sm);
     cursor: pointer;
 }
 
@@ -1333,11 +1384,11 @@
 }
 
 .gp-pos-variant__chip {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     background: var(--swatch, var(--gp-surface-muted));
-    border: 1px solid var(--gp-border-strong);
-    border-radius: 50%;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--gp-fold-edge);
 }
 
 .gp-pos-variant__sizes {
@@ -1361,7 +1412,9 @@
 }
 
 .gp-pos-variant__size strong {
+    font-family: var(--gp-font-mono);
     font-size: var(--gp-text-md);
+    font-weight: 500;
 }
 
 .gp-pos-variant__size span {
@@ -1375,14 +1428,9 @@
 }
 
 .gp-pos-variant__size[aria-pressed="true"] {
-    color: var(--gp-on-accent);
-    background: var(--gp-accent);
+    background: var(--gp-accent-soft);
     border-color: var(--gp-accent);
-}
-
-.gp-pos-variant__size[aria-pressed="true"] span {
-    color: inherit;
-    opacity: 0.8;
+    box-shadow: inset 0 0 0 1px var(--gp-accent);
 }
 
 .gp-pos-variant__size:disabled {
@@ -1423,15 +1471,15 @@
     margin: 0;
     color: var(--gp-text-muted);
     font-size: var(--gp-text-sm);
-    font-weight: 600;
+    font-weight: 400;
 }
 
 .gp-pos-pay__due {
     margin: calc(-1 * var(--gp-space-3)) 0 0;
     font-size: var(--gp-text-4xl);
-    font-weight: 800;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
 }
 
 .gp-pos-pay__customer {
@@ -1455,7 +1503,7 @@
     color: var(--gp-text);
     font: inherit;
     font-size: var(--gp-text-sm);
-    font-weight: 600;
+    font-weight: 500;
     background: var(--gp-surface);
     border: 1px solid var(--gp-border);
     border-radius: var(--gp-radius);
@@ -1463,13 +1511,11 @@
 }
 
 .gp-pos-pay__method .gp-icon {
-    width: 22px;
-    height: 22px;
     color: var(--gp-text-muted);
 }
 
 .gp-pos-pay__method[aria-pressed="true"] {
-    color: var(--gp-accent);
+    color: var(--gp-text);
     background: var(--gp-accent-soft);
     border-color: var(--gp-accent);
 }
@@ -1503,7 +1549,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--gp-space-2);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .gp-pos-pay__amount {
@@ -1511,7 +1557,7 @@
     align-items: center;
     gap: var(--gp-space-1);
     font-size: var(--gp-text-xl);
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .gp-pos-pay__amount input {
@@ -1559,11 +1605,11 @@
     padding: 0 var(--gp-space-4);
     color: var(--gp-text);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     background: var(--gp-surface-muted);
     border: 1px solid transparent;
-    border-radius: var(--gp-radius-pill);
+    border-radius: var(--gp-radius-sm);
     cursor: pointer;
 }
 
@@ -1586,12 +1632,11 @@
 
 .gp-pos-pay__balance dt {
     color: var(--gp-text-muted);
-    font-weight: 500;
 }
 
 .gp-pos-pay__balance dd {
     margin: 0;
-    font-weight: 700;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-align: right;
 }
@@ -1654,20 +1699,20 @@
 }
 
 .gp-pos-pay__tick .gp-icon {
-    width: 32px;
-    height: 32px;
-    stroke-width: 3;
+    width: 28px;
+    height: 28px;
+    stroke-width: 2;
 }
 
 @keyframes gp-pop {
-    from { transform: scale(0.4); opacity: 0; }
-    60% { transform: scale(1.1); opacity: 1; }
-    to { transform: none; }
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }
 
 .gp-pos-pay__invoice {
     margin: calc(-1 * var(--gp-space-2)) 0 0;
     color: var(--gp-text-muted);
+    font-family: var(--gp-font-mono);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1828,10 +1873,10 @@
         min-height: 56px;
         padding: 0 var(--gp-space-5);
         color: var(--gp-on-accent);
-        font-weight: 600;
+        font-weight: 500;
         text-decoration: none;
         background: var(--gp-accent);
-        border-radius: var(--gp-radius-lg);
+        border-radius: var(--gp-radius);
         box-shadow: var(--gp-shadow-dialog);
     }
 

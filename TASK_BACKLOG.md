@@ -31,6 +31,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | UI-05 | Toast notification system (TempData + JS) | M | UI-01 | Done (PR #9) |
 | UI-06 | Five role dashboards as shells with empty states | M | UI-02 | Done (PR #9) |
 | UI-07 | POS redesign (full-screen till, size/colour picker, payment dialog with quick cash and split, held drawer, animations, shortcuts) + Indigo accent and app-wide dark mode | M | POS-03, CAT-04 | InReview (PR #64) |
+| UI-08 | Visual direction pass (unslop): warm graphite palette, dyed-indigo accent, mono codes, quiet badges/pills, folded-cloth till tiles, kraft swing tag, lead dashboard chart | M | UI-07 | InReview |
 
 ## Catalog and parties
 | ID | Task | Pri | Depends on | Status |

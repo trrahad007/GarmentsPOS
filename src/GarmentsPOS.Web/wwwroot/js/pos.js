@@ -40,14 +40,31 @@
     const imageUrl = (id) => `${root.dataset.imageUrl}/${encodeURIComponent(id)}`;
     const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 
+    // Without a photo, an item shows its own colours as a small stack of folded cloth (UI-08); initials only when
+    // no colour has a swatch.
+    const swatches = (product) => product.variants
+        ? [...new Set(product.variants.map((v) => v.colorHex).filter(Boolean))]
+        : (product.colorHex ? [product.colorHex] : []);
+
     function photo(product, className) {
         const box = el("span", { class: className });
         if (product.imageId) {
             box.append(el("img", { src: imageUrl(product.imageId), alt: "", loading: "lazy", decoding: "async" }));
-        } else {
-            box.classList.add(`${className}--empty`);
-            box.append(el("span", { "aria-hidden": "true" }, initials(product.name)));
+            return box;
         }
+        box.classList.add(`${className}--empty`);
+        const hexes = swatches(product).slice(0, 4);
+        if (hexes.length === 0) {
+            box.append(el("span", { "aria-hidden": "true" }, initials(product.name)));
+            return box;
+        }
+        const stack = el("span", { class: "gp-folds", "aria-hidden": "true" });
+        hexes.forEach((hex) => {
+            const layer = el("span", { class: "gp-folds__layer" });
+            layer.style.setProperty("--swatch", hex);
+            stack.append(layer);
+        });
+        box.append(stack);
         return box;
     }
 
@@ -351,7 +368,7 @@
         }
         linesBox.replaceChildren(...[...state.lines.values()].map((line) => {
             const row = el("div", { class: `gp-pos__line${state.justAdded === line.variantId ? " is-new" : ""}` });
-            row.append(photo({ name: line.name, imageId: line.imageId }, "gp-pos__line-photo"));
+            row.append(photo({ name: line.name, imageId: line.imageId, colorHex: line.colorHex }, "gp-pos__line-photo"));
 
             const info = el("div", { class: "gp-pos__line-info" });
             info.append(el("span", { class: "gp-pos__line-name" }, line.name));

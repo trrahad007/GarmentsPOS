@@ -58,7 +58,7 @@
                     {
                         var (statusText, statusBadge) = StockAdjustmentLabels.Status(a.Status);
                         <tr>
-                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@a.Id">@a.AdjustmentNumber</a></td>
+                            <td><a class="gp-link gp-nowrap" asp-action="Details" asp-route-id="@a.Id"><code>@a.AdjustmentNumber</code></a></td>
                             <td class="gp-nowrap">@a.RequestedAtLocal.ToString("d MMM yyyy, h:mm tt")</td>
                             <td>@a.Warehouse</td>
                             <td>@StockAdjustmentLabels.Reason(a.Reason)</td>
