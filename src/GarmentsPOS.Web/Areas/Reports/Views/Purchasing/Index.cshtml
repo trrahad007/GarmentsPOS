@@ -1,0 +1,144 @@
+@using GarmentsPOS.Web.Areas.Reports.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model PurchasingReportViewModel
+@{
+    var r = Model.Report;
+    var q = Model.Query;
+    ViewData["Title"] = "Purchasing report";
+    ViewData["Subtitle"] = r is null ? "Orders, deliveries, refusals and returns by supplier." : DateRangeFilter.Describe(r.Range);
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Reports"), new("Purchasing report") };
+    string Percent(decimal? p) => p is { } v ? $"{v}%" : "—";
+}
+
+<section class="gp-panel">
+    <partial name="_DateRangeFilter" model='new DateRangeFilter(q.Preset, r?.Range, "pur")' />
+</section>
+
+@if (q.SupplierId is not null)
+{
+    <div class="gp-alert gp-alert--info" role="status">
+        Showing one supplier. <a class="gp-link" asp-action="Index" asp-route-preset="@q.Preset" asp-route-from="@q.From?.ToString("yyyy-MM-dd")" asp-route-to="@q.To?.ToString("yyyy-MM-dd")">Show all suppliers</a>
+    </div>
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors) { <li>@error</li> }
+        </ul>
+    </div>
+}
+
+@if (r is not null && !r.HasActivity)
+{
+    <section class="gp-panel">
+        <partial name="_EmptyState" model='new EmptyState("truck", "Nothing to report for these dates", "No purchase orders were placed, no goods were received and nothing was returned or paid between these dates.")' />
+    </section>
+}
+else if (r is not null)
+{
+    <section class="gp-panel" aria-label="Totals">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Ordered</div>
+                <div class="gp-figure__value">@Money.Format(r.Ordered)</div>
+                <div class="gp-figure__note">@r.Orders order@(r.Orders == 1 ? "" : "s")@(r.CancelledOrders > 0 ? $" · {r.CancelledOrders} cancelled" : "")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Goods accepted</div>
+                <div class="gp-figure__value">@Money.Format(r.Accepted)</div>
+                <div class="gp-figure__note">@r.UnitsAccepted.ToString("N0") units in @r.Receipts receipt@(r.Receipts == 1 ? "" : "s")</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Refused at inspection</div>
+                <div class="gp-figure__value">@r.UnitsRejected.ToString("N0") units</div>
+                <div class="gp-figure__note">@Percent(r.RejectionRatePercent) of units inspected</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Late deliveries</div>
+                <div class="gp-figure__value">@r.LateReceipts</div>
+                <div class="gp-figure__note">Received after the expected date</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Returned to suppliers</div>
+                <div class="gp-figure__value">@Money.Format(r.Returned)</div>
+                <div class="gp-figure__note">Approved returns, credited</div>
+            </div>
+            @if (r.ShowsMoneyOwed)
+            {
+                <div class="gp-figure">
+                    <div class="gp-figure__label">Paid to suppliers</div>
+                    <div class="gp-figure__value">@Money.Format(r.Paid ?? 0m)</div>
+                    <div class="gp-figure__note">Owed now: @Money.Format(r.OwedNow ?? 0m)</div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="gp-panel" aria-labelledby="pur-suppliers">
+        <div class="gp-panel__header"><h2 id="pur-suppliers">By supplier</h2></div>
+        <div class="table-responsive">
+            <table class="table gp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Supplier</th>
+                        <th scope="col" class="gp-num">Orders</th>
+                        <th scope="col" class="gp-num">Ordered</th>
+                        <th scope="col" class="gp-num">Receipts</th>
+                        <th scope="col" class="gp-num">Late</th>
+                        <th scope="col" class="gp-num">Accepted</th>
+                        <th scope="col" class="gp-num">Refused</th>
+                        <th scope="col" class="gp-num">Returned</th>
+                        @if (r.ShowsMoneyOwed)
+                        {
+                            <th scope="col" class="gp-num">Paid</th>
+                            <th scope="col" class="gp-num">Owed now</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in r.Suppliers)
+                    {
+                        <tr>
+                            <td>
+                                <a class="gp-link" asp-action="Index" asp-route-preset="@q.Preset" asp-route-from="@q.From?.ToString("yyyy-MM-dd")" asp-route-to="@q.To?.ToString("yyyy-MM-dd")" asp-route-supplierId="@s.SupplierId">@s.Supplier</a>
+                                <span class="gp-muted">@s.Code</span>
+                            </td>
+                            <td class="gp-num">@s.Orders</td>
+                            <td class="gp-num">@Money.Format(s.Ordered)</td>
+                            <td class="gp-num">@s.Receipts</td>
+                            <td class="gp-num">@s.LateReceipts</td>
+                            <td class="gp-num">@Money.Format(s.Accepted)<br /><span class="gp-muted">@s.UnitsAccepted.ToString("N0") units</span></td>
+                            <td class="gp-num">@s.UnitsRejected.ToString("N0")<br /><span class="gp-muted">@Percent(s.RejectionRatePercent)</span></td>
+                            <td class="gp-num">@Money.Format(s.Returned)</td>
+                            @if (r.ShowsMoneyOwed)
+                            {
+                                <td class="gp-num">@Money.Format(s.Paid ?? 0m)</td>
+                                <td class="gp-num">@Money.Format(s.OwedNow ?? 0m)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @if (r.RejectionReasons.Count > 0)
+    {
+        <section class="gp-panel" aria-labelledby="pur-reasons">
+            <div class="gp-panel__header"><h2 id="pur-reasons">Why goods were refused</h2></div>
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead><tr><th scope="col">Reason</th><th scope="col" class="gp-num">Units</th></tr></thead>
+                    <tbody>
+                        @foreach (var reason in r.RejectionReasons)
+                        {
+                            <tr><td>@reason.Reason</td><td class="gp-num">@reason.Units.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}

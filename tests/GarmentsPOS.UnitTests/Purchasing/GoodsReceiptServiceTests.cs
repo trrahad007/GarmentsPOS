@@ -1,8 +1,10 @@
 using GarmentsPOS.Application.Common.Results;
+using GarmentsPOS.Application.Common.Time;
 using GarmentsPOS.Application.Features.Catalog;
 using GarmentsPOS.Application.Features.Inventory;
 using GarmentsPOS.Application.Features.People;
 using GarmentsPOS.Application.Features.Purchasing;
+using GarmentsPOS.Application.Features.Reports;
 using GarmentsPOS.Application.Security;
 using GarmentsPOS.Domain.Administration;
 using GarmentsPOS.Domain.Catalog;
@@ -321,5 +323,72 @@ public sealed class GoodsReceiptServiceTests : IAsyncLifetime
         Assert.Equal(0, await CountAsync(null, new DateOnly(2026, 12, 10)));
         Assert.Equal(0, await CountAsync(new DateOnly(2026, 12, 12), null));
         Assert.Equal(1, await CountAsync(new DateOnly(2026, 12, 11), new DateOnly(2026, 12, 5))); // reversed: swapped
+    }
+
+    // Purchase and supplier report (RPT-03): built from the same orders and receipts as the tests above.
+    private PurchasingReportService PurchasingReport =>
+        _host.Scope.ServiceProvider.GetRequiredService<PurchasingReportService>();
+
+    private async Task<PurchasingReport> ReportAsync(int? supplierId = null)
+    {
+        var result = await PurchasingReport.GetAsync(new PurchasingReportQuery(DateRangePreset.ThisMonth, SupplierId: supplierId), _ct);
+        Assert.True(result.IsSuccess, result.IsFailure ? result.Errors[0].Message : null);
+        return result.Value;
+    }
+
+    [Fact]
+    public async Task The_purchasing_report_totals_orders_receipts_and_refusals_by_supplier()
+    {
+        var orderId = await ApprovedOrderAsync(); // 10 × M at ৳200 + 5 × L at ৳300 = ৳3,500
+        Assert.True((await ReceiveAsync(orderId, "INV-R1", (_medium, 8, 2), (_large, 5, 0))).IsSuccess);
+        _host.User.Permissions.Add(Permissions.Reports.Purchasing);
+
+        var report = await ReportAsync();
+
+        var row = Assert.Single(report.Suppliers);
+        Assert.Equal(("Dhaka Fabrics", 1, 3500m, 1, 3100m, 13, 2, 13.3m),
+            (row.Supplier, row.Orders, row.Ordered, row.Receipts, row.Accepted, row.UnitsAccepted, row.UnitsRejected, row.RejectionRatePercent));
+        Assert.Equal([new RejectionReasonTotal("Damaged", 2)], report.RejectionReasons);
+        Assert.False(report.ShowsMoneyOwed); // inventory officers see purchasing, not balances
+        Assert.Null(row.OwedNow);
+        Assert.Null(report.Paid);
+
+        _host.User.Permissions.Add(Permissions.Finance.BalancesView);
+        var withMoney = await ReportAsync();
+        Assert.Equal((0m, 3100m), (withMoney.Suppliers[0].Paid, withMoney.Suppliers[0].OwedNow));
+        Assert.Empty((await ReportAsync(_supplier + 1)).Suppliers);
+    }
+
+    [Fact]
+    public async Task The_purchasing_report_leaves_out_unapproved_orders_counts_cancelled_ones_apart_and_flags_late_deliveries()
+    {
+        var late = await ApprovedOrderAsync();
+        await _host.Db.PurchaseOrders.Where(p => p.Id == late)
+            .ExecuteUpdateAsync(x => x.SetProperty(p => p.ExpectedDeliveryDate, new DateOnly(2026, 12, 10)), _ct);
+        Assert.True((await ReceiveAsync(late, "INV-L", (_medium, 10, 0))).IsSuccess);
+
+        var cancelled = await ApprovedOrderAsync();
+        _host.User.UserId = _manager;
+        Assert.True((await Orders.CancelAsync(cancelled, await VersionAsync(cancelled), "Not needed", _ct)).IsSuccess);
+        _host.Db.ChangeTracker.Clear();
+        _host.User.UserId = _clerk;
+        await Orders.SaveDraftAsync(null, new PurchaseOrderInput { SupplierId = _supplier, WarehouseId = _main, Lines = [new(_medium, 1, 200m)] }, _ct);
+        _host.User.Permissions.Add(Permissions.Reports.Purchasing);
+
+        var report = await ReportAsync();
+
+        Assert.Equal((1, 3500m, 1, 1, 1), (report.Orders, report.Ordered, report.CancelledOrders, report.Receipts, report.LateReceipts));
+    }
+
+    [Fact]
+    public async Task The_purchasing_report_needs_its_permission_and_a_sensible_range()
+    {
+        Assert.Equal("report.forbidden", (await PurchasingReport.GetAsync(new PurchasingReportQuery(), _ct)).Errors[0].Code);
+
+        _host.User.Permissions.Add(Permissions.Reports.Purchasing);
+        var reversed = await PurchasingReport.GetAsync(
+            new PurchasingReportQuery(DateRangePreset.Custom, new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 1)), _ct);
+        Assert.Equal("report.range", reversed.Errors[0].Code);
+        Assert.False((await ReportAsync()).HasActivity);
     }
 }
