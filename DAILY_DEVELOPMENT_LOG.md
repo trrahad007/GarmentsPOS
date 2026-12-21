@@ -304,3 +304,8 @@
   - **Branch:** `claude/supplier-isolation` · commit `8e71b95` · PR [#59](https://github.com/trrahad007/GarmentsPOS/pull/59)
   - **Build:** 0 warnings. **Tests:** local 1264 passed / 21 skipped; **CI 1285/1285 passed**, including SQL Server.
   - **Next task:** QA-03 ledger and payment reconciliation tests.
+- **14:35:** Merged PR #59 (`5dc6db4`) after CI and started QA-03 on `claude/reconciliation-tests`.
+- **14:42:** Completed **QA-03** reconciliation scenario: opening stock, PO → goods receipt with refusals, cash sale, credit sale, due collection, sales return, sale cancellation, supplier payment voided and re-paid, purchase return, damage write-off, transfer; health check clean and every hand-worked balance matches. Passed first time; a deliberately wrong drawer figure (৳4,401) failed as expected, so the test compares against the app's real figures.
+  - **Branch:** `claude/reconciliation-tests` · commit `93fdbfc` · PR [#60](https://github.com/trrahad007/GarmentsPOS/pull/60)
+  - **Build:** 0 warnings. **Tests:** local 1265 passed / 21 skipped; **CI 1286/1286 passed**, including SQL Server.
+  - **Next task:** QA-04 query and performance review.
