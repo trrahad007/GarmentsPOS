@@ -296,3 +296,6 @@
   - **Next task:** CAT-04 product images, then QA tasks.
 - **14:07:** Merged PR #57 (`5c084db`) after CI and started QA-01 on `claude/authorization-matrix` (security ranks above the remaining upload tasks).
 - **14:13:** Completed **QA-01** authorization matrix: every MVC GET/POST endpoint × every role, expected access worked out from the area guard and the action's policies. First run: one mismatch, caused by the test's placeholder for the conventional `{area}/{controller}/{action}` route (fixed in the test with the route's own values). No authorization defect found in the app.
+  - **Branch:** `claude/authorization-matrix` · commit `4b08a1b` · PR [#58](https://github.com/trrahad007/GarmentsPOS/pull/58)
+  - **Build:** 0 warnings. **Tests:** local 1260 passed / 21 skipped; **CI 1281/1281 passed**, including SQL Server.
+  - **Next task:** QA-02 supplier isolation tests.

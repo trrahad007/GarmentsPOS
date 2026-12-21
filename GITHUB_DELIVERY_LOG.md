@@ -59,4 +59,5 @@
 | 2026-12-21 | RPT-03 | `claude/purchasing-report` | `e59422a` | [#54](https://github.com/trrahad007/GarmentsPOS/pull/54) | Pass (0 warnings) | CI 1241/1241 passed (incl. SQL Server) | Merged 2026-12-21 (`68f8c39`) |
 | 2026-12-21 | RPT-04 | `claude/inventory-report` | `6ee9f93` | [#55](https://github.com/trrahad007/GarmentsPOS/pull/55) | Pass (0 warnings) | CI 1247/1247 passed (incl. SQL Server) | Merged 2026-12-21 (`e682d93`) |
 | 2026-12-21 | RPT-05 | `claude/employee-report` | `7098946` | [#56](https://github.com/trrahad007/GarmentsPOS/pull/56) | Pass (0 warnings) | CI 1254/1254 passed (incl. SQL Server) | Merged 2026-12-21 (`3907be6`) |
-| 2026-12-21 | RPT-06 | `claude/report-export` | `88b1d5c` | [#57](https://github.com/trrahad007/GarmentsPOS/pull/57) | Pass (0 warnings) | CI 1275/1275 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-21 | RPT-06 | `claude/report-export` | `88b1d5c` | [#57](https://github.com/trrahad007/GarmentsPOS/pull/57) | Pass (0 warnings) | CI 1275/1275 passed (incl. SQL Server) | Merged 2026-12-21 (`5c084db`) |
+| 2026-12-21 | QA-01 | `claude/authorization-matrix` | `4b08a1b` | [#58](https://github.com/trrahad007/GarmentsPOS/pull/58) | Pass (0 warnings) | CI 1281/1281 passed (incl. SQL Server) | Awaiting review |
