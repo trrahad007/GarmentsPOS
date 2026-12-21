@@ -53,7 +53,7 @@
             @foreach (var l in lines)
             {
                 <tr>
-                    <td>@l.Sku</td>
+                    <td class="gp-invoice__code">@l.Sku</td>
                     <td>@l.ProductName, @l.ColorName · @l.SizeName</td>
                     <td class="gp-num">@l.Accepted.ToString("N0")</td>
                     <td class="gp-num">@l.Rejected.ToString("N0")</td>

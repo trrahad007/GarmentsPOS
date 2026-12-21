@@ -451,9 +451,28 @@
 
 .gp-details dd {
     margin: 0;
+    min-width: 0; /* long values (emails, addresses) wrap instead of widening the page (QA-05) */
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .gp-details {
+        grid-template-columns: 1fr;
+        gap: var(--gp-space-1) 0;
+    }
+
+    .gp-details dd + dt {
+        margin-top: var(--gp-space-2);
+    }
 }
 
 /* Tables */
+/* A scrolling table must contain its absolutely positioned children (visually hidden header labels):
+   otherwise they escape the scroll box and widen the whole page on narrow screens (QA-05). */
+.table-responsive {
+    position: relative;
+}
+
 .gp-table thead th {
     padding: var(--gp-space-3) var(--gp-space-5);
     color: var(--gp-text-muted);
@@ -1527,7 +1546,16 @@ td.gp-qty--inactive {
 }
 
 /* Printing back-office pages (RPT-06): the page content only, no app chrome, filters or buttons. */
+/* Back-office pages printed from the browser (reports): A4 like the shop's other documents.
+   Print documents use _PrintLayout and their own page size; app.css is not loaded there. */
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
 @media print {
+    .gp-no-print,
+    .gp-tabs,
     .gp-sidebar,
     .gp-topbar,
     .gp-scrim,
@@ -1559,5 +1587,26 @@ td.gp-qty--inactive {
     a.gp-link {
         color: inherit;
         text-decoration: none;
+    }
+
+    /* On paper nothing can scroll: wide tables tighten up to fit the A4 width instead of being cut off. */
+    .table-responsive {
+        overflow: visible;
+    }
+
+    .gp-table {
+        font-size: var(--gp-text-sm);
+    }
+
+    .gp-table thead th,
+    .gp-table tbody td,
+    .gp-table tbody th,
+    .gp-table tfoot td,
+    .gp-table tfoot th {
+        padding: var(--gp-space-2);
+    }
+
+    .gp-table thead th.gp-num {
+        white-space: normal;
     }
 }

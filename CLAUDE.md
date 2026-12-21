@@ -208,6 +208,10 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Admin dashboard (DSH-03): `IAdminDashboardQueries` (Infrastructure: accounts, failed sign-ins in 24 h, temporary passwords, sign-in activity) + today's `SalesSummaryService` + latest `AuditLogService` rows; links only to pages that exist.
 - Charts: `<canvas data-gp-chart="json">` + `wwwroot/js/charts.js` (colours from tokens.css) + `wwwroot/lib/chartjs/chart.umd.min.js`, loaded in `@section Scripts`. Build the JSON on the server (`DashboardCharts`).
 
+## Responsive and print (QA-05)
+- Wide tables sit in `.table-responsive` (it is `position: relative`, so hidden header labels can't widen the page). Long unbroken values in `.gp-details` wrap. Check layouts with `tools/responsive-sweep.py` (every menu page × role × 375/768/1280 px: overflow and console errors) after UI changes.
+- Back-office pages print on A4 (`@page` in app.css); in print, tables don't scroll and tighten to fit, and `.gp-tabs`, filters and anything marked `.gp-no-print` are hidden. Print documents (`_PrintLayout`) don't load app.css: their size comes from `print-receipt.css`/`print-a4.css`. SKUs in print tables use `.gp-invoice__code` (no wrap); with many number columns put the SKU under the item name.
+
 ## Audit log viewer (SYS-01)
 - Area `Administration` (Admin, Manager): `Administration/Audit` (list with record type, record id, action, user and Dhaka-day filters; details with before/after values, IP and request ID), any-of policy `AnyPermissionPolicies.Audit`. Don't name an area `System`: it would shadow the `System` namespace in Web code.
 - `AuditLogService` (Application/Features/Administration) is read-only. `audit.view.all` sees everything; `audit.view.business` sees only `AuditLogService.BusinessEntityNames`, an allowlist built from the Domain Catalog/Inventory/Purchasing/Sales/Finance namespaces plus `Customer` and `Supplier`. New administrative types stay hidden by default. Entries the user may not see behave as missing (404).

@@ -74,6 +74,7 @@ A unit test fails if the model has changes that are not in a migration.
 - Unit tests use in-memory SQLite and need nothing installed.
 - Integration tests host the app in a `Testing` environment, so they never read your User Secrets or touch your development database.
 - Integration tests under `tests/GarmentsPOS.IntegrationTests/Database` start their own SQL Server container with Testcontainers, so Docker must be running. Without Docker they are **skipped** locally; on CI (`CI=true`) they **fail** instead, so the pipeline always tests against real SQL Server.
+- Layout check: with the app running in Development, `GARMENTS_DEV_PASSWORD=GarmentsDev2026 python3 tools/responsive-sweep.py http://localhost:5000` (needs `pip install playwright` and `playwright install chromium`) opens every menu page for each role at 375, 768 and 1280 px and lists pages wider than the screen and browser console errors.
 
 ### Development accounts
 
@@ -277,7 +278,7 @@ A supplier's page (for managers and admins) shows what the shop owes them, their
 ## Reports, Excel and printing
 
 Reports (`/Reports`): sales, profit and loss, purchasing, inventory and employee sales. Each one checks its own permission, and some columns (profit, money owed) only show for roles allowed to see them.
-- **Print** prints the page without the app's menus, filters or buttons.
+- **Print** prints the page on A4 without the app's menus, filters, tabs or buttons; wide tables tighten to fit the page instead of being cut off.
 - **Download Excel** is for Admin, Manager and Inventory officer (`reports.export`). The file has one sheet per table. It holds the same figures and the same hidden columns as the page.
 
 ## Supplier account (portal)

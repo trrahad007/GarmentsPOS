@@ -42,7 +42,6 @@
     <table class="gp-invoice__lines">
         <thead>
             <tr>
-                <th scope="col">SKU</th>
                 <th scope="col">Item</th>
                 <th scope="col" class="gp-num">Received</th>
                 <th scope="col" class="gp-num">Accepted</th>
@@ -56,8 +55,10 @@
             @foreach (var l in g.Lines)
             {
                 <tr>
-                    <td>@l.Sku</td>
-                    <td>@l.ProductName, @l.ColorName · @l.SizeName</td>
+                    <td>
+                        <span class="gp-invoice__item">@l.ProductName</span>
+                        <span class="gp-invoice__sub">@l.ColorName · @l.SizeName · <span class="gp-invoice__code">@l.Sku</span></span>
+                    </td>
                     <td class="gp-num">@l.QuantityReceived.ToString("N0")</td>
                     <td class="gp-num">@l.QuantityAccepted.ToString("N0")</td>
                     <td class="gp-num">@l.QuantityRejected.ToString("N0")</td>
