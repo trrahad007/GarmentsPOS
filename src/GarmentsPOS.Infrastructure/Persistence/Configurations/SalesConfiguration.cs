@@ -51,6 +51,7 @@ internal sealed class CashRegisterSessionConfiguration : IEntityTypeConfiguratio
         // One open shift per register and one per employee, enforced by the database even when two tills race.
         builder.HasIndex(s => s.CashRegisterId).IsUnique().HasFilter(CashRegisterSession.OpenStatusFilter).HasDatabaseName("UX_CashRegisterSessions_OpenRegister");
         builder.HasIndex(s => s.OpenedByEmployeeId).IsUnique().HasFilter(CashRegisterSession.OpenStatusFilter).HasDatabaseName("UX_CashRegisterSessions_OpenEmployee");
+        builder.HasIndex(s => s.ClosedAt); // employee report: sessions closed in a range (QA-04)
         builder.HasIndex(s => new { s.BusinessDate, s.Status });
     }
 }
@@ -83,6 +84,7 @@ internal sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
 
         builder.HasIndex(s => s.InvoiceNumber).IsUnique();
         builder.HasIndex(s => s.IdempotencyKey).IsUnique();
+        builder.HasIndex(s => s.CancelledAt); // employee report: cancellations in a range (QA-04)
         builder.HasIndex(s => new { s.BusinessDate, s.Status });
         builder.HasIndex(s => new { s.SalespersonId, s.BusinessDate });
         builder.HasIndex(s => new { s.CustomerId, s.DueAmount });
@@ -133,6 +135,7 @@ internal sealed class SalesReturnConfiguration : IEntityTypeConfiguration<SalesR
         builder.HasMany(r => r.Lines).WithOne(l => l.SalesReturn).HasForeignKey(l => l.SalesReturnId).OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(r => r.ReturnNumber).IsUnique();
+        builder.HasIndex(r => r.ApprovedAt); // returns counted on their completion day (QA-04)
         builder.HasIndex(r => r.SaleId);
         builder.HasIndex(r => new { r.Status, r.ReturnAt });
     }

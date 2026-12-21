@@ -94,6 +94,9 @@ public sealed class PurchaseReturnService(
             RequestedAt = clock.UtcNow,
             RequestedById = currentUser.UserId,
         };
+        var requestedLineIds = request.Lines.Select(l => l.GoodsReceiptLineId).Distinct().ToList();
+        var variants = await db.GoodsReceiptLines.Where(l => requestedLineIds.Contains(l.Id))
+            .ToDictionaryAsync(l => l.Id, l => l.VariantId, cancellationToken).ConfigureAwait(false); // one query, not one per line (QA-04)
         foreach (var line in wanted)
         {
             var available = returnable.SingleOrDefault(r => r.GoodsReceiptLineId == line.GoodsReceiptLineId && r.RejectionId == line.RejectionId);
@@ -107,7 +110,7 @@ public sealed class PurchaseReturnService(
             record.Lines.Add(new PurchaseReturnLine
             {
                 GoodsReceiptLineId = line.GoodsReceiptLineId,
-                VariantId = await db.GoodsReceiptLines.Where(l => l.Id == line.GoodsReceiptLineId).Select(l => l.VariantId).SingleAsync(cancellationToken).ConfigureAwait(false),
+                VariantId = variants[line.GoodsReceiptLineId],
                 Quantity = line.Quantity,
                 UnitCost = available.UnitCost,
                 RejectionId = line.RejectionId,
@@ -153,10 +156,19 @@ public sealed class PurchaseReturnService(
         record.ApprovedAt = clock.UtcNow;
         record.ApprovedById = currentUser.UserId;
         receipt.ReturnedAmount += record.CreditAmount;
+        // Everything the rejected lines need, in three queries rather than three per line (QA-04).
+        var rejectionIds = record.Lines.Where(l => !l.FromStock).Select(l => l.RejectionId!.Value).Distinct().ToList();
+        var rejections = await db.Rejections.Where(r => rejectionIds.Contains(r.Id)).ToDictionaryAsync(r => r.Id, cancellationToken).ConfigureAwait(false);
+        var rejectedVariantIds = rejections.Values.Select(r => r.VariantId).Distinct().ToList();
+        var averageCosts = await db.ProductVariants.IgnoreQueryFilters().Where(v => rejectedVariantIds.Contains(v.Id))
+            .ToDictionaryAsync(v => v.Id, v => v.AverageCost, cancellationToken).ConfigureAwait(false);
+        var earlierDispositions = (await db.RejectionResolutions.Where(x => rejectionIds.Contains(x.RejectionId)).Select(x => new { x.RejectionId, x.Disposition })
+                .ToListAsync(cancellationToken).ConfigureAwait(false))
+            .GroupBy(x => x.RejectionId).ToDictionary(g => g.Key, g => g.Select(x => x.Disposition).Distinct().ToList());
         foreach (var line in record.Lines.Where(l => !l.FromStock))
         {
-            var rejection = await db.Rejections.SingleAsync(r => r.Id == line.RejectionId, cancellationToken).ConfigureAwait(false);
-            var averageCost = await db.ProductVariants.IgnoreQueryFilters().Where(v => v.Id == rejection.VariantId).Select(v => v.AverageCost).SingleAsync(cancellationToken).ConfigureAwait(false);
+            var rejection = rejections[line.RejectionId!.Value];
+            var averageCost = averageCosts[rejection.VariantId];
             rejection.Resolutions.Add(new RejectionResolution
             {
                 Disposition = RejectionDisposition.ReturnToSupplier,
@@ -166,8 +178,7 @@ public sealed class PurchaseReturnService(
                 ResolvedAt = clock.UtcNow,
                 ResolvedById = currentUser.UserId,
             });
-            var earlier = await db.RejectionResolutions.Where(x => x.RejectionId == rejection.Id).Select(x => x.Disposition).Distinct()
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
+            var earlier = earlierDispositions.GetValueOrDefault(rejection.Id) ?? [];
             rejection.QuantityResolved += line.Quantity;
             if (rejection.Outstanding == 0)
             {

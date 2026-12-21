@@ -34,6 +34,7 @@ internal sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purc
 
         builder.HasIndex(p => p.PoNumber).IsUnique();
         builder.HasIndex(p => new { p.SupplierId, p.Status });
+        builder.HasIndex(p => p.OrderDate); // order lists and purchasing report by date (QA-04)
         builder.HasIndex(p => new { p.Status, p.ExpectedDeliveryDate });
     }
 }
@@ -79,6 +80,8 @@ internal sealed class GoodsReceiptConfiguration : IEntityTypeConfiguration<Goods
 
         builder.HasIndex(g => g.GrnNumber).IsUnique();
         builder.HasIndex(g => g.PurchaseOrderId);
+        builder.HasIndex(g => g.ReceivedAt); // receipts list order and date filter (QA-04)
+        builder.HasIndex(g => g.ReceivedOn); // purchasing report (QA-04)
         builder.HasIndex(g => new { g.SupplierId, g.ReceivedAt });
         builder.HasIndex(g => new { g.SupplierId, g.SupplierInvoiceNumber }).IsUnique().HasFilter("[SupplierInvoiceNumber] IS NOT NULL");
     }
@@ -129,6 +132,7 @@ internal sealed class PurchaseReturnConfiguration : IEntityTypeConfiguration<Pur
         builder.HasMany(r => r.Lines).WithOne(l => l.PurchaseReturn).HasForeignKey(l => l.PurchaseReturnId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(r => r.ReturnNumber).IsUnique();
         builder.HasIndex(r => r.GoodsReceiptId);
+        builder.HasIndex(r => r.ApprovedAt); // purchasing report by approval day (QA-04)
         builder.HasIndex(r => new { r.SupplierId, r.Status });
     }
 }
