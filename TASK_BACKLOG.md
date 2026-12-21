@@ -116,8 +116,8 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | QA-01 | Authorization matrix integration tests (all roles × all areas) | M | all modules | Done (PR #58) |
 | QA-02 | Supplier isolation tests | M | SUP-03 | Done (PR #59) |
 | QA-03 | Ledger and payment reconciliation tests | M | RET-02 | Done (PR #60) |
-| QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | InReview (PR #61) |
-| QA-05 | Responsive and print review | M | all UI | Todo |
+| QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | Done (PR #61) |
+| QA-05 | Responsive and print review | M | all UI | InReview (PR #62) |
 | DOC-01 | README: install, Docker SQL, migrations, dev credentials | M | FND-08 | InProgress (setup, one-click Mac start script, database, sign-in and dev accounts documented) |
 | DOC-02 | Module documentation + known limitations | M | QA-* | Todo |
 | DOC-03 | Release notes and release-readiness checklist | M | DOC-02 | Todo |

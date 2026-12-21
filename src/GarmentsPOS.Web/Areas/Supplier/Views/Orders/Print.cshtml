@@ -67,7 +67,7 @@
             @foreach (var l in o.Lines)
             {
                 <tr>
-                    <td>@l.Sku</td>
+                    <td class="gp-invoice__code">@l.Sku</td>
                     <td>@l.ProductName, @l.ColorName · @l.SizeName</td>
                     <td>@(l.Barcode ?? "—")</td>
                     <td class="gp-num">@l.QuantityOrdered.ToString("N0")</td>

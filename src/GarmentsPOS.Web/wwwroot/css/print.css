@@ -205,6 +205,16 @@
     vertical-align: top;
 }
 
+/* SKUs stay on one line so the item description gets the spare width (QA-05). */
+.gp-invoice__lines .gp-invoice__code {
+    white-space: nowrap;
+}
+
+/* Long number headings ("Accepted value") may wrap; the figures under them never do. */
+.gp-invoice--a4 .gp-invoice__lines thead th.gp-num {
+    white-space: normal;
+}
+
 .gp-invoice--a4 .gp-invoice__lines thead th {
     border-bottom: 2px solid var(--gp-ink);
 }
