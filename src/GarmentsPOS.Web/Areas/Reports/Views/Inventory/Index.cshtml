@@ -1,0 +1,157 @@
+@using GarmentsPOS.Application.Features.Reports
+@using GarmentsPOS.Web.Areas.Inventory.ViewModels
+@using GarmentsPOS.Web.Areas.Reports.ViewModels
+@using GarmentsPOS.Web.Formatting
+@model InventoryReportViewModel
+@{
+    var r = Model.Report;
+    var q = Model.Query;
+    ViewData["Title"] = "Inventory report";
+    ViewData["Subtitle"] = r is null ? "Stock value now, and what moved in a range." : $"Stock value as of now · movements {DateRangeFilter.Describe(r.Range)}";
+    ViewData["Breadcrumbs"] = new List<Breadcrumb> { new("Reports"), new("Inventory report") };
+    string Percent(decimal? p) => p is { } v ? $"{v}%" : "—";
+}
+
+<section class="gp-panel">
+    <partial name="_DateRangeFilter" model='new DateRangeFilter(q.Preset, r?.Range, "inv")' />
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="gp-alert gp-alert--danger" role="alert">
+        <ul class="gp-alert__list">
+            @foreach (var error in Model.Errors) { <li>@error</li> }
+        </ul>
+    </div>
+}
+
+@if (r is not null)
+{
+    <section class="gp-panel" aria-label="Stock value">
+        <div class="gp-figures">
+            <div class="gp-figure">
+                <div class="gp-figure__label">Stock at cost</div>
+                <div class="gp-figure__value">@Money.Format(r.CostValue)</div>
+                <div class="gp-figure__note">@r.Units.ToString("N0") units, at average cost</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Stock at selling price</div>
+                <div class="gp-figure__value">@Money.Format(r.RetailValue)</div>
+                <div class="gp-figure__note">@Percent(r.MarginPercent) margin at today's prices</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Not sold in this range</div>
+                <div class="gp-figure__value">@Money.Format(r.SlowMoverValue)</div>
+                <div class="gp-figure__note">@r.SlowMoverItems item@(r.SlowMoverItems == 1 ? "" : "s") in stock, at cost</div>
+            </div>
+            <div class="gp-figure">
+                <div class="gp-figure__label">Refused or damaged goods</div>
+                <div class="gp-figure__value">@r.RejectedUnitsWaiting.ToString("N0") units</div>
+                <div class="gp-figure__note"><a class="gp-link" asp-area="Inventory" asp-controller="Rejections" asp-action="Index">@r.RejectionsWaiting waiting for a decision</a></div>
+            </div>
+        </div>
+    </section>
+
+    @if (r.ByWarehouse.Count == 0)
+    {
+        <section class="gp-panel">
+            <partial name="_EmptyState" model='new EmptyState("package", "No stock on hand", "Stock appears here once goods are received or opening stock is entered.")' />
+        </section>
+    }
+    else
+    {
+        <div class="gp-grid">
+            @foreach (var (title, id, groups) in new[] { ("By warehouse", "inv-wh", r.ByWarehouse), ("By category", "inv-cat", r.ByCategory) })
+            {
+                <section class="gp-panel" aria-labelledby="@id">
+                    <div class="gp-panel__header"><h2 id="@id">@title</h2></div>
+                    <div class="table-responsive">
+                        <table class="table gp-table">
+                            <thead>
+                                <tr><th scope="col">Name</th><th scope="col" class="gp-num">Units</th><th scope="col" class="gp-num">At cost</th><th scope="col" class="gp-num">At selling price</th><th scope="col" class="gp-num">Margin</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var g in groups)
+                                {
+                                    <tr>
+                                        <td>@g.Name <span class="gp-muted">@g.Items item@(g.Items == 1 ? "" : "s")</span></td>
+                                        <td class="gp-num">@g.Units.ToString("N0")</td>
+                                        <td class="gp-num">@Money.Format(g.CostValue)</td>
+                                        <td class="gp-num">@Money.Format(g.RetailValue)</td>
+                                        <td class="gp-num">@Percent(g.MarginPercent)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+        </div>
+    }
+
+    <section class="gp-panel" aria-labelledby="inv-moves">
+        <div class="gp-panel__header">
+            <h2 id="inv-moves">What moved</h2>
+            <a class="gp-link" asp-area="Inventory" asp-controller="Stock" asp-action="Movements">All stock movements</a>
+        </div>
+        @if (r.Movements.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("history", "No stock moved in this range", "Receipts, sales, returns, adjustments and transfers appear here.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr><th scope="col">Movement</th><th scope="col" class="gp-num">Times</th><th scope="col" class="gp-num">Units in</th><th scope="col" class="gp-num">Units out</th><th scope="col" class="gp-num">At recorded cost</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in r.Movements)
+                        {
+                            <tr>
+                                <td>@StockLabels.TypeName(m.Type)</td>
+                                <td class="gp-num">@m.Movements.ToString("N0")</td>
+                                <td class="gp-num">@(m.UnitsIn == 0 ? "—" : m.UnitsIn.ToString("N0"))</td>
+                                <td class="gp-num">@(m.UnitsOut == 0 ? "—" : m.UnitsOut.ToString("N0"))</td>
+                                <td class="gp-num">@Money.Format(m.Value)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="gp-panel" aria-labelledby="inv-slow">
+        <div class="gp-panel__header">
+            <h2 id="inv-slow">Not sold in this range</h2>
+            <span class="gp-muted">Largest value first@(r.SlowMoverItems > r.SlowMovers.Count ? $", top {r.SlowMovers.Count} of {r.SlowMoverItems}" : "")</span>
+        </div>
+        @if (r.SlowMovers.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyState("circle-check", "Everything in stock sold", "Every item on hand sold at least once in this range.")' />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table gp-table">
+                    <thead>
+                        <tr><th scope="col">SKU</th><th scope="col">Product</th><th scope="col" class="gp-num">On hand</th><th scope="col" class="gp-num">At cost</th><th scope="col">Last sold</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in r.SlowMovers)
+                        {
+                            <tr>
+                                <td><code>@s.Sku</code></td>
+                                <td>@s.Product</td>
+                                <td class="gp-num">@s.OnHand.ToString("N0")</td>
+                                <td class="gp-num">@Money.Format(s.CostValue)</td>
+                                <td class="gp-nowrap">@(s.LastSold?.ToString("d MMM yyyy") ?? "Never")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
