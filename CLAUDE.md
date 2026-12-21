@@ -43,6 +43,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Deny-by-default: endpoints need a signed-in user unless `[AllowAnonymous]`. Protect actions with `[Authorize(Policy = Permissions.X.Y)]`; never `Roles = "…"`.
 - New permission → add a constant in `Permissions`, grant it in `RolePermissionMap`, update docs/ROLE_PERMISSIONS.md. New area → add it to `AreaAuthorizationConvention.AreaRoles`.
 - In services use `ICurrentUser` (`HasPermission`, `EmployeeId`, `SupplierId`) for resource-level checks; supplier queries always filter by `ICurrentUser.SupplierId`.
+- `AuthorizationMatrixTests` (QA-01) calls every MVC GET/POST endpoint as every role and expects refusal exactly when the area guard or a policy (via `RolePermissionMap`/`AnyPermissionPolicies`) says so. A new endpoint is covered automatically; if it fails, the code or the permission map is wrong — don't special-case the test.
 
 ## Results, accounts and UI basics (FND-06)
 - `Application/Common/Results/Result` (`Result`, `Result<T>`, `Error`) for expected failures; controllers turn errors into `ModelState` messages.

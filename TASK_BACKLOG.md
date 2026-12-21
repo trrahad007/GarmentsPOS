@@ -101,7 +101,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 | RPT-03 | Purchase and supplier reports | M | FIN-03 | Done (PR #54) |
 | RPT-04 | Inventory: stock summary, low stock, movements, valuation, rejections | M | INV-04 | Done (PR #55) |
 | RPT-05 | Employee sales and returns reports | M | RET-01 | Done (PR #56) |
-| RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | InReview (PR #57) |
+| RPT-06 | Excel export (ClosedXML) + print layouts | M | RPT-01 | Done (PR #57) |
 | SYS-01 | Audit log viewer | M | FND-03 | Done (PR #48) |
 | SYS-02 | Notifications (bell, list, mark read) | M | UI-02 | Done (PR #19) |
 | SYS-03 | Settings page (VAT, discount limit, variance threshold, payment methods, registers) + health check (ledger reconciliation) | M | INV-01 | Done (PR #51): settings + health check |
@@ -113,7 +113,7 @@ Schedule and rationale: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.m
 ## Quality and release
 | ID | Task | Pri | Depends on | Status |
 |---|---|---|---|---|
-| QA-01 | Authorization matrix integration tests (all roles × all areas) | M | all modules | Todo |
+| QA-01 | Authorization matrix integration tests (all roles × all areas) | M | all modules | InReview (PR #58) |
 | QA-02 | Supplier isolation tests | M | SUP-03 | Todo |
 | QA-03 | Ledger and payment reconciliation tests | M | RET-02 | Todo |
 | QA-04 | Query/performance review (N+1, indexes, paging) | M | RPT-05 | Todo |
