@@ -67,3 +67,4 @@
 | 2026-12-21 | QA-05 | `claude/responsive-review` | `c50efa1` | [#62](https://github.com/trrahad007/GarmentsPOS/pull/62) | Pass (0 warnings) | CI 1287/1287 passed (incl. SQL Server) | Merged 2026-12-21 (`93193a0`) |
 | 2026-12-21 | CAT-04 | `claude/product-images` | `5a5cc2e` | [#63](https://github.com/trrahad007/GarmentsPOS/pull/63) | Pass (0 warnings) | CI 1319/1319 passed (incl. SQL Server) | Merged 2026-12-21 (`6268278`) |
 | 2026-12-21 | UI-07 | `claude/pos-redesign` | `de046f8` | [#64](https://github.com/trrahad007/GarmentsPOS/pull/64) | Pass (0 warnings) | CI 1326/1326 passed (incl. SQL Server) | Awaiting review |
+| 2026-12-22 | UI-08 | `claude/unslop-ui` | `cd642b4` | [#65](https://github.com/trrahad007/GarmentsPOS/pull/65) | Pass | Local 1326/1326 passed | Awaiting review |
