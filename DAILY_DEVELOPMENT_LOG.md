@@ -301,3 +301,6 @@
   - **Next task:** QA-02 supplier isolation tests.
 - **14:20:** Merged PR #58 (`e2dd643`) after CI and started QA-02 on `claude/supplier-isolation`.
 - **14:27:** Completed **QA-02** supplier isolation suite. First run flagged two things, both in the test, not the app: the search box echoing the typed text, and a return's reason/dispatch reference, which the portal shows to the supplier by design (SUP-03). No leak found.
+  - **Branch:** `claude/supplier-isolation` · commit `8e71b95` · PR [#59](https://github.com/trrahad007/GarmentsPOS/pull/59)
+  - **Build:** 0 warnings. **Tests:** local 1264 passed / 21 skipped; **CI 1285/1285 passed**, including SQL Server.
+  - **Next task:** QA-03 ledger and payment reconciliation tests.
