@@ -309,3 +309,6 @@
   - **Branch:** `claude/reconciliation-tests` · commit `93fdbfc` · PR [#60](https://github.com/trrahad007/GarmentsPOS/pull/60)
   - **Build:** 0 warnings. **Tests:** local 1265 passed / 21 skipped; **CI 1286/1286 passed**, including SQL Server.
   - **Next task:** QA-04 query and performance review.
+- **14:49:** Merged PR #60 (`15215fe`) after CI and started QA-04 on `claude/query-review`.
+- **15:13:** Completed **QA-04** query review. Static sweep for queries in loops found only `PurchaseReturnService` (one query per line when creating, three per rejected line when approving) — now batched. Index review against report/list filters found 10 date columns without a leading index — migration `AddReportingIndexes`. Added `QueryCountTests`: 13 list pages and reports run the same SQL command count with 2 and 8 sales (no N+1). Lists already page through `ToPagedResultAsync`; reports are bounded by their 366-day range.
+- **15:01:** The docs commit for QA-04 had failed (a heading anchor in my edit script didn't match), so the first push of PR #61 held code only while its description listed doc changes. Added the docs in a follow-up commit and corrected the PR description.

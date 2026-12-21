@@ -57,6 +57,7 @@ Solution `GarmentsPOS.slnx`: `src/GarmentsPOS.{Domain,Application,Infrastructure
 - Every response carries `X-Correlation-ID`; logs, audit rows and error pages show the same ID.
 - CSP allows only same-origin scripts, styles, fonts and images: **no inline `style=""`, no inline `<script>`, no CDNs** (a test checks pages). Development uses report-only CSP.
 - Lists: `query.OrderBy(...).Select(dto).ToPagedResultAsync(new PageRequest(page, size))`; unordered queries throw.
+- No query per row: load what a loop needs in one query before it (dictionary by id). `QueryCountTests` (QA-04) measures list pages and reports with few and many rows and fails if the SQL command count grows; add new list pages to it. Date columns that reports or lists filter or sort on need an index (DATABASE_DESIGN §6).
 
 ## Numbering and seeding (FND-08)
 - Document numbers: inject `IDocumentNumberGenerator` and call `NextAsync(DocumentType.X)` **inside** the transaction that saves the document. Never build numbers yourself.

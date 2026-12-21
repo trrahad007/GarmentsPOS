@@ -239,6 +239,19 @@ This is a single atomic `UPDATE … WHERE QuantityOnHand >= @qty`. Two cashiers 
 | Customer dues | filtered `Sales(CustomerId) WHERE DueAmount > 0` |
 | Audit search | `AuditLogs(EntityName, EntityId)`, `AuditLogs(CreatedAt)` |
 
+**Added in QA-04** (migration `AddReportingIndexes`): the review found date columns that reports and list pages filter or sort on with no index leading on them. It adds single-column indexes on:
+- `Payments.BusinessDate`;
+- `StockTransactions.OccurredAt`;
+- `GoodsReceipts.ReceivedAt` and `ReceivedOn`;
+- `PurchaseOrders.OrderDate`;
+- `SalesReturns.ApprovedAt`;
+- `PurchaseReturns.ApprovedAt`;
+- `StockAdjustments.ApprovedAt`;
+- `CashRegisterSessions.ClosedAt`;
+- `Sales.CancelledAt`.
+
+Existing composite indexes already cover the per-item, per-supplier and per-customer lookups.
+
 ## 7. Seed data (development only, idempotent)
 
 Seeders check by natural key (role name, email, SKU, code) before inserting, so they are safe to run repeatedly.
